@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c4261d">
+<title>Projetos do Thales</title>
+<meta name="description" content="Jogos, apps e programas do Thales, com instalação passo a passo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 19a14 13 0 0 1 28 0z' fill='%23c4261d'/><path d='M12 19h8l1 11H11z' fill='%23f1eef5'/><circle cx='11' cy='13' r='2.6' fill='white'/><circle cx='20' cy='11' r='2' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="chapeu">
+  <nav aria-label="Partes do site">
+    <a href="#projetos" data-aba="projetos">Projetos</a>
+    <a href="#aprender" data-aba="aprender">Aprender do zero</a>
+  </nav>
+  <div id="topo-projetos">
+    <h1>Oi, Gabriel. Escolhe uma pinta.</h1>
+    <div class="pintas" id="pintas" role="group" aria-label="Categorias"></div>
+  </div>
+  <div id="topo-aprender" hidden>
+    <h1>Do zero até publicar seu primeiro site</h1>
+    <p>Você não precisa saber programar. Copie o pedido, cole no Antigravity e leia o que ele responde.</p>
+  </div>
+</header>
+
+<main id="projetos">
+  <div class="barra">
+    <label for="busca">Buscar</label>
+    <input id="busca" type="search" placeholder="futebol, limpeza, celular" autocomplete="off">
+  </div>
+  <p class="dica">Primeira vez aqui? Comece por <a href="#aprender">Aprender do zero</a>. Para instalar, copie o pedido do projeto e cole no Antigravity.</p>
+  <p class="conta" id="conta" role="status"></p>
+  <div id="lista"></div>
+</main>
+
+<main id="aprender" hidden></main>
+
+<footer>
+  <p>Feito pelo Thales. Se algo não abrir, mande para ele o nome do projeto e um print da tela.</p>
+</footer>
+<div id="aviso" role="status"></div>
+<noscript><p style="padding:2rem">Este site precisa do JavaScript ligado.</p></noscript>
+<script src="versoes.js"></script>
+<script src="dados.js"></script>
+<script src="aprender.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

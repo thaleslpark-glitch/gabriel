@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo 02 — Visualizer guiado por stems (alien_addiction)</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,Segoe UI,sans-serif;color:#d8f0e6}
+  canvas#c{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;left:14px;bottom:30px;font-size:12px;line-height:1.5;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:8px;pointer-events:none;white-space:pre}
+  #tl{position:fixed;left:14px;right:14px;bottom:10px;height:12px;width:calc(100vw - 28px);pointer-events:none}
+  #setup{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,#0b1414 0,#000 70%);padding:20px;box-sizing:border-box}
+  #setup h1{font-weight:300;letter-spacing:.25em;margin:0;font-size:20px;color:#9cffb8}
+  #setup p{margin:0;opacity:.75;font-size:13px;max-width:620px;text-align:center;line-height:1.5}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+  button{background:#0f2a2e;border:1px solid #3fa796;color:#d8fff0;padding:9px 16px;border-radius:999px;font-size:14px;cursor:pointer}
+  button:hover{background:#16393d} button:disabled{opacity:.4;cursor:default}
+  #list{font-size:13px;min-width:420px;max-width:680px}
+  #list div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #1d3236}
+  select,input{background:#0b1d20;color:#d8fff0;border:1px solid #2d5a5c;border-radius:6px;padding:3px 6px}
+  #status{font-size:13px;color:#9cffb8;min-height:18px}
+  #drop{position:fixed;inset:0;border:3px dashed #3fa796;display:none;pointer-events:none}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="tl" class="hidden"></canvas>
+<div id="setup">
+  <h1>ALIEN · ADDICTION · STEMS</h1>
+  <p>Arraste a <b>faixa inteira (mix)</b> e, se tiver, os <b>stems</b> exportados do Ableton. Nomes com <i>kick</i>, <i>bass/baixo</i>, <i>hat/perc/top</i>, <i>lead/synth/acid</i> são reconhecidos sozinhos. Só a mix também funciona: o programa separa as faixas de frequência por filtro.</p>
+  <div class="row">
+    <button id="bPick">📂 Escolher arquivos</button>
+    <button id="bDemo">✨ Demo psytrance sintetizado (145 BPM)</button>
+  </div>
+  <div id="list"></div>
+  <div class="row" id="opts">
+    <label>BPM <input id="bpm" size="5" placeholder="auto"></label>
+    <label>Frase <select id="phrase"><option>8</option><option selected>16</option><option>32</option></select> compassos</label>
+    <button id="bGo" disabled>▶ Analisar e tocar</button>
+  </div>
+  <div id="status"></div>
+  <p style="font-size:12px">Depois: <b>F</b> tela cheia · <b>H</b> esconde a ajuda · tudo roda local, nada sai do seu PC</p>
+  <input id="file" type="file" accept="audio/*" multiple class="hidden">
+</div>
+<div id="drop"></div>
+<div id="hud" class="hidden"></div>
+
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 aPos;
+void main(){ gl_Position=vec4(aPos,0.0,1.0); }
+</script>
+
+<script id="fsScene" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime,uPhase,uKick,uBass,uHat,uLead,uDrop,uSceneA,uSceneB,uMix,uPal,uHue,uFeedback;
+uniform sampler2D uPrev;
+#define TAU 6.28318530718
+
+// ---- Paletas HEX do 🌀 Zeitgeist (escuro -> claro). A cor saturada só nos picos. ----
+vec3 grad5(float t,vec3 a,vec3 b,vec3 c,vec3 d,vec3 e){
+  t=clamp(t,0.0,1.0)*4.0;
+  if(t<1.0)return mix(a,b,t); if(t<2.0)return mix(b,c,t-1.0); if(t<3.0)return mix(c,d,t-2.0); return mix(d,e,t-3.0);
+}
+// t de 0 a 1 = do mais escuro ao mais claro da paleta
+vec3 pal(float t){
+  t=clamp(t+uHue,0.0,1.0);
+  if(uPal<0.5) return grad5(t,vec3(0.020,0.031,0.039),vec3(0.059,0.165,0.180),vec3(0.247,0.655,0.588),vec3(0.498,0.906,0.949),vec3(0.612,1.000,0.722)); // bioluz
+  if(uPal<1.5) return grad5(t,vec3(0.055,0.043,0.063),vec3(0.165,0.122,0.176),vec3(0.557,0.106,0.106),vec3(0.788,0.651,0.420),vec3(0.929,0.902,0.839)); // amanita noturna
+  return grad5(t,vec3(0.078,0.067,0.055),vec3(0.231,0.204,0.173),vec3(0.549,0.478,0.369),vec3(0.784,0.635,0.290),vec3(0.914,0.882,0.827));             // fumaça ocre
+}
+
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<5;i++){v+=a*noise(p);p=m*p;a*=0.5;} return v; }
+float fbm3(vec2 p){ float v=0.0,a=0.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<3;i++){v+=a*noise(p);p=m*p;a*=0.5;} return v/0.875; }
+mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+float sdBox(vec2 p,vec2 b){ vec2 d=abs(p)-b; return length(max(d,0.0))+min(max(d.x,d.y),0.0); }
+
+// Fundo: 3 camadas de fumaça em parallax lento (a da frente anda mais rápido)
+vec3 smokeBg(vec2 p,float dens){
+  vec3 col=vec3(0.0);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    vec2 q=p*(1.1+fi*0.8)+vec2(uPhase*0.02*(fi+1.0),-uPhase*0.035*(1.0+fi*0.6));
+    q+=0.5*vec2(fbm3(q+fi*7.1),fbm3(q+fi*3.3+5.0));
+    float f=smoothstep(0.45,0.95,fbm3(q));
+    col+=pal(0.18+0.08*fi)*f*(0.35+0.25*fi)*dens;
+  }
+  return col;
+}
+// Esporos: metade deles só acende com o hi-hat (reatividade hierárquica)
+vec3 spores(vec2 p,float sc){
+  vec2 sp=p*sc+vec2(0.0,uPhase*0.12);
+  vec2 id=floor(sp),gv=fract(sp)-0.5;
+  float h=hash(id+sc);
+  vec2 off=vec2(hash(id+3.1),hash(id+7.7))-0.5;
+  float d=length(gv-off*0.7);
+  float tw=max(0.0,sin(uTime*(0.4+h*1.2)+h*30.0));
+  float hatOnly=step(0.5,fract(h*13.0));
+  float k=step(0.8,h)*(0.0018/(d*d+0.0018))*mix(0.25*tw,1.4*uHat,hatOnly);
+  return pal(0.9)*k;
+}
+
+// ---- Cena 0: AMANITA (elemento central) ----
+vec3 sceneAmanita(vec2 p){
+  vec3 col=smokeBg(p*0.9,1.0);
+  float breathe=1.0+0.045*uBass+0.015*sin(uTime*TAU*0.15);   // baixo = respiração
+  vec2 m=p/breathe; m.y+=0.06;
+  vec2 c=m-vec2(0.0,0.02);
+  float under=-0.07*(1.0-clamp((c.x*c.x)/0.27,0.0,1.0));     // curva de baixo do chapéu
+  float cap=max((length(c/vec2(0.52,0.30))-1.0)*0.28, under-c.y);
+  vec2 q=m-vec2(0.0,-0.36);
+  float stem=sdBox(q,vec2(0.075+0.03*clamp(-q.y/0.3,0.0,1.0),0.30))-0.015;
+  // lamelas (gills) embaixo do chapéu: o kick acende a luz delas
+  float gy=under-c.y;
+  float gm=smoothstep(0.0,0.006,gy)*smoothstep(0.06,0.02,gy)*smoothstep(0.5,0.40,abs(c.x));
+  float lines=0.5+0.5*cos(atan(c.x,gy+0.12)*70.0);
+  vec3 gill=pal(0.92)*gm*lines*(0.25+1.8*uKick);
+  // chapéu com textura e manchas
+  float tex=fbm(c*9.0);
+  vec3 capC=pal(0.48+0.06*tex)*(0.45+0.8*smoothstep(-0.05,0.3,c.y))*(0.8+0.3*tex);
+  float spots=0.0;
+  for(int i=0;i<9;i++){
+    float fi=float(i);
+    vec2 sc=vec2((hash(vec2(fi,1.3))-0.5)*0.78,0.04+hash(vec2(fi,4.1))*0.2);
+    spots=max(spots,smoothstep(0.012,0.0,length(c-sc)-0.018-0.016*hash(vec2(fi,9.7))));
+  }
+  capC=mix(capC,pal(0.97)*0.85,spots);
+  float capM=smoothstep(0.004,-0.004,cap);
+  float stemM=smoothstep(0.004,-0.004,stem)*(1.0-capM);
+  vec3 stemC=pal(0.7)*(0.25+0.35*smoothstep(-0.6,-0.1,m.y))*(0.85+0.3*fbm(q*vec2(20.0,4.0)));
+  col=mix(col,stemC,stemM);
+  col=mix(col,capC,capM);
+  col+=gill*(1.0-capM);
+  // contorno de luz contido, só sobe no kick
+  float dm=min(cap,stem);
+  col+=pal(0.9)*exp(-abs(dm)*90.0)*(0.05+0.35*uKick);
+  col*=0.55+0.45*smoothstep(-0.75,-0.35,p.y);
+  col+=spores(p,7.0)+spores(p*1.3+3.0,11.0)*0.6;
+  return col;
+}
+
+// ---- Cena 1: OLHO ----
+vec3 sceneOlho(vec2 p){
+  vec3 col=smokeBg(p,0.8);
+  vec2 e=p/(1.0+0.03*uBass);
+  float open=1.0-smoothstep(0.96,1.0,abs(sin(uTime*0.21)))*0.9;   // piscada lenta e rara
+  vec2 el=vec2(e.x,e.y/max(open,0.05));
+  float lid=max(length(el-vec2(0.0,-0.42))-0.62,length(el-vec2(0.0,0.42))-0.62);
+  float r=length(e),a=atan(e.y,e.x);
+  float pupil=0.065+0.055*uBass;                                   // baixo dilata a pupila
+  float fib=fbm(vec2(abs(a)*7.0,r*3.0-uPhase*0.15));
+  vec3 iris=pal(0.45+0.35*fib)*(0.35+0.9*fib)*(0.35+1.5*uKick);    // kick = luz na íris
+  iris*=0.35+0.65*smoothstep(0.2,0.15,r);
+  vec3 sclera=pal(0.22)*(0.5+0.3*fbm(e*6.0));
+  vec3 eye=mix(sclera,iris,smoothstep(0.2,0.19,r));
+  eye=mix(eye,vec3(0.0),smoothstep(pupil,pupil-0.008,r));
+  eye+=pal(1.0)*smoothstep(0.022,0.0,length(e-vec2(-0.06,0.07)))*0.7;
+  float m=smoothstep(0.005,-0.005,lid);
+  col=mix(col,eye,m);
+  col+=pal(0.85)*exp(-abs(lid)*120.0)*(0.08+0.25*uKick);
+  col+=spores(p,8.0);
+  return col;
+}
+
+// ---- Cena 2: FUMAÇA + FOXFIRE ----
+vec3 sceneFumaca(vec2 p){
+  float t=uPhase*0.05;
+  vec3 col=smokeBg(p,0.5);
+  vec2 q=p; q.x*=1.5;
+  vec2 w=q*1.3+vec2(0.0,-t*3.0);
+  w+=0.8*vec2(fbm(w+vec2(t,0.0)),fbm(w+vec2(0.0,t)+4.0));
+  float f=fbm(w*1.4);
+  float spread=0.03+0.4*max(p.y+0.5,0.0);                           // a coluna nasce na borda de baixo e abre ao subir
+  float dens=f*exp(-q.x*q.x/spread)*smoothstep(0.55,-0.25,p.y);
+  col+=pal(0.35+0.45*f)*pow(dens,1.4)*3.2*(0.55+0.6*uLead);         // lead = brilho da fumaça
+  float base=exp(-length((p-vec2(0.0,-0.5))*vec2(1.0,2.5))*4.0);
+  col+=pal(0.95)*base*(0.2+0.12*sin(uTime*TAU*0.2)+0.9*uKick);     // foxfire pulsa devagar, acende no kick
+  col+=spores(p,9.0);
+  return col;
+}
+
+// ---- Cena 3: CALEIDOSCÓPIO (só no break) ----
+vec2 kale(vec2 p,float n){ float a=atan(p.y,p.x),r=length(p),s=TAU/n; a=mod(a,s); a=abs(a-0.5*s); return r*vec2(cos(a),sin(a)); }
+vec3 sceneKale(vec2 p){
+  float t=uPhase*0.04;
+  p=kale(rot(t*0.3)*p,8.0)*(1.1-0.15*uBass);
+  vec2 c=vec2(-0.56+0.08*sin(t*0.9),-0.62+0.07*cos(t*1.3));
+  float acc=0.0,minD=10.0; vec2 z=p+vec2(sin(t)*0.2,cos(t*0.7)*0.2);
+  for(int i=0;i<10;i++){ z=abs(z)/dot(z,z)+c; acc+=exp(-length(z)*2.5); minD=min(minD,abs(z.y)); }
+  vec3 col=pal(0.3+acc*0.04)*pow(acc*0.07,2.0);
+  col+=pal(0.85)*(0.01/(minD+0.01))*(0.15+0.6*uLead);
+  return col;
+}
+
+vec3 scene(float s,vec2 p){
+  if(s<0.5)return sceneAmanita(p);
+  if(s<1.5)return sceneOlho(p);
+  if(s<2.5)return sceneFumaca(p);
+  return sceneKale(p);
+}
+
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;
+  vec2 p=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  p*=1.0-0.03*uKick;
+  vec3 cur=scene(uSceneA,p);
+  if(uMix>0.001)cur=mix(cur,scene(uSceneB,p),uMix);
+  cur+=pal(1.0)*uDrop*0.5;                    // clarão curto no drop
+  cur=cur/(1.0+cur);
+  cur=pow(cur,vec3(1.2))*1.3;
+  vec2 f=(uv-0.5)*0.995+0.5+vec2(0.0,0.0015); // rastro sutil que sobe, como fumaça
+  vec3 prev=texture2D(uPrev,f).rgb;
+  float lum=dot(cur,vec3(0.299,0.587,0.114));
+  gl_FragColor=vec4(clamp(cur+prev*uFeedback*(1.0-clamp(lum*1.6,0.0,1.0)),0.0,1.0),1.0);
+}
+</script>
+
+<script id="fsPost" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes; uniform sampler2D uTex; uniform float uKick,uTime;
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;
+  vec2 d=(uv-0.5)*(0.002+0.006*uKick);
+  vec3 col=vec3(texture2D(uTex,uv+d).r,texture2D(uTex,uv).g,texture2D(uTex,uv-d).b);
+  col*=smoothstep(1.1,0.35,length(uv-0.5));
+  col+=(fract(sin(dot(gl_FragCoord.xy+uTime,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.035; // grão de filme
+  gl_FragColor=vec4(col,1.0);
+}
+</script>
+
+<script>
+"use strict";
+// =================== WebGL ===================
+const cv=document.getElementById('c');
+const gl=cv.getContext('webgl',{antialias:false,powerPreference:'high-performance'});
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s));alert('Erro no shader:\n'+gl.getShaderInfoLog(s));}return s;}
+function prog(fsId){const p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,document.getElementById('vs').text));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,document.getElementById(fsId).text));
+  gl.bindAttribLocation(p,0,'aPos');gl.linkProgram(p);
+  const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<n;i++){const info=gl.getActiveUniform(p,i);u[info.name]=gl.getUniformLocation(p,info.name);}
+  return {p,u};}
+let P1,P2,glLost=false;
+function initGL(){
+  P1=prog('fsScene');P2=prog('fsPost');
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+}
+initGL();
+// Se a placa de vídeo travar num quadro pesado, o navegador derruba o WebGL: aqui ele volta sozinho, com resolução menor.
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;});
+cv.addEventListener('webglcontextrestored',()=>{fbos=[];initGL();scale=Math.max(0.35,+(scale-0.1).toFixed(2));resize();glLost=false;});
+let scale=0.6,autoRes=true,fbos=[],W=0,H=0;
+function makeFbo(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return {t,f};}
+function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);
+  cv.width=Math.floor(innerWidth*dpr);cv.height=Math.floor(innerHeight*dpr);
+  W=Math.max(64,Math.floor(cv.width*scale));H=Math.max(64,Math.floor(cv.height*scale));
+  if(!glLost)fbos.forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f);});fbos=[makeFbo(W,H),makeFbo(W,H)];
+  tl.width=tl.clientWidth||innerWidth-28;tl.height=12;}
+const tl=document.getElementById('tl');const tlx=tl.getContext('2d');
+addEventListener('resize',resize);resize();
+
+// =================== Análise de áudio (offline, antes de tocar) ===================
+// Cada papel vira um envelope de 100 quadros/s + lista de ataques (onsets).
+const ENV_FPS=100,ROLES=['mix','kick','baixo','agudos','lead','ignorar'];
+const MIX_FILTERS={ // quando falta o stem, tira do mix por filtro
+  kick:[{type:'lowpass',freq:110},{type:'lowpass',freq:110}],
+  baixo:[{type:'highpass',freq:90},{type:'lowpass',freq:300}],
+  agudos:[{type:'highpass',freq:7000}],
+  lead:[{type:'bandpass',freq:1500,Q:0.7}]};
+const STEM_FILTERS={kick:[],baixo:[],agudos:[{type:'highpass',freq:4000}],lead:[]};
+let actx=null;function ensureCtx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();return actx;}
+
+async function envelope(buf,filters){
+  const sr=22050,len=Math.max(1,Math.ceil(buf.duration*sr));
+  const oc=new OfflineAudioContext(1,len,sr);
+  const s=oc.createBufferSource();s.buffer=buf;let node=s;
+  for(const f of filters){const b=oc.createBiquadFilter();b.type=f.type;b.frequency.value=f.freq;if(f.Q)b.Q.value=f.Q;node.connect(b);node=b;}
+  node.connect(oc.destination);s.start();
+  const out=(await oc.startRendering()).getChannelData(0);
+  const hop=sr/ENV_FPS,n=Math.floor(out.length/hop),env=new Float32Array(n);
+  for(let i=0;i<n;i++){let a=Math.floor(i*hop),b=Math.floor((i+1)*hop),s2=0;for(let j=a;j<b;j++)s2+=out[j]*out[j];env[i]=Math.sqrt(s2/(b-a));}
+  const sorted=Float32Array.from(env).sort();const ref=sorted[Math.floor(n*0.98)]||1e-6;
+  for(let i=0;i<n;i++)env[i]=Math.min(1.5,env[i]/ref);
+  return env;
+}
+function onsets(env,thr,minGap){const res=[];let last=-1e9;
+  for(let i=0;i<env.length;i++){const prev=i>=3?env[i-3]:0;if(env[i]-prev>thr&&env[i]>0.35&&i-last>=minGap){res.push(Math.max(0,i-2)/ENV_FPS);last=i;}}
+  return res;}
+function estimateBpm(on){const iois=[];
+  for(let i=1;i<on.length;i++){const d=on[i]-on[i-1];if(d>0.3&&d<0.6)iois.push(d);}
+  if(iois.length<8)return null;iois.sort((a,b)=>a-b);
+  // mediana dá o tamanho aproximado do tempo; depois divide o trecho inteiro por um número inteiro de tempos (mais preciso)
+  const med=iois[Math.floor(iois.length/2)],near=iois.filter(d=>Math.abs(d-med)<med*0.1);
+  const approx=near.reduce((x,y)=>x+y,0)/near.length,span=on[on.length-1]-on[0];
+  const bpm=60/(span/Math.round(span/approx));
+  return Math.abs(bpm-Math.round(bpm*2)/2)<0.15?Math.round(bpm*2)/2:Math.round(bpm*100)/100;}
+
+// =================== Estado da análise ===================
+let an=null; // {dur,env:{kick,baixo,agudos,lead},kickOn,hatOn,bpm,beat,barLen,offset,kickBar[],breakBar[],dropBar[]}
+function buildBars(){
+  const nBars=Math.max(1,Math.ceil((an.dur-an.offset)/an.barLen-0.01));
+  const cnt=new Array(nBars).fill(0);
+  for(const t of an.kickOn){const b=Math.floor((t-an.offset+0.05)/an.barLen);if(b>=0&&b<nBars)cnt[b]++;}
+  an.kickBar=cnt.map(c=>c>=2);
+  an.breakBar=an.kickBar.map((k,b)=>!k&&(b===0||!an.kickBar[b-1]||b+1>=nBars||!an.kickBar[b+1]));
+  an.dropBar=an.kickBar.map((k,b)=>k&&b>=2&&an.breakBar[b-1]&&an.breakBar[b-2]);
+  an.nBars=nBars;
+}
+
+// =================== Arquivos ===================
+let files=[]; // {file,role}
+function guessRole(name,taken){const n=name.toLowerCase();
+  if(/kick|bumbo|\bbd\b/.test(n))return 'kick';
+  if(/bass|baixo|\bsub\b/.test(n))return 'baixo';
+  if(/hat|\bhh\b|perc|top|shaker|ride|cymbal|clap/.test(n))return 'agudos';
+  if(/lead|synth|acid|arp|pad|melod|pluck/.test(n))return 'lead';
+  return taken.has('mix')?'ignorar':'mix';}
+function addFiles(list){
+  for(const f of list){if(!f.type.startsWith('audio')&&!/\.(wav|mp3|flac|ogg|aiff?|m4a)$/i.test(f.name))continue;
+    const taken=new Set(files.map(x=>x.role));files.push({file:f,role:guessRole(f.name,taken)});}
+  renderList();}
+function renderList(){
+  const el=document.getElementById('list');el.innerHTML='';
+  files.forEach((x,i)=>{const d=document.createElement('div');
+    d.innerHTML=`<span>${x.file.name.replace(/</g,'&lt;')}</span>`;
+    const s=document.createElement('select');ROLES.forEach(r=>{const o=document.createElement('option');o.textContent=r;if(r===x.role)o.selected=true;s.appendChild(o);});
+    s.onchange=()=>{x.role=s.value;};d.appendChild(s);el.appendChild(d);});
+  document.getElementById('bGo').disabled=files.length===0;}
+const fileEl=document.getElementById('file');
+document.getElementById('bPick').onclick=()=>fileEl.click();
+fileEl.onchange=()=>addFiles(fileEl.files);
+const drop=document.getElementById('drop');
+addEventListener('dragover',e=>{e.preventDefault();drop.style.display='block';});
+addEventListener('dragleave',()=>drop.style.display='none');
+addEventListener('drop',e=>{e.preventDefault();drop.style.display='none';addFiles(e.dataTransfer.files);});
+const status=t=>{document.getElementById('status').textContent=t;};
+
+// =================== Tocar ===================
+let audioEl=null,bufSrc=null,bufStart=0,bufDur=0,mode='';
+function getTime(){
+  if(audioEl)return audioEl.currentTime;
+  if(bufSrc)return ((actx.currentTime-bufStart)%bufDur+bufDur)%bufDur;
+  return 0;}
+function playBuffer(buf){const ctx=ensureCtx();bufSrc=ctx.createBufferSource();bufSrc.buffer=buf;bufSrc.loop=true;
+  bufSrc.connect(ctx.destination);bufDur=buf.duration;bufStart=ctx.currentTime+0.1;bufSrc.start(bufStart);}
+
+async function analyseAndPlay(){
+  const ctx=ensureCtx();await ctx.resume();
+  document.getElementById('bGo').disabled=true;
+  const env={},have={};let mixBuf=null,mixFile=null,stemBufs=[],dur=0;
+  for(const x of files){
+    if(x.role==='ignorar')continue;
+    status(`Lendo ${x.file.name}…`);
+    const buf=await ctx.decodeAudioData(await x.file.arrayBuffer());
+    dur=Math.max(dur,buf.duration);
+    if(x.role==='mix'){mixFile=x.file;mixBuf=buf;continue;}
+    status(`Analisando ${x.role} (${x.file.name})…`);
+    env[x.role]=await envelope(buf,STEM_FILTERS[x.role]);have[x.role]=true;
+    if(!files.some(y=>y.role==='mix'))stemBufs.push(buf);
+  }
+  if(!mixBuf&&stemBufs.length){ // sem mix: soma os stems para ouvir
+    status('Somando os stems para tocar…');
+    const sr=44100,oc=new OfflineAudioContext(2,Math.ceil(dur*sr),sr);
+    for(const b of stemBufs){const s=oc.createBufferSource();s.buffer=b;s.connect(oc.destination);s.start();}
+    mixBuf=await oc.startRendering();
+  }
+  for(const r of ['kick','baixo','agudos','lead'])if(!have[r]){status(`Tirando ${r} da mix por filtro…`);env[r]=await envelope(mixBuf,MIX_FILTERS[r]);}
+  setupAnalysis(env,dur||mixBuf.duration);
+  if(mixFile){audioEl=new Audio(URL.createObjectURL(mixFile));audioEl.loop=true;await audioEl.play();mode='arquivo: '+mixFile.name;}
+  else{playBuffer(mixBuf);mode='stems somados';}
+  stemBufs=null;
+  start();
+}
+function setupAnalysis(env,dur){
+  const kickOn=onsets(env.kick,0.3,25),hatOn=onsets(env.agudos,0.22,6);
+  const userBpm=parseFloat(document.getElementById('bpm').value);
+  const bpm=userBpm>0?userBpm:(estimateBpm(kickOn)||145);
+  const beat=60/bpm;
+  an={dur,env,kickOn,hatOn,bpm,beat,barLen:beat*4,offset:kickOn.length?kickOn[0]%beat:0};
+  buildBars();
+  st.phraseLen=parseInt(document.getElementById('phrase').value,10);
+}
+
+// =================== Demo: psytrance sintetizado (40 compassos: 16 cheio, 8 break, 16 drop) ===================
+async function renderDemo(){
+  const ctx=ensureCtx();await ctx.resume();
+  status('Sintetizando o demo…');
+  const BPM=145,beat=60/BPM,bar=beat*4,BARS=40,dur=BARS*bar,sr=44100,len=Math.ceil(dur*sr);
+  const isBreak=b=>b>=16&&b<24;
+  const mk=()=>new OfflineAudioContext(1,len,sr);
+  // KICK
+  let oc=mk();
+  for(let b=0;b<BARS;b++){if(isBreak(b))continue;for(let k=0;k<4;k++){const t=b*bar+k*beat;
+    const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+0.09);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(1,t+0.002);g.gain.exponentialRampToValueAtTime(0.001,t+0.28);
+    o.connect(g).connect(oc.destination);o.start(t);o.stop(t+0.3);}}
+  const kick=await oc.startRendering();
+  // BAIXO rolante (K-B-B-B)
+  oc=mk();
+  for(let b=0;b<BARS;b++){if(isBreak(b))continue;const f0=(b%8===7)?98:82.41;for(let k=0;k<4;k++)for(let s=1;s<4;s++){const t=b*bar+k*beat+s*beat/4;
+    const o=oc.createOscillator(),fl=oc.createBiquadFilter(),g=oc.createGain();o.type='sawtooth';o.frequency.value=f0;
+    fl.type='lowpass';fl.Q.value=4;fl.frequency.setValueAtTime(900,t);fl.frequency.exponentialRampToValueAtTime(180,t+0.09);
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.8,t+0.004);g.gain.exponentialRampToValueAtTime(0.001,t+0.1);
+    o.connect(fl).connect(g).connect(oc.destination);o.start(t);o.stop(t+0.11);}}
+  const bass=await oc.startRendering();
+  // AGUDOS (hats)
+  oc=mk();const nb=oc.createBuffer(1,sr,sr),nd=nb.getChannelData(0);for(let i=0;i<sr;i++)nd[i]=Math.random()*2-1;
+  for(let b=0;b<BARS;b++){if(b>=16&&b<20)continue;for(let k=0;k<4;k++)for(let s=0;s<4;s++){if(s===0)continue;const t=b*bar+k*beat+s*beat/4;
+    const open=s===2,src=oc.createBufferSource(),hp=oc.createBiquadFilter(),g=oc.createGain();src.buffer=nb;hp.type='highpass';hp.frequency.value=open?7000:9000;
+    const v=open?0.7:(isBreak(b)?0.35:0.2);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+(open?0.07:0.025));
+    src.connect(hp).connect(g).connect(oc.destination);src.start(t,Math.random()*0.5);src.stop(t+0.08);}}
+  const hats=await oc.startRendering();
+  // LEAD ácido (8-15 e 32-39) + pad no break
+  oc=mk();const notes=[164.8,164.8,196,164.8,220,164.8,246.9,293.7];
+  for(let b=0;b<BARS;b++){
+    if((b>=8&&b<16)||(b>=32)){for(let i=0;i<16;i++){const t=b*bar+i*beat/4;const o=oc.createOscillator(),fl=oc.createBiquadFilter(),g=oc.createGain();
+      o.type='sawtooth';o.frequency.value=notes[(i+b)%8];fl.type='lowpass';fl.Q.value=12;
+      const peak=1200+1800*((b%4)/3);fl.frequency.setValueAtTime(peak,t);fl.frequency.exponentialRampToValueAtTime(300,t+0.1);
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.5,t+0.005);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+      o.connect(fl).connect(g).connect(oc.destination);o.start(t);o.stop(t+0.13);}}}
+  {const t0=16*bar,t1=24*bar,g=oc.createGain(),fl=oc.createBiquadFilter();fl.type='lowpass';fl.frequency.value=900;
+    g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(0.35,t0+3);g.gain.setValueAtTime(0.35,t1-1.5);g.gain.linearRampToValueAtTime(0.0001,t1);
+    for(const f of [164.8,165.7,246.9,329.6]){const o=oc.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(fl);o.start(t0);o.stop(t1);}
+    fl.connect(g).connect(oc.destination);}
+  const lead=await oc.startRendering();
+  // MIX
+  const mix=ctx.createBuffer(1,len,sr),md=mix.getChannelData(0);
+  const parts=[[kick,0.8],[bass,0.35],[hats,0.16],[lead,0.2]];
+  for(const [buf,gn] of parts){const d=buf.getChannelData(0);for(let i=0;i<len;i++)md[i]+=d[i]*gn;}
+  for(let i=0;i<len;i++)md[i]=Math.tanh(md[i]*1.2);
+  status('Analisando os stems do demo…');
+  const env={kick:await envelope(kick,[]),baixo:await envelope(bass,[]),agudos:await envelope(hats,STEM_FILTERS.agudos),lead:await envelope(lead,[])};
+  document.getElementById('bpm').value='';
+  setupAnalysis(env,dur);an.offset=0;buildBars();
+  playBuffer(mix);mode='demo 145 BPM (16 cheio · 8 break · 16 drop)';
+  start();
+}
+document.getElementById('bDemo').onclick=()=>renderDemo().catch(e=>{console.error(e);status('Erro: '+e.message);});
+document.getElementById('bGo').onclick=()=>analyseAndPlay().catch(e=>{console.error(e);status('Erro: '+e.message);document.getElementById('bGo').disabled=false;});
+
+// =================== Direção (cortes na frase, caleidoscópio só no break) ===================
+const SCENES=['Amanita','Olho','Fumaça + foxfire','Caleidoscópio (break)'],CENTRAL=[0,1,2];
+const PALS=['bioluz','amanita noturna','fumaça ocre'];
+const st={sceneA:0,sceneB:1,mix:0,mixDur:1,mixing:false,pal:0,central:0,auto:true,phase:0,speed:1,feedback:0.55,phraseLen:16};
+const ev={kick:0,hat:0,drop:0},sm={bass:0,lead:0};let drops=0;
+function crossTo(s,bars){if(s===st.sceneA&&!st.mixing)return;st.sceneB=s;st.mix=0;st.mixDur=Math.max(0.3,bars*an.barLen);st.mixing=true;}
+function cutTo(s){st.sceneA=s;st.mixing=false;st.mix=0;}
+function onBar(b){
+  if(!st.auto)return;
+  const brk=an.breakBar[b],drp=an.dropBar[b];
+  if(drp){st.central=(st.central+1)%3;cutTo(CENTRAL[st.central]);ev.drop=1;drops++;if(drops%2===0)st.pal=(st.pal+1)%3;return;}
+  if(brk){if(st.sceneA!==3&&!(st.mixing&&st.sceneB===3))crossTo(3,2);return;}
+  if(st.sceneA===3&&!st.mixing){crossTo(CENTRAL[st.central],1);return;}
+  if(b>0&&b%st.phraseLen===0){st.central=(st.central+1)%3;crossTo(CENTRAL[st.central],1);}
+}
+
+// =================== Teclado ===================
+const hud=document.getElementById('hud');let showHud=true;
+const help='1-4 cena · P paleta · A direção automática · D "o compasso começa AGORA" · F tela cheia · H ajuda\n↑↓ rastro · ←→ volta/avança 10 s · [ ] resolução · Espaço play/pausa';
+addEventListener('keydown',e=>{
+  if(!running)return;const k=e.key.toLowerCase();
+  if(k>='1'&&k<='4')crossTo(+k-1,0.5);
+  else if(k==='p')st.pal=(st.pal+1)%3;
+  else if(k==='a')st.auto=!st.auto;
+  else if(k==='d'){const t=getTime();an.offset=t%an.barLen;buildBars();}
+  else if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  else if(k==='h'){showHud=!showHud;hud.classList.toggle('hidden',!showHud);tl.classList.toggle('hidden',!showHud);}
+  else if(e.key==='ArrowUp')st.feedback=Math.min(0.95,st.feedback+0.05);
+  else if(e.key==='ArrowDown')st.feedback=Math.max(0,st.feedback-0.05);
+  else if(e.key==='ArrowRight'&&audioEl)audioEl.currentTime=Math.min(audioEl.duration-1,audioEl.currentTime+10);
+  else if(e.key==='ArrowLeft'&&audioEl)audioEl.currentTime=Math.max(0,audioEl.currentTime-10);
+  else if(k===']'){autoRes=false;scale=Math.min(1,+(scale+0.1).toFixed(2));resize();}
+  else if(k==='['){autoRes=false;scale=Math.max(0.3,+(scale-0.1).toFixed(2));resize();}
+  else if(k===' '){e.preventDefault();if(audioEl)audioEl.paused?audioEl.play():audioEl.pause();else actx.state==='running'?actx.suspend():actx.resume();}
+});
+
+// =================== Loop ===================
+let running=false,last=0,lastT=0,kPtr=0,hPtr=0,lastBar=-1,cur=0,fps=0,fpsN=0,fpsT=0,lowFps=0;
+function lowerBound(a,t){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<t)lo=m+1;else hi=m;}return lo;}
+function start(){document.getElementById('setup').classList.add('hidden');hud.classList.remove('hidden');tl.classList.remove('hidden');resize();
+  if(!running){running=true;last=fpsT=performance.now();requestAnimationFrame(frame);}}
+function val(a,i){return a&&a.length?a[Math.max(0,Math.min(a.length-1,i))]:0;}
+function frame(now){
+  const realDt=(now-last)/1000,dt=Math.min(0.05,realDt);last=now;
+  if(autoRes){if(realDt>1/28)lowFps+=realDt;else lowFps=Math.max(0,lowFps-realDt*0.5);
+    if(lowFps>2&&scale>0.35){scale=Math.max(0.35,+(scale-0.1).toFixed(2));resize();lowFps=0;}}
+  const t=getTime();
+  if(t<lastT-0.05||t-lastT>1){kPtr=lowerBound(an.kickOn,t);hPtr=lowerBound(an.hatOn,t);lastBar=-1;}
+  while(kPtr<an.kickOn.length&&an.kickOn[kPtr]<=t){ev.kick=1;kPtr++;}
+  while(hPtr<an.hatOn.length&&an.hatOn[hPtr]<=t){ev.hat=1;hPtr++;}
+  lastT=t;
+  ev.kick*=Math.exp(-dt*6);ev.hat*=Math.exp(-dt*10);ev.drop*=Math.exp(-dt*3.5);   // eventos somem em ~150–400 ms
+  const i=Math.floor(t*ENV_FPS);
+  sm.bass+=(Math.min(1,val(an.env.baixo,i))-sm.bass)*Math.min(1,dt*8);
+  sm.lead+=(Math.min(1,val(an.env.lead,i))-sm.lead)*Math.min(1,dt*2.5);
+  const bar=Math.floor((t-an.offset)/an.barLen);
+  if(bar!==lastBar){if(bar>=0)onBar(bar);lastBar=bar;}
+  st.phase+=dt*(0.35+0.45*sm.bass)*st.speed;                  // base lenta
+  if(st.mixing){st.mix+=dt/st.mixDur;if(st.mix>=1)cutTo(st.sceneB);}
+  const hue=0.04*Math.sin(st.phase*0.05)+0.04*sm.lead;         // desliza pouco dentro da paleta
+  if(glLost){requestAnimationFrame(frame);return;}
+
+  const src=fbos[cur],dst=fbos[1-cur];
+  gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,W,H);gl.useProgram(P1.p);const u=P1.u;
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(u.uPrev,0);
+  gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uTime,now/1000%1000);gl.uniform1f(u.uPhase,st.phase);
+  gl.uniform1f(u.uKick,ev.kick);gl.uniform1f(u.uBass,sm.bass);gl.uniform1f(u.uHat,ev.hat);gl.uniform1f(u.uLead,sm.lead);gl.uniform1f(u.uDrop,ev.drop);
+  gl.uniform1f(u.uSceneA,st.sceneA);gl.uniform1f(u.uSceneB,st.sceneB);gl.uniform1f(u.uMix,st.mixing?st.mix*st.mix*(3-2*st.mix):0);
+  gl.uniform1f(u.uPal,st.pal);gl.uniform1f(u.uHue,hue);gl.uniform1f(u.uFeedback,st.feedback);
+  gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P2.p);
+  gl.bindTexture(gl.TEXTURE_2D,dst.t);gl.uniform1i(P2.u.uTex,0);gl.uniform2f(P2.u.uRes,cv.width,cv.height);
+  gl.uniform1f(P2.u.uKick,ev.kick);gl.uniform1f(P2.u.uTime,now/1000%100);gl.drawArrays(gl.TRIANGLES,0,3);
+
+  fpsN++;if(now-fpsT>500){fps=Math.round(fpsN*1000/(now-fpsT));fpsT=now;fpsN=0;if(showHud){drawHud(t,bar);drawTimeline(t);}}
+  requestAnimationFrame(frame);
+}
+const meter=v=>'█'.repeat(Math.round(Math.min(1,v)*10)).padEnd(10,'·');
+function drawHud(t,bar){
+  const brk=an.breakBar[bar]?' · BREAK':'',phr=bar>=0?Math.floor(bar/st.phraseLen)+1:0;
+  hud.textContent=`${fps} fps · res ${Math.round(scale*100)}%${autoRes?' (auto)':''} · ${mode}\n`+
+   `${an.bpm} BPM · compasso ${bar+1} · frase ${phr} (${st.phraseLen})${brk} · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}\n`+
+   `cena ${SCENES[st.sceneA]} · paleta ${PALS[st.pal]} · direção ${st.auto?'auto':'manual'}\n`+
+   `kick→luz ${meter(ev.kick)}  baixo→respiração ${meter(sm.bass)}  hat→esporos ${meter(ev.hat)}  lead→fumaça ${meter(sm.lead)}\n`+help;}
+function drawTimeline(t){
+  const w=tl.width,h=tl.height,n=an.nBars;tlx.clearRect(0,0,w,h);
+  for(let b=0;b<n;b++){const x=b/n*w,bw=Math.max(1,w/n-1);
+    tlx.fillStyle=an.breakBar[b]?'#1a2427':(an.kickBar[b]?'#2f6b66':'#22393c');tlx.fillRect(x,3,bw,h-6);
+    if(an.dropBar[b]){tlx.fillStyle='#9cffb8';tlx.fillRect(x,0,2,h);}
+    if(b%st.phraseLen===0){tlx.fillStyle='#55807b';tlx.fillRect(x,0,1,3);}}
+  tlx.fillStyle='#ede6d6';tlx.fillRect((t-an.offset)/an.barLen/n*w,0,2,h);}
+</script>
+</body>
+</html>

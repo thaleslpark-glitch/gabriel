@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Titã 2045 — RTS inspirado no Outlive</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#120e0c;--pn:#1f1915;--pn2:#2a221c;--ln:#4a3a2c;--tx:#efe4d6;--mu:#a8957f;--ok:#6dff7a;--bad:#ff5a4a;--au:#ffc94a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.35 "Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#tela{position:fixed;inset:0;display:none;flex-direction:column}
+#topo{height:34px;display:flex;align-items:center;gap:14px;padding:0 12px;background:linear-gradient(#2c231c,#1a1410);border-bottom:2px solid var(--ln)}
+#topo b{font-size:15px}
+.rec b{display:inline-block;min-width:38px} .cheio{color:var(--bad)} .era{color:#ffd9a0;font-weight:600} #bOcioso.tem{border-color:var(--au);color:var(--au)}
+.bt .tec{position:absolute;right:4px;top:3px;font-size:10px;color:var(--mu)} .bt.travado{opacity:.35}
+#topo .esp{flex:1}
+#topo button{background:#3a2e24;border:1px solid var(--ln);border-radius:4px;padding:3px 10px}
+#meio{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+#eventos{position:absolute;left:10px;top:8px;pointer-events:none;font-size:13px;text-shadow:0 1px 2px #000}
+#eventos div{margin-bottom:2px;transition:opacity .5s}
+#eventos .alerta{color:#ff8a7a}
+#tuto{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(10,14,20,.85);border:1px solid var(--au);padding:6px 12px;border-radius:6px;color:#fff;font-size:13px;max-width:70%;text-align:center;pointer-events:none;transition:opacity .4s}#tuto b{color:var(--au)}
+#dica{position:absolute;right:10px;top:8px;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:4px;display:none;color:var(--au)}
+#baixo{height:200px;display:flex;gap:8px;padding:8px;background:linear-gradient(#241c16,#15100c);border-top:2px solid var(--ln)}
+#mini{width:184px;height:184px;border:2px solid var(--ln);background:#000;cursor:pointer;image-rendering:pixelated}
+#info{flex:1;background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:8px;overflow:auto}
+#comandos{width:400px;background:var(--pn);border:1px solid var(--ln);border-radius:4px;padding:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;align-content:start;overflow:auto}
+#comandos h4{grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+.bt{background:var(--pn2);border:1px solid var(--ln);border-radius:4px;padding:3px 5px;text-align:left;min-height:38px;position:relative;font-size:12px;line-height:1.2}
+.bt:hover:not(:disabled){border-color:var(--au);background:#352a20}
+.bt:disabled{opacity:.42;cursor:not-allowed}
+.bt small{display:block;color:var(--mu);font-size:10.5px;margin-top:1px}
+.bt .c{color:var(--au)}
+.bt.ativo{border-color:var(--ok)}
+.prog{position:absolute;left:0;bottom:0;height:3px;background:#3fb7ff}
+.linha{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}
+.titulo{font-size:16px;font-weight:600;margin-bottom:2px}
+.mu{color:var(--mu)}
+.fila{display:flex;gap:4px;margin-top:6px}
+.fila .it{background:#2a3440;border:1px solid #3f5570;border-radius:3px;padding:2px 6px;font-size:11px;cursor:pointer;position:relative;overflow:hidden}
+.fila .it:hover{border-color:var(--bad)}
+.grupo{display:inline-block;background:var(--pn2);border:1px solid var(--ln);border-radius:3px;padding:2px 6px;margin:2px}
+.design{display:grid;grid-template-columns:70px 1fr;gap:4px 8px;align-items:center}
+.design .op{display:flex;gap:4px;flex-wrap:wrap}
+.design .op button{background:var(--pn2);border:1px solid var(--ln);border-radius:3px;padding:2px 7px;font-size:12px}
+.design .op button.sel{border-color:var(--ok);background:#26361f}
+.design .op button:disabled{opacity:.35}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;color:var(--mu)}
+.stats b{color:var(--tx)}
+/* menu */
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#4a2e1c,#120c08 70%)}
+#menu .caixa{width:min(640px,94vw);background:rgba(25,18,14,.92);border:2px solid var(--ln);border-radius:8px;padding:26px 30px}
+#menu h1{margin:0;font-size:38px;letter-spacing:2px;color:#ffd9a0}
+#menu h1 span{color:#ff8a4a}
+#menu p{color:var(--mu)}
+.esc{display:flex;gap:10px;margin:8px 0 16px}
+.esc button{flex:1;background:var(--pn2);border:2px solid var(--ln);border-radius:6px;padding:10px;font-size:15px}
+.esc button.sel{border-color:var(--au);background:#3a2a18}
+#jogar{width:100%;padding:12px;font-size:18px;background:#7a3a14;border:2px solid #c86a2a;border-radius:6px}
+#jogar:hover{background:#9a4a1a}
+details{margin-top:14px;color:var(--mu)} details li{margin:2px 0}
+kbd{background:#3a2e24;border:1px solid var(--ln);border-radius:3px;padding:0 4px;color:var(--tx);font-size:11px}
+#fim{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+#fim div{background:var(--pn);border:2px solid var(--ln);border-radius:8px;padding:24px 40px;text-align:center}
+#fim h2{font-size:34px;margin:0 0 10px}
+#fim button{margin-top:12px;padding:8px 20px;background:#7a3a14;border:2px solid #c86a2a;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="menu"><div class="caixa">
+  <h1>TITÃ <span>2045</span></h1>
+  <p>RTS inspirado no Outlive (Continuum, 2001). Humanos e robôs disputam ferro e urânio na lua Titã.</p>
+  <div class="mu">Facção</div>
+  <div class="esc" id="escFac"><button data-v="humanos" class="sel">🛡️ Humanos</button><button data-v="robos">🤖 Robôs</button></div>
+  <div class="mu">Dificuldade do bot</div>
+  <div class="esc" id="escDif"><button data-v="facil">Fácil</button><button data-v="normal" class="sel">Normal</button><button data-v="dificil">Difícil</button></div>
+  <button id="jogar">Jogar</button>
+  <details><summary>Controles e regras (iguais ao Age of Empires)</summary><ul>
+    <li>Recursos: 🍄 Biomassa = comida (fungos e fazendas), ⛓️ Ferro = madeira (matas de minério), ☢️ Urânio = ouro, 💎 Silício = pedra.</li>
+    <li>Operários coletam e levam até o Centro de Comando, o Depósito (ferro, urânio e silício) ou a Estufa (biomassa). Eles também constroem: selecione, escolha o prédio e clique no mapa.</li>
+    <li>Habitações dão +5 de população. Avance de era no Centro de Comando (precisa de 2 prédios da era atual).</li>
+    <li>Clique esquerdo seleciona; arraste para selecionar vários; duplo clique pega todos do mesmo tipo na tela.</li>
+    <li>Clique direito: mover, atacar, coletar, construir/consertar, plantar na fazenda; num prédio define o ponto de encontro (num recurso, os operários novos já vão coletar).</li>
+    <li><kbd>.</kbd> próximo operário ocioso, <kbd>H</kbd> Centro de Comando, <kbd>Del</kbd> excluir, <kbd>Ctrl</kbd>+<kbd>1-9</kbd> grupos, <kbd>Shift</kbd> enfileira ordens e prédios, <kbd>F2</kbd> pausa, <kbd>M</kbd> som.</li>
+    <li>As letras mostradas em cada botão do painel da direita são atalhos (operário selecionado: Q Habitação, W Depósito, E Estufa, R Fazenda...).</li>
+    <li>Contra-ataques: Bazuqueiro vence motos e veículos, Atirador vence infantaria, Batedor e Motoqueiro vencem atiradores. Canhão derruba prédios.</li>
+    <li>Muralha: arraste no mapa para fazer uma linha. Na Fábrica (Era Industrial) você monta veículos: chassi + arma + módulo.</li>
+  </ul></details>
+</div></div>
+
+<div id="tela">
+  <div id="topo">
+    <span class="rec" title="Biomassa (comida)">🍄 <b id="rBio">0</b></span>
+    <span class="rec" title="Ferro (madeira)">⛓️ <b id="rFerro">0</b></span>
+    <span class="rec" title="Urânio (ouro)">☢️ <b id="rUranio">0</b></span>
+    <span class="rec" title="Silício (pedra)">💎 <b id="rSilicio">0</b></span>
+    <span class="rec" title="População">👥 <b id="rPop">0/0</b></span>
+    <button id="bOcioso" title="Próximo operário ocioso (tecla .)">Ociosos: <b id="nOcioso">0</b></button>
+    <span class="esp"></span>
+    <span id="hEra" class="era"></span>
+    <span class="mu" id="hTempo">0:00</span>
+    <button id="bPausa">⏸ Pausa</button><button id="bSom">🔊</button><button id="bSair">Menu</button>
+  </div>
+  <div id="meio"><canvas id="cv"></canvas><div id="eventos"></div><div id="dica"></div><div id="tuto"></div>
+    <div id="fim"><div><h2 id="fimTit"></h2><div id="fimTxt" class="mu"></div><button onclick="location.reload()">Jogar de novo</button></div></div>
+  </div>
+  <div id="baixo">
+    <canvas id="mini" width="184" height="184"></canvas>
+    <div id="info"></div>
+    <div id="comandos"></div>
+  </div>
+</div>
+<script src="js/dados.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

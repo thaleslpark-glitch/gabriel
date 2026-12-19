@@ -1,0 +1,95 @@
+:root{--chapeu:#c4261d;--chapeu2:#a51b13;--lamela:#f1eef5;--musgo:#1d4a3c;--tinta:#1c2230;--ambar:#ffc83d;--linha:#d6d0de;--titulo:'Bricolage Grotesque','Trebuchet MS',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--tinta);font:1.0625rem/1.55 'Atkinson Hyperlegible',Verdana,sans-serif}
+h1,h2,h3,h4{font-family:var(--titulo);line-height:1.12;margin:0;text-wrap:balance}
+p{margin:.5rem 0;max-width:68ch}
+a{color:var(--musgo);text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px;box-shadow:0 0 0 6px var(--tinta)}
+
+.chapeu{background:var(--chapeu);color:#fff;padding:1rem clamp(1rem,5vw,4.5rem) 4.5rem;border-radius:0 0 50% 50%/0 0 4.5rem 4.5rem}
+.chapeu nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.chapeu nav a{color:#fff;text-decoration:none;font-weight:700;padding:.55rem 1rem;border-radius:2rem}
+.chapeu nav a[aria-current]{background:var(--chapeu2)}
+.chapeu nav a:hover{text-decoration:underline}
+.chapeu h1{font-size:clamp(1.9rem,4.4vw,3.4rem);font-weight:800;letter-spacing:-.02em;margin:1.4rem 0 1.2rem}
+.chapeu p{font-size:1.15rem}
+.pintas{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.pintas button{background:#fff;color:var(--tinta);border:0;cursor:pointer;min-height:4.3rem;padding:.6rem 1.9rem;display:grid;place-items:center;line-height:1.15;border-radius:58% 42% 51% 49%/55% 60% 40% 45%;transition:border-radius .25s}
+.pintas button:nth-child(3n){border-radius:44% 56% 60% 40%/60% 46% 54% 40%}
+.pintas button:nth-child(3n+1){border-radius:50% 50% 42% 58%/48% 58% 42% 52%}
+.pintas span{font-size:.95rem}
+.pintas button[aria-pressed=true]{background:var(--ambar);border-radius:1.2rem}
+
+main{padding:1.5rem clamp(1rem,5vw,4.5rem) 3rem;max-width:84rem;margin:0 auto}
+.barra{display:flex;gap:.8rem;align-items:center;max-width:34rem}
+.barra label{font-weight:700}
+.barra input{flex:1;min-width:0;padding:.7rem 1rem;border:2px solid var(--tinta);border-radius:.5rem;background:#fff}
+.conta button{border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--musgo);padding:.4rem}
+section{margin-top:2.6rem;scroll-margin-top:1rem}
+h2{font-size:clamp(1.5rem,2.6vw,2rem);font-weight:800}
+article{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:1.6rem;padding:1.5rem 0;border-top:1px solid var(--linha);scroll-margin-top:1rem}
+.sobre+article{margin-top:1rem}
+article img,.semcapa{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.35rem;display:block}
+.semcapa{background:var(--musgo);color:#fff;display:grid;place-items:center;text-align:center;font:800 1.45rem/1.1 var(--titulo);padding:1rem}
+.corpo h3{font-size:1.45rem;font-weight:800;display:inline-block;margin-right:.7rem}
+.corpo p{margin:.35rem 0}
+.estado{display:inline-block;font-size:.95rem;font-weight:700;color:var(--musgo)}
+.estado[data-estado="Em obra"],.estado[data-estado="Parado"]{color:#8a1710}
+.acoes{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;align-items:center;margin:.7rem 0}
+.acoes a{font-weight:700;padding:.55rem 0}
+.acoes .abrir{background:var(--musgo);color:#fff;text-decoration:none;padding:.55rem 1.3rem;border-radius:.4rem}
+.acoes .abrir:hover{background:#12352a}
+details{border-left:4px solid var(--linha);padding-left:1rem;margin:.5rem 0}
+details[open]{border-color:var(--ambar)}
+summary{cursor:pointer;font-weight:700;padding:.5rem 0}
+h4{font-size:1.1rem;margin-top:1rem}
+li{margin:.3rem 0;max-width:68ch;overflow-wrap:anywhere}
+.atencao{background:#fff3cf;padding:.7rem .9rem;border-radius:.35rem}
+.pedido{background:var(--lamela);border-radius:.5rem;padding:.9rem;margin:.7rem 0;max-width:46rem}
+.pedido pre{margin:0 0 .8rem;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:1rem;max-height:15rem;overflow:auto}
+.copiar{background:var(--tinta);color:#fff;border:0;border-radius:.4rem;padding:.6rem 1.1rem;font-weight:700;cursor:pointer}
+.copiar:hover{background:#000}
+.versoes ol{list-style:none;padding:0;margin:0;max-height:30rem;overflow:auto}
+.versoes li{border-top:1px solid var(--linha);padding:.7rem .3rem;margin:0}
+.versoes .msg{display:block}
+.quando{font-size:.95rem;margin-right:1rem}
+.acoes-v{display:inline-flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center}
+.acoes-v .copiar{padding:.4rem .8rem}
+.acoes-v a{padding:.4rem 0}
+
+#aprender{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:0 3rem;align-items:start}
+.andamento{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center}
+.andamento label{font-weight:700}
+progress{accent-color:var(--musgo);width:min(20rem,60vw);height:.9rem}
+.indice{position:sticky;top:1rem;margin-top:2.4rem}
+.indice ol{padding-left:2rem;margin:0}
+.indice li{margin:.5rem 0}
+.passo{border-top:1px solid var(--linha);padding:1rem 0}
+.passo label{display:flex;gap:.8rem;cursor:pointer;align-items:flex-start;max-width:68ch}
+.passo input{width:1.4rem;height:1.4rem;flex:none;margin:.12rem 0 0;accent-color:var(--musgo)}
+.passo p,.passo .pedido{margin-left:2.2rem}
+dl{max-width:68ch}
+dt{font-weight:700;margin-top:.8rem}
+dd{margin:0}
+footer{background:var(--lamela);padding:1.5rem clamp(1rem,5vw,4.5rem)}
+#aviso{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,8rem);background:var(--tinta);color:#fff;padding:.8rem 1.2rem;border-radius:.5rem;font-weight:700;transition:transform .2s;width:max-content;max-width:calc(100vw - 2rem)}
+#aviso.on{transform:translate(-50%,0)}
+
+@media(max-width:820px){
+  article{grid-template-columns:11rem minmax(0,1fr);gap:1.1rem}
+  .semcapa{font-size:1.1rem}
+  #aprender{grid-template-columns:minmax(0,1fr)}
+  .indice{position:static;margin-top:1.2rem}
+}
+@media(max-width:600px){
+  article{grid-template-columns:minmax(0,1fr)}
+  .semcapa{aspect-ratio:auto;padding:.9rem}
+  .chapeu{padding-bottom:3.2rem;border-radius:0 0 50% 50%/0 0 2.4rem 2.4rem}
+  .pintas{gap:.5rem}
+  .pintas button{min-height:3.6rem;padding:.4rem 1.4rem}
+  .passo p,.passo .pedido{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

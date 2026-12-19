@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Frente de Batalha</title>
+<meta name="claude:search" content="Jogo de estratégia para celular em pé: você constrói edificações na parte de baixo da tela que geram tropas automaticamente, e elas marcham para cima até derrubar o castelo do inimigo. Estilo Castle Fight e Direct Strike, com seis tipos de tropa que se contrapõem, ouro por tempo e por abate, e um adversário controlado pelo computador. Gráficos 2D desenhados em canvas, campo verde com estrada de terra e castelos azul e vermelho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#13232a;--panel:#1c3139;--line:#2d4a55;--ink:#eef4f2;--mut:#9fb6b3;--gold:#f2b632;--blue:#3d7be0;--red:#e0483d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 15px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--panel);border-bottom:2px solid var(--line)}
+.bar{flex:1;height:16px;border-radius:9px;background:#0b1519;position:relative;overflow:hidden;border:1px solid #000}
+.bar i{position:absolute;inset:0 auto 0 0;width:100%;transition:width .2s}
+.bar b{position:absolute;inset:0;text-align:center;font:800 11px/16px Nunito,sans-serif;text-shadow:0 1px 2px #000}
+#eBar i{background:linear-gradient(#ff7a6e,var(--red))}#pBar i{background:linear-gradient(#7fb0ff,var(--blue))}
+.lbl{font:15px Lilita One,sans-serif;width:44px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.ib{min-width:40px;height:34px;border-radius:9px;background:#28434d;font-weight:800;padding:0 8px}
+.ib:focus-visible,.card:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+#wrap{flex:1;position:relative;touch-action:none}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+footer{background:var(--panel);border-top:2px solid var(--line);padding:6px 6px 8px}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#gold{font:22px Lilita One,sans-serif;color:var(--gold);min-width:70px}
+#inc{color:var(--mut);font-size:13px;flex:1}
+#treas{background:#3a3214;border:1px solid #6b5a1c;border-radius:9px;height:36px;padding:0 10px;font-size:13px;font-weight:800;color:#ffe39a}
+#treas[disabled]{opacity:.45}
+#cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.card{background:#24404a;border:2px solid #36606d;border-radius:10px;padding:3px 2px 4px;text-align:center;touch-action:none;position:relative}
+.card canvas{width:38px;height:38px;display:block;margin:0 auto}
+.card .n{font-size:11px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .c{font:14px Lilita One,sans-serif;color:var(--gold)}
+.card.off{opacity:.45}
+.card.sel{border-color:var(--gold);background:#3b4a2a}
+#tip{font-size:12px;color:var(--mut);min-height:16px;text-align:center;margin-top:5px}
+#pop{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#0e1b20ee;border:2px solid var(--line);border-radius:14px;padding:10px;display:none;width:min(320px,94%);text-align:center}
+#pop h3{margin:0 0 2px;font:18px Lilita One,sans-serif}
+#pop p{margin:0 0 8px;color:var(--mut);font-size:13px}
+#pop .r{display:flex;gap:6px}
+.btn{flex:1;min-height:44px;border-radius:10px;background:#2f5663;font-weight:800;padding:6px 10px}
+.btn.go{background:var(--gold);color:#2a1f00}.btn.red{background:#7a2b26}
+.btn[disabled]{opacity:.45}
+.ov{position:absolute;inset:0;background:#0b1519f2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:5;overflow:auto}
+.ov h1{font:44px/1.05 Lilita One,sans-serif;margin:0 0 6px;color:var(--gold);text-shadow:0 3px 0 #6b4a00}
+.ov h2{font:30px Lilita One,sans-serif;margin:0 0 10px}
+.ov p{max-width:400px;color:#cfe0dc;margin:6px 0}
+.ov .r{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.ov .btn{min-width:96px;flex:none}
+.ov ul{text-align:left;max-width:400px;padding-left:18px;margin:8px 0;color:#cfe0dc;font-size:14px}
+.ov li{margin:3px 0}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="lbl" style="color:#ff9a90">Inimigo</span>
+    <div class="bar" id="eBar"><i></i><b></b></div>
+    <button class="ib" id="spd" aria-label="Velocidade">1x</button>
+    <button class="ib" id="pau" aria-label="Pausar">II</button>
+  </header>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="pop" role="dialog">
+      <h3 id="popT"></h3><p id="popD"></p>
+      <div class="r">
+        <button class="btn go" id="popUp"></button>
+        <button class="btn red" id="popSell"></button>
+        <button class="btn" id="popX">Fechar</button>
+      </div>
+    </div>
+    <div class="ov" id="start">
+      <h1>Frente de Batalha</h1>
+      <p>Construa na sua área (embaixo). Cada construção gera uma tropa de tempos em tempos, e as tropas marcham sozinhas para cima até derrubar o castelo inimigo.</p>
+      <ul>
+        <li>Arraste uma carta para a grade azul, ou toque na carta e depois na casa.</li>
+        <li>Toque numa construção sua para melhorar (tropas mais fortes) ou vender.</li>
+        <li>Ouro entra por tempo e por abate. O Tesouro aumenta sua renda.</li>
+        <li>Contra-ataques: Arqueiro derruba Grifo. Mago derrete Golem. Grifo caça Mago e Clérigo, e quem luta corpo a corpo não alcança o Grifo. Soldado vence tropas leves.</li>
+      </ul>
+      <div class="r">
+        <button class="btn" data-d="0">Fácil</button>
+        <button class="btn go" data-d="1">Normal</button>
+        <button class="btn red" data-d="2">Difícil</button>
+      </div>
+    </div>
+    <div class="ov hidden" id="end">
+      <h2 id="endT"></h2>
+      <p id="endD"></p>
+      <div class="r"><button class="btn go" id="again">Jogar de novo</button></div>
+    </div>
+  </div>
+  <footer>
+    <div class="row" style="margin-bottom:6px">
+      <span class="lbl" style="color:#9cc2ff">Você</span>
+      <div class="bar" id="pBar"><i></i><b></b></div>
+    </div>
+    <div class="row">
+      <span id="gold">150</span>
+      <span id="inc">+3/s</span>
+      <button id="treas">Tesouro</button>
+    </div>
+    <div id="cards"></div>
+    <div id="tip">Escolha uma construção</div>
+  </footer>
+</div>
+<script>
+{
+/* ============ CONFIGURAÇÃO (dados do jogo) ============ */
+const W=360,H=640,CELL=40,GX=20,COLS=8,ROWS=3,AGGRO=110,UNIT_CAP=70;
+// multiplicador de dano: tipo de ataque x tipo de armadura (0 = não alcança)
+const MULT={
+  corte:  {leve:1.25,pesada:.6, aerea:0,  mistica:1.25,estrutura:.7},
+  perf:   {leve:1,   pesada:.6, aerea:1.8,mistica:1,   estrutura:.4},
+  esmagar:{leve:1,   pesada:1,  aerea:0,  mistica:1.2, estrutura:1.7},
+  magia:  {leve:1,   pesada:1.9,aerea:1,  mistica:.6,  estrutura:.8},
+  garra:  {leve:1,   pesada:.6, aerea:1,  mistica:1.6, estrutura:.6},
+  flecha: {leve:1,   pesada:.7, aerea:1.5,mistica:1,   estrutura:0}
+};
+const UNITS={
+  soldado:{nome:'Soldado',hp:190,dmg:16,atk:'corte',arm:'leve',range:6,rate:.9,spd:28,r:7,bounty:4},
+  arqueiro:{nome:'Arqueiro',hp:110,dmg:14,atk:'perf',arm:'leve',range:95,rate:1.1,spd:26,r:6,bounty:5,proj:'#e8d6a0'},
+  golem:{nome:'Golem',hp:680,dmg:30,atk:'esmagar',arm:'pesada',range:6,rate:1.6,spd:16,r:11,bounty:10},
+  clerigo:{nome:'Clérigo',hp:130,heal:15,atk:'corte',arm:'mistica',range:85,rate:1,spd:24,r:6,bounty:6},
+  mago:{nome:'Mago',hp:120,dmg:30,atk:'magia',arm:'mistica',range:90,rate:1.8,spd:22,r:7,bounty:7,proj:'#c58cff',splash:30},
+  grifo:{nome:'Grifo',hp:230,dmg:20,atk:'garra',arm:'aerea',range:6,rate:.9,spd:42,r:9,bounty:8,fly:1}
+};
+const BUILDS=[
+  {id:'quartel',nome:'Quartel',unit:'soldado',cost:60,spawn:9,dica:'Soldado: corpo a corpo, bom contra tropas leves e místicas.'},
+  {id:'arqueiria',nome:'Arqueiria',unit:'arqueiro',cost:80,spawn:11,dica:'Arqueiro: ataca de longe, derruba Grifos.'},
+  {id:'forja',nome:'Forja',unit:'golem',cost:130,spawn:17,dica:'Golem: tanque lento, destrói construções.'},
+  {id:'templo',nome:'Templo',unit:'clerigo',cost:100,spawn:14,dica:'Clérigo: cura as tropas aliadas próximas.'},
+  {id:'torre',nome:'Torre Arcana',unit:'mago',cost:120,spawn:14,dica:'Mago: dano em área, derrete Golems.'},
+  {id:'ninho',nome:'Ninho',unit:'grifo',cost:140,spawn:13,dica:'Grifo: voa, só é atingido à distância. Caça Magos e Clérigos.'}
+];
+const BMAP=Object.fromEntries(BUILDS.map(b=>[b.id,b]));
+const BHP=450,BASEHP=2600,START_GOLD=150,BASE_INC=3;
+const DIFF=[{nome:'Fácil',inc:.75,think:2.6},{nome:'Normal',inc:1,think:1.6},{nome:'Difícil',inc:1.3,think:1}];
+const TC=[{main:'#3d7be0',dark:'#1d4a96',light:'#a9c8ff'},{main:'#e0483d',dark:'#93211a',light:'#ffb3ab'}];
+
+/* ============ ESTADO ============ */
+let S=null;
+const lvlMul=l=>({hp:1+.4*(l-1),dmg:1+.3*(l-1),spawn:1-.12*(l-1)});
+const upCost=b=>Math.round(b.def.cost*.75*b.lvl);
+const treasCost=t=>90+70*t.treas;
+const income=t=>(BASE_INC+t.treas)*(t.i===1?DIFF[S.diff].inc:1);
+function cellPos(team,c,r){return {x:GX+c*CELL,y:team===0?440+r*CELL:160-r*CELL}}
+function mkTeam(i){
+  return {i,gold:START_GOLD,treas:0,dir:i?1:-1,
+    grid:[...Array(ROWS)].map(()=>Array(COLS).fill(null)),
+    base:{kind:'base',team:i,x:180,y:i?40:600,hw:60,hh:28,hp:BASEHP,max:BASEHP,cd:0,flash:0}};
+}
+function newGame(diff){
+  S={t:0,speed:1,paused:false,over:false,diff,units:[],projs:[],fx:[],builds:[],
+     teams:[mkTeam(0),mkTeam(1)],sel:null,hover:null,popup:null,aiT:1.5,kills:[0,0]};
+}
+
+/* ============ COMANDOS (jogador e IA usam os mesmos; prontos para PvP) ============ */
+function canBuild(team,id,c,r){
+  const T=S.teams[team];
+  return c>=0&&c<COLS&&r>=0&&r<ROWS&&!T.grid[r][c]&&T.gold>=BMAP[id].cost;
+}
+function build(team,id,c,r){
+  if(!canBuild(team,id,c,r))return false;
+  const T=S.teams[team],def=BMAP[id],p=cellPos(team,c,r);
+  T.gold-=def.cost;
+  const b={kind:'b',team,def,c,r,x:p.x+CELL/2,y:p.y+CELL/2,hw:17,hh:17,hp:BHP,max:BHP,lvl:1,
+    timer:def.spawn*.5,invested:def.cost,flash:0};
+  T.grid[r][c]=b;S.builds.push(b);
+  puff(b.x,b.y,'#e8dcc0',10);
+  return true;
+}
+function upgrade(b){
+  const T=S.teams[b.team],c=upCost(b);
+  if(b.lvl>=3||T.gold<c)return false;
+  T.gold-=c;b.lvl++;b.invested+=c;b.max=Math.round(BHP*(1+.3*(b.lvl-1)));b.hp=b.max;
+  puff(b.x,b.y,'#f2b632',14);return true;
+}
+function sell(b){
+  S.teams[b.team].gold+=Math.floor(b.invested/2);
+  removeBuild(b);puff(b.x,b.y,'#c9b98f',10);
+}
+function buyTreasury(team){
+  const T=S.teams[team],c=treasCost(T);
+  if(T.gold<c)return false;T.gold-=c;T.treas++;return true;
+}
+function removeBuild(b){b.dead=true;S.teams[b.team].grid[b.r][b.c]=null}
+
+/* ============ SIMULAÇÃO ============ */
+function spawnUnit(b){
+  const D=UNITS[b.def.unit],m=lvlMul(b.lvl),T=S.teams[b.team];
+  const hp=Math.round(D.hp*m.hp);
+  S.units.push({kind:'u',team:b.team,type:b.def.unit,D,lvl:b.lvl,x:b.x+(Math.random()-.5)*8,y:b.y+T.dir*22,
+    r:D.r,hp,max:hp,dmg:(D.dmg||0)*m.dmg,heal:(D.heal||0)*m.dmg,cd:Math.random()*.4,flash:0,anim:Math.random()*6});
+}
+function distTo(a,e){
+  if(e.hw){const px=Math.max(e.x-e.hw,Math.min(a.x,e.x+e.hw)),py=Math.max(e.y-e.hh,Math.min(a.y,e.y+e.hh));
+    return Math.hypot(a.x-px,a.y-py)}
+  return Math.hypot(a.x-e.x,a.y-e.y)-e.r;
+}
+function armOf(e){return e.kind==='u'?e.D.arm:'estrutura'}
+function damage(e,amt,atk,byTeam){
+  if(e.dead)return;
+  const m=MULT[atk][armOf(e)];if(!m)return;
+  e.hp-=amt*m;e.flash=.12;
+  if(e.hp>0)return;
+  if(e.kind==='base'){e.hp=0;endGame(byTeam);return}
+  e.dead=true;
+  const T=S.teams[byTeam];
+  if(e.kind==='u'){
+    const g=e.D.bounty;T.gold+=g;S.kills[byTeam]++;
+    puff(e.x,e.y,TC[e.team].main,8);
+    if(byTeam===0)S.fx.push({txt:'+'+g,x:e.x,y:e.y,life:1,vy:-22});
+  }else{
+    removeBuild(e);T.gold+=25;puff(e.x,e.y,'#8a7a5a',18);
+    if(byTeam===0)S.fx.push({txt:'+25',x:e.x,y:e.y,life:1.2,vy:-18});
+  }
+}
+function puff(x,y,color,n){
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,s=20+Math.random()*50;
+    S.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.5+Math.random()*.3,color,sz:1.5+Math.random()*2})}
+}
+function shoot(from,target,dmg,atk,color,splash){
+  S.projs.push({x:from.x,y:from.y,target,tx:target.x,ty:target.y,dmg,atk,color,splash,team:from.team,spd:260});
+}
+function enemiesOf(team){return S.units.filter(u=>u.team!==team&&!u.dead)}
+function moveToward(u,tx,ty,dt,stopAt){
+  const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d<=stopAt||d<.01)return;
+  const s=Math.min(u.D.spd*dt,d-stopAt);u.x+=dx/d*s;u.y+=dy/d*s;
+}
+function stepUnit(u,dt){
+  const D=u.D,T=S.teams[u.team],E=S.teams[1-u.team];u.cd-=dt;u.anim+=dt;
+  if(D.heal){ // clérigo: cura e acompanha a frente
+    let best=null,bp=1;
+    for(const a of S.units)if(a.team===u.team&&!a.dead&&a!==u&&a.hp<a.max){
+      const p=a.hp/a.max,d=Math.hypot(a.x-u.x,a.y-u.y);if(d<=D.range&&p<bp){bp=p;best=a}}
+    if(best&&u.cd<=0){u.cd=D.rate;best.hp=Math.min(best.max,best.hp+u.heal);S.fx.push({ring:1,x:best.x,y:best.y,life:.35,color:'#9dffb0'})}
+    let threat=null;for(const e of enemiesOf(u.team))if(Math.hypot(e.x-u.x,e.y-u.y)<55){threat=e;break}
+    if(threat){moveToward(u,u.x+(u.x-threat.x),u.y-T.dir*30,dt,0);return}
+    let lead=null,ld=1e9;
+    for(const a of S.units)if(a.team===u.team&&!a.dead&&!a.D.heal&&(a.y-u.y)*T.dir>8){
+      const d=Math.hypot(a.x-u.x,a.y-u.y);if(d<ld){ld=d;lead=a}}
+    if(lead)moveToward(u,lead.x,lead.y,dt,38);
+    return;
+  }
+  let tgt=null,bd=1e9;
+  for(const e of S.units){if(e.team===u.team||e.dead||!MULT[D.atk][e.D.arm])continue;
+    const d=distTo(u,e);if(d<bd){bd=d;tgt=e}}
+  for(const b of S.builds){if(b.team===u.team||b.dead)continue;const d=distTo(u,b);if(d<bd){bd=d;tgt=b}}
+  const bd2=distTo(u,E.base);
+  if(!tgt||bd>AGGRO||bd2<bd){tgt=E.base;bd=bd2}
+  if(bd>D.range){
+    let tx=tgt.x,ty=tgt.y;
+    if(tgt.hw){tx=Math.max(tgt.x-tgt.hw+4,Math.min(u.x,tgt.x+tgt.hw-4));ty=tgt.y}
+    moveToward(u,tx,ty,dt,0);
+  }else if(u.cd<=0){
+    u.cd=D.rate;
+    if(D.proj)shoot(u,tgt,u.dmg,D.atk,D.proj,D.splash);
+    else{damage(tgt,u.dmg,D.atk,u.team);u.lunge=.15}
+  }
+  if(u.lunge)u.lunge=Math.max(0,u.lunge-dt);
+}
+function separate(){
+  const us=S.units;
+  for(let i=0;i<us.length;i++){const a=us[i];
+    for(let j=i+1;j<us.length;j++){const b=us[j];if(!!a.D.fly!==!!b.D.fly)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r-1,d2=dx*dx+dy*dy;
+      if(d2<min*min&&d2>.0001){const d=Math.sqrt(d2),o=(min-d)/2,nx=dx/d,ny=dy/d;
+        const wa=a.team===b.team?1:.4;a.x-=nx*o*wa;a.y-=ny*o*wa;b.x+=nx*o*wa;b.y+=ny*o*wa}
+      else if(d2<=.0001){a.x-=.5;b.x+=.5}}
+    a.x=Math.max(8,Math.min(W-8,a.x));a.y=Math.max(4,Math.min(H-4,a.y));}
+}
+function stepProj(p,dt){
+  if(p.target&&!p.target.dead){p.tx=p.target.x;p.ty=p.target.y}
+  const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy),s=p.spd*dt;
+  if(d<=s+3){
+    p.dead=true;
+    if(p.splash){
+      for(const e of S.units)if(e.team!==p.team&&!e.dead&&Math.hypot(e.x-p.tx,e.y-p.ty)<p.splash+e.r)damage(e,p.dmg,p.atk,p.team);
+      if(p.target&&p.target.kind!=='u')damage(p.target,p.dmg,p.atk,p.team);
+      S.fx.push({ring:1,x:p.tx,y:p.ty,life:.3,color:p.color,big:p.splash});
+    }else if(p.target)damage(p.target,p.dmg,p.atk,p.team);
+    return;
+  }
+  p.x+=dx/d*s;p.y+=dy/d*s;
+}
+function step(dt){
+  S.t+=dt;
+  for(const T of S.teams){
+    T.gold+=income(T)*dt;
+    const B=T.base;B.cd-=dt;B.flash=Math.max(0,B.flash-dt);
+    if(B.cd<=0){let tg=null,bd=120;
+      for(const e of enemiesOf(T.i)){const d=distTo(e,B);if(d<bd){bd=d;tg=e}}
+      if(tg){B.cd=1;shoot({x:B.x,y:B.y+T.dir*-10,team:T.i},tg,26,'flecha','#fff3c4')}}
+  }
+  const cnt=[0,0];for(const u of S.units)cnt[u.team]++;
+  for(const b of S.builds){b.flash=Math.max(0,b.flash-dt);
+    b.timer-=dt;
+    if(b.timer<=0){
+      if(cnt[b.team]<UNIT_CAP){spawnUnit(b);cnt[b.team]++;b.timer=b.def.spawn*lvlMul(b.lvl).spawn}
+      else b.timer=1;
+    }}
+  for(const u of S.units){u.flash=Math.max(0,u.flash-dt);if(!u.dead)stepUnit(u,dt)}
+  separate();
+  for(const p of S.projs)stepProj(p,dt);
+  for(const f of S.fx){f.life-=dt;if(f.vx!==undefined){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9}else if(f.vy)f.y+=f.vy*dt}
+  S.units=S.units.filter(u=>!u.dead);S.builds=S.builds.filter(b=>!b.dead);
+  S.projs=S.projs.filter(p=>!p.dead);S.fx=S.fx.filter(f=>f.life>0);
+  if(S.popup&&S.popup.dead)closePop();
+  S.aiT-=dt;if(S.aiT<=0){S.aiT=DIFF[S.diff].think;aiThink(1)}
+}
+
+/* ============ IA (usa os mesmos comandos do jogador) ============ */
+function aiThink(team){
+  const T=S.teams[team],foe=1-team,c={leve:0,pesada:0,aerea:0,mistica:0};
+  for(const u of S.units)if(u.team===foe)c[u.D.arm]++;
+  for(const b of S.builds)if(b.team===foe)c[UNITS[b.def.unit].arm]+=2;
+  const mine=S.builds.filter(b=>b.team===team);
+  if(T.treas<1+S.t/55&&T.gold>=treasCost(T)&&mine.length>=3&&Math.random()<.5){buyTreasury(team);return}
+  if(mine.length>=6&&Math.random()<.3){
+    const ups=mine.filter(b=>b.lvl<3&&T.gold>=upCost(b));
+    if(ups.length){upgrade(ups[Math.random()*ups.length|0]);return}
+  }
+  const ownUnits=S.units.filter(u=>u.team===team).length;
+  const w={quartel:3+c.mistica*.5+c.leve*.3,arqueiria:2+c.aerea*2.2,forja:1.4+c.leve*.5,
+    templo:.6+(ownUnits>8?1.4:0),torre:1.4+c.pesada*2.2,ninho:1.4+c.mistica*1.5-c.leve*.1};
+  if(mine.length<2){w.forja=w.templo=w.ninho=0}
+  let sum=0;for(const k in w){w[k]=Math.max(.1,w[k]);sum+=w[k]}
+  let r=Math.random()*sum,pick='quartel';for(const k in w){r-=w[k];if(r<=0){pick=k;break}}
+  if(T.gold<BMAP[pick].cost)return; // poupa para a escolha
+  const free=[];for(let rr=0;rr<ROWS;rr++)for(let cc=0;cc<COLS;cc++)if(!T.grid[rr][cc])free.push([cc,rr]);
+  if(!free.length)return;
+  const [fc,fr]=free[Math.random()*free.length|0];build(team,pick,fc,fr);
+}
+function endGame(winner){
+  if(S.over)return;S.over=true;
+  const T=S.teams[winner===0?1:0].base;puff(T.x,T.y,'#ffcf6b',40);
+  setTimeout(()=>{
+    $('endT').textContent=winner===0?'Vitória!':'Derrota';
+    $('endT').style.color=winner===0?'#7fb0ff':'#ff8a80';
+    const m=Math.floor(S.t/60),s=String(Math.floor(S.t%60)).padStart(2,'0');
+    $('endD').textContent=`Tempo ${m}:${s} · você abateu ${S.kills[0]} tropas · o inimigo abateu ${S.kills[1]} · dificuldade ${DIFF[S.diff].nome}`;
+    $('end').classList.remove('hidden');
+  },900);
+}
+
+/* ============ DESENHO ============ */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let VS={s:1,ox:0,oy:0,dpr:1};
+function resize(){
+  const r=cv.getBoundingClientRect(),dpr=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  const s=Math.min(r.width/W,r.height/H);VS={s,ox:(r.width-W*s)/2,oy:(r.height-H*s)/2,dpr};
+}
+const deco=[];{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<46;i++)deco.push({x:rnd()<.5?4+rnd()*44:312+rnd()*44,y:190+rnd()*250,s:.7+rnd()*.8,k:rnd()<.35?'r':'t'});
+  for(let i=0;i<60;i++)deco.push({x:rnd()*W,y:rnd()*H,s:1,k:'g'});}
+function drawGround(){
+  ctx.fillStyle='#4f8f3c';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#57993f';for(let y=0;y<H;y+=40)ctx.fillRect(0,y,W,20);
+  ctx.fillStyle='#b9925a';ctx.fillRect(120,60,120,520);
+  ctx.fillStyle='#a98450';for(let y=70;y<570;y+=26)ctx.fillRect(132+(y*7%60),y,10,4);
+  ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.setLineDash([8,8]);
+  ctx.beginPath();ctx.moveTo(0,320);ctx.lineTo(W,320);ctx.stroke();ctx.setLineDash([]);
+  for(const d of deco){
+    if(d.k==='g'){ctx.fillStyle='#3f7a30';ctx.fillRect(d.x,d.y,2,4);ctx.fillRect(d.x+3,d.y+1,2,3)}
+    else if(d.k==='r'){ctx.fillStyle='#8d949a';ctx.beginPath();ctx.ellipse(d.x,d.y,6*d.s,4*d.s,0,0,7);ctx.fill();ctx.fillStyle='#b4bbc0';ctx.fillRect(d.x-3*d.s,d.y-2*d.s,3*d.s,1.5)}
+    else{ctx.fillStyle='#00000030';ctx.beginPath();ctx.ellipse(d.x+2,d.y+6*d.s,8*d.s,4*d.s,0,0,7);ctx.fill();
+      ctx.fillStyle='#2f6b2a';ctx.beginPath();ctx.arc(d.x,d.y,9*d.s,0,7);ctx.fill();
+      ctx.fillStyle='#3e8a35';ctx.beginPath();ctx.arc(d.x-3*d.s,d.y-3*d.s,5*d.s,0,7);ctx.fill()}
+  }
+  for(let t=0;t<2;t++){
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=cellPos(t,c,r);
+      ctx.fillStyle=t?'#e0483d22':'#3d7be026';ctx.fillRect(p.x+1,p.y+1,CELL-2,CELL-2)}
+  }
+}
+function drawGridHints(){
+  const id=S.sel||(drag&&drag.moved&&drag.id);if(!id)return;
+  const T=S.teams[0];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=cellPos(0,c,r);
+    if(!T.grid[r][c]){ctx.strokeStyle='#ffffffaa';ctx.lineWidth=1.5;ctx.strokeRect(p.x+2.5,p.y+2.5,CELL-5,CELL-5)}}
+  if(S.hover){const {c,r}=S.hover,p=cellPos(0,c,r),ok=canBuild(0,id,c,r);
+    ctx.fillStyle=ok?'#ffffff55':'#ff000044';ctx.fillRect(p.x+2,p.y+2,CELL-4,CELL-4);
+    ctx.globalAlpha=.75;drawHouse({team:0,def:BMAP[id],x:p.x+CELL/2,y:p.y+CELL/2,lvl:1,hp:1,max:1,timer:0,flash:0});ctx.globalAlpha=1}
+}
+function hpBar(x,y,w,p,team){
+  ctx.fillStyle='#000a';ctx.fillRect(x-w/2-1,y-1,w+2,4);
+  ctx.fillStyle=p>.5?(team?'#ff6b5e':'#6fd06a'):p>.25?'#f2b632':'#ff4433';ctx.fillRect(x-w/2,y,w*p,2)
+}
+function drawUnit(c,type,team,x,y,s,t,flash){
+  const C=TC[team];c.save();c.translate(x,y);c.scale(s,s);
+  const ol='#13202588';c.lineWidth=1.2;c.strokeStyle='#142026';
+  if(type==='soldado'){
+    c.fillStyle='#0004';c.beginPath();c.ellipse(1,6,7,3,0,0,7);c.fill();
+    c.fillStyle=C.main;c.beginPath();c.arc(0,0,7,0,7);c.fill();c.stroke();
+    c.fillStyle='#c9cfd4';c.beginPath();c.arc(0,-1,4.5,Math.PI,0);c.fill();
+    c.strokeStyle='#e9eef2';c.lineWidth=2;c.beginPath();c.moveTo(5,1);c.lineTo(10,-9);c.stroke();
+    c.fillStyle=C.dark;c.fillRect(-9,-3,4,8);
+  }else if(type==='arqueiro'){
+    c.fillStyle='#0004';c.beginPath();c.ellipse(1,5,6,3,0,0,7);c.fill();
+    c.fillStyle=C.main;c.beginPath();c.arc(0,0,6,0,7);c.fill();c.stroke();
+    c.fillStyle='#3f6b2a';c.beginPath();c.arc(0,-1,4,Math.PI*.9,Math.PI*2.1);c.fill();
+    c.strokeStyle='#8a5a2b';c.lineWidth=1.8;c.beginPath();c.arc(3,0,8,-1.15,1.15);c.stroke();
+    c.strokeStyle='#eee';c.lineWidth=.6;c.beginPath();c.moveTo(6.3,-7.3);c.lineTo(6.3,7.3);c.stroke();
+  }else if(type==='golem'){
+    c.fillStyle='#0004';c.beginPath();c.ellipse(1,10,12,4,0,0,7);c.fill();
+    c.fillStyle='#8b8f94';c.beginPath();c.roundRect(-11,-10,22,20,5);c.fill();c.stroke();
+    c.fillStyle='#a7abb0';c.fillRect(-8,-8,7,5);c.fillRect(2,2,6,5);
+    c.fillStyle=C.main;c.fillRect(-11,1,22,4);
+    c.fillStyle=C.light;c.fillRect(-6,-5,3,3);c.fillRect(3,-5,3,3);
+  }else if(type==='clerigo'){
+    c.fillStyle='#0004';c.beginPath();c.ellipse(1,5,6,3,0,0,7);c.fill();
+    c.fillStyle='#f4f1e6';c.beginPath();c.arc(0,0,6.5,0,7);c.fill();c.stroke();
+    c.fillStyle=C.main;c.fillRect(-1.3,-4.5,2.6,9);c.fillRect(-4,-1.8,8,2.6);
+    c.fillStyle='#f2d36b';c.beginPath();c.arc(0,-7.5,2,0,7);c.fill();
+  }else if(type==='mago'){
+    c.fillStyle='#0004';c.beginPath();c.ellipse(1,6,7,3,0,0,7);c.fill();
+    c.fillStyle=C.main;c.beginPath();c.arc(0,1,7,0,7);c.fill();c.stroke();
+    c.fillStyle='#4b2c7a';c.beginPath();c.moveTo(-7,-1);c.lineTo(7,-1);c.lineTo(1,-14);c.closePath();c.fill();c.stroke();
+    c.fillStyle=C.light;c.fillRect(-7,-2.5,14,2.5);
+    c.fillStyle='#ffe066';c.beginPath();c.arc(1.5,-7,1.6,0,7);c.fill();
+    c.strokeStyle='#7a4e22';c.lineWidth=1.6;c.beginPath();c.moveTo(-8,8);c.lineTo(-8,-6);c.stroke();
+    c.fillStyle='#c58cff';c.beginPath();c.arc(-8,-7,2.2,0,7);c.fill();
+  }else if(type==='grifo'){
+    const f=Math.sin((t||0)*14)*.5;
+    c.fillStyle='#0003';c.beginPath();c.ellipse(3,14,8,3,0,0,7);c.fill();
+    c.fillStyle=C.light;
+    c.beginPath();c.moveTo(-3,0);c.lineTo(-15,-6-f*8);c.lineTo(-11,4);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(3,0);c.lineTo(15,-6-f*8);c.lineTo(11,4);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#c9a15a';c.beginPath();c.ellipse(0,1,5.5,8,0,0,7);c.fill();c.stroke();
+    c.fillStyle=C.main;c.beginPath();c.arc(0,-6,4,0,7);c.fill();c.stroke();
+    c.fillStyle='#f2b632';c.beginPath();c.moveTo(-1.5,-9);c.lineTo(1.5,-9);c.lineTo(0,-12.5);c.closePath();c.fill();
+  }
+  if(flash){c.globalCompositeOperation='source-atop';c.fillStyle='#ffffffaa';c.fillRect(-16,-16,32,32)}
+  c.restore();
+}
+function drawHouse(b){
+  const C=TC[b.team],x=b.x,y=b.y;
+  ctx.fillStyle='#0004';ctx.fillRect(x-15,y+12,32,5);
+  ctx.fillStyle='#e3d4ad';ctx.strokeStyle='#3a2f1e';ctx.lineWidth=1.5;
+  ctx.fillRect(x-16,y-6,32,22);ctx.strokeRect(x-16,y-6,32,22);
+  ctx.fillStyle=C.main;ctx.beginPath();ctx.moveTo(x-19,y-5);ctx.lineTo(x,y-18);ctx.lineTo(x+19,y-5);ctx.closePath();ctx.fill();ctx.stroke();
+  drawUnit(ctx,b.def.unit,b.team,x,y+5,.72,S?S.t:0,0);
+  if(b.flash){ctx.fillStyle='#ffffff66';ctx.fillRect(x-16,y-18,32,34)}
+  for(let i=0;i<b.lvl;i++){ctx.fillStyle='#f2b632';ctx.beginPath();ctx.arc(x-12+i*6,y-10,2.2,0,7);ctx.fill();ctx.stroke()}
+  if(b.timer>0&&b.def){const full=b.def.spawn*lvlMul(b.lvl).spawn,p=1-Math.min(1,b.timer/full);
+    ctx.fillStyle='#0008';ctx.fillRect(x-16,y+17,32,3);ctx.fillStyle='#fff';ctx.fillRect(x-16,y+17,32*p,3)}
+  if(b.hp<b.max)hpBar(x,y-22,30,b.hp/b.max,b.team);
+}
+function drawBase(T){
+  const B=T.base,C=TC[T.i],x=B.x,y=B.y,up=T.i===1;
+  ctx.fillStyle='#0005';ctx.fillRect(x-58,y+(up?24:26),118,6);
+  ctx.fillStyle='#9aa0a6';ctx.strokeStyle='#2a2f33';ctx.lineWidth=2;
+  ctx.fillRect(x-60,y-20,120,46);ctx.strokeRect(x-60,y-20,120,46);
+  for(let i=0;i<8;i++){ctx.fillRect(x-60+i*16,y-27,9,8);ctx.strokeRect(x-60+i*16,y-27,9,8)}
+  for(const s of[-1,1]){ctx.fillStyle='#868c92';ctx.fillRect(x+s*52-12,y-30,24,58);ctx.strokeRect(x+s*52-12,y-30,24,58);
+    ctx.fillStyle=C.main;ctx.beginPath();ctx.moveTo(x+s*52-14,y-30);ctx.lineTo(x+s*52,y-44);ctx.lineTo(x+s*52+14,y-30);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.fillStyle='#4a3420';ctx.beginPath();ctx.roundRect(x-12,y+(up?-20:2),24,24,[10,10,0,0]);ctx.fill();
+  ctx.strokeStyle='#2a2f33';ctx.beginPath();ctx.moveTo(x,y-34);ctx.lineTo(x,y-58);ctx.stroke();
+  const wv=Math.sin((S?S.t:0)*4)*2;
+  ctx.fillStyle=C.main;ctx.beginPath();ctx.moveTo(x,y-58);ctx.lineTo(x+20,y-53+wv);ctx.lineTo(x,y-46);ctx.closePath();ctx.fill();
+  if(B.flash){ctx.fillStyle='#ffffff44';ctx.fillRect(x-60,y-30,120,56)}
+}
+function render(){
+  const {s,ox,oy,dpr}=VS;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#13232a';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  drawGround();
+  if(!S){ctx.restore();return}
+  drawBase(S.teams[1]);drawBase(S.teams[0]);
+  for(const b of S.builds)drawHouse(b);
+  drawGridHints();
+  const ground=S.units.filter(u=>!u.D.fly).sort((a,b)=>a.y-b.y),air=S.units.filter(u=>u.D.fly);
+  for(const u of ground){const bob=Math.abs(Math.sin(u.anim*8))*1.2;
+    drawUnit(ctx,u.type,u.team,u.x,u.y-bob,u.lvl>1?1.12:1,u.anim,u.flash>0)}
+  for(const p of S.projs){ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.splash?3.5:2,0,7);ctx.fill()}
+  for(const u of air)drawUnit(ctx,u.type,u.team,u.x,u.y-8,u.lvl>1?1.12:1,u.anim,u.flash>0);
+  for(const u of S.units)if(u.hp<u.max)hpBar(u.x,u.y-u.r-(u.D.fly?18:7),16,u.hp/u.max,u.team);
+  for(const f of S.fx){
+    ctx.globalAlpha=Math.max(0,Math.min(1,f.life*2));
+    if(f.txt){ctx.fillStyle='#ffd84d';ctx.font='12px Lilita One, sans-serif';ctx.textAlign='center';ctx.fillText(f.txt,f.x,f.y)}
+    else if(f.ring){ctx.strokeStyle=f.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,(f.big||8)*(1.2-f.life),0,7);ctx.stroke()}
+    else{ctx.fillStyle=f.color;ctx.fillRect(f.x-f.sz/2,f.y-f.sz/2,f.sz,f.sz)}
+  }
+  ctx.globalAlpha=1;
+  for(const T of S.teams){const B=T.base;hpBar(B.x,B.y+(T.i?36:-46),110,B.hp/B.max,T.i)}
+  ctx.restore();
+}
+
+/* ============ INTERFACE ============ */
+const cardsEl=$('cards');
+cardsEl.innerHTML=BUILDS.map(b=>`<button class="card" data-id="${b.id}" aria-label="${b.nome}, custa ${b.cost}"><canvas width="76" height="76"></canvas><div class="n">${b.nome}</div><div class="c">${b.cost}</div></button>`).join('');
+for(const el of cardsEl.children){const cc=el.querySelector('canvas').getContext('2d');
+  drawUnit(cc,BMAP[el.dataset.id].unit,0,38,40,2.6,0,0)}
+let lastUI=0;
+function updateUI(now){
+  if(now-lastUI<100)return;lastUI=now;
+  const P=S.teams[0],E=S.teams[1];
+  $('gold').textContent=Math.floor(P.gold);
+  $('inc').textContent=`+${income(P)}/s · ${S.units.filter(u=>u.team===0).length} tropas`;
+  const tc=treasCost(P);$('treas').textContent=`Tesouro +1/s · ${tc}`;$('treas').disabled=P.gold<tc;
+  for(const el of cardsEl.children){const d=BMAP[el.dataset.id];
+    el.classList.toggle('off',P.gold<d.cost);el.classList.toggle('sel',S.sel===d.id)}
+  const set=(id,B)=>{const e=$(id);e.querySelector('i').style.width=(100*B.hp/B.max)+'%';e.querySelector('b').textContent=Math.ceil(B.hp)};
+  set('eBar',E.base);set('pBar',P.base);
+  if(S.popup)fillPop();
+}
+function toWorld(cx,cy){const r=cv.getBoundingClientRect();return {x:(cx-r.left-VS.ox)/VS.s,y:(cy-r.top-VS.oy)/VS.s}}
+function cellAt(p){const c=Math.floor((p.x-GX)/CELL),r=Math.floor((p.y-440)/CELL);
+  return c>=0&&c<COLS&&r>=0&&r<ROWS?{c,r}:null}
+function tip(t){$('tip').textContent=t}
+function select(id){
+  S.sel=S.sel===id?null:id;closePop();
+  tip(S.sel?BMAP[id].dica+' Toque numa casa azul livre.':'Escolha uma construção');
+}
+let drag=null;
+cardsEl.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.card');if(!el||!S||S.over)return;
+  drag={id:el.dataset.id,x:e.clientX,y:e.clientY,moved:false,pid:e.pointerId};
+  try{el.releasePointerCapture(e.pointerId)}catch(_){}
+});
+window.addEventListener('pointermove',e=>{
+  if(!S)return;
+  if(drag&&e.pointerId===drag.pid){
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10){drag.moved=true;closePop()}
+    if(drag.moved){S.hover=cellAt(toWorld(e.clientX,e.clientY))}
+  }else if(S.sel&&e.pointerType==='mouse'){S.hover=cellAt(toWorld(e.clientX,e.clientY))}
+});
+window.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  const d=drag;drag=null;
+  if(d.moved){const c=cellAt(toWorld(e.clientX,e.clientY));
+    if(c){if(build(0,d.id,c.c,c.r)){S.sel=null;tip('Construído! Ele gera tropas sozinho.')}
+      else tip(S.teams[0].grid[c.r][c.c]?'Casa ocupada.':'Ouro insuficiente.')}
+    S.hover=null;
+  }else select(d.id);
+});
+window.addEventListener('pointercancel',()=>{drag=null;if(S)S.hover=null});
+cv.addEventListener('pointerdown',e=>{
+  if(!S||S.over)return;
+  const p=toWorld(e.clientX,e.clientY),c=cellAt(p);
+  if(S.sel){
+    if(c&&!S.teams[0].grid[c.r][c.c]){
+      if(build(0,S.sel,c.c,c.r)){tip('Construído! Toque em outra casa para construir de novo.');S.hover=null}
+      else tip('Ouro insuficiente.');
+      return}
+    S.sel=null;tip('Escolha uma construção');
+  }
+  if(c&&S.teams[0].grid[c.r][c.c]){openPop(S.teams[0].grid[c.r][c.c]);return}
+  closePop();
+});
+function openPop(b){S.popup=b;$('pop').style.display='block';fillPop()}
+function closePop(){if(S)S.popup=null;$('pop').style.display='none'}
+function fillPop(){
+  const b=S.popup,P=S.teams[0],D=UNITS[b.def.unit];
+  $('popT').textContent=`${b.def.nome} · nível ${b.lvl}`;
+  const t=(b.def.spawn*lvlMul(b.lvl).spawn).toFixed(1);
+  $('popD').textContent=`Gera 1 ${D.nome} a cada ${t}s. ${b.def.dica}`;
+  const u=$('popUp');
+  if(b.lvl>=3){u.textContent='Nível máximo';u.disabled=true}
+  else{const c=upCost(b);u.textContent=`Melhorar · ${c}`;u.disabled=P.gold<c}
+  $('popSell').textContent=`Vender · +${Math.floor(b.invested/2)}`;
+}
+$('popUp').onclick=()=>{if(S.popup)upgrade(S.popup);fillPop()};
+$('popSell').onclick=()=>{if(S.popup){sell(S.popup);closePop()}};
+$('popX').onclick=closePop;
+$('treas').onclick=()=>{if(S&&buyTreasury(0))tip('Renda aumentada!')};
+$('spd').onclick=()=>{if(!S)return;S.speed=S.speed===1?2:S.speed===2?3:1;$('spd').textContent=S.speed+'x'};
+$('pau').onclick=()=>{if(!S||S.over)return;S.paused=!S.paused;$('pau').textContent=S.paused?'▶':'II';tip(S.paused?'Pausado':'Escolha uma construção')};
+for(const b of document.querySelectorAll('#start [data-d]'))b.onclick=()=>{
+  newGame(+b.dataset.d);$('start').classList.add('hidden');$('spd').textContent='1x';$('pau').textContent='II';tip('Arraste uma construção para a grade azul')};
+$('again').onclick=()=>{$('end').classList.add('hidden');$('start').classList.remove('hidden');S=null;closePop()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.over){S.paused=true;$('pau').textContent='▶'}});
+
+/* ============ LAÇO ============ */
+let last=performance.now();
+function loop(now){
+  let dt=Math.min(.05,(now-last)/1000);last=now;
+  if(S&&!S.paused&&!S.over){const n=S.speed;for(let i=0;i<n;i++)step(dt)}
+  else if(S&&S.over){for(const f of S.fx){f.life-=dt;if(f.vx!==undefined){f.x+=f.vx*dt;f.y+=f.vy*dt}}S.fx=S.fx.filter(f=>f.life>0)}
+  render();if(S)updateUI(now);
+  requestAnimationFrame(loop);
+}
+new ResizeObserver(resize).observe(cv);resize();
+requestAnimationFrame(loop);
+// gancho de teste/depuração
+window.__jogo={get S(){return S},newGame,build,step,aiThink};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+// Gerado a partir dos commits públicos do GitHub
+window.VERSOES={
+"prancheta-fc": [
+[
+"030f965",
+"2026-12-19",
+"v23: jogabilidade estilo ISS — bola com rolagem única e condução por toquinhos (mais longos em disparada), seta já corre e X dispara, carrinho e…"
+],
+[
+"1370c99",
+"2026-12-18",
+"v22 (early game): tela de abertura — título dourado, campinho animado, Continuar com o clube salvo, Como jogar, dica; auditoria de pedidos e fila…"
+],
+[
+"7ccd1df",
+"2026-12-17",
+"v21: dinâmica estilo ISS Deluxe — bola colada andando e toques longos em disparada; giro >90° em disparada custa aceleração; passe direcional…"
+],
+[
+"8a7ab33",
+"2026-12-17",
+"v20: fim do teletransporte — limite físico de velocidade (9,3 m/s, carrinho 8,5, goleiro 7,5); passe de calcanhar/para trás não arrasta mais o…"
+],
+[
+"7cd46b0",
+"2026-12-17",
+"v19: passada com dados de captura de movimento reais (CMU Graphics Lab, 6 gravações de andar lento a corrida): quadril, joelho, braço, cotovelo,…"
+],
+[
+"2b6d68f",
+"2026-12-17",
+"v18: volta da corrida e dribles da v15 (a medição em vídeo piorou) + passada procedural nova: contato do calcanhar, apoio, impulso e balanço;…"
+],
+[
+"caeadc0",
+"2026-12-17",
+"v17: dribles e domínios medidos em vídeo (MediaPipe, 13 tutoriais): Cruyff, coxa e carretilha com movimento medido; pedalada, elástico, croqueta,…"
+],
+[
+"331baf6",
+"2026-12-17",
+"v16: posicionamento calibrado com rastreamento real (Metrica) e pose de corrida/condução medida em vídeo (MediaPipe): menos gente na bola, bloco…"
+],
+[
+"1c17962",
+"2026-12-17",
+"v15: corrida com passada e braços reais, goleiro sem frango, posicionamento (lugar tático desliza, só 1-2 vão na bola, triângulo de apoio),…"
+],
+[
+"1bce4d7",
+"2026-12-17",
+"v14: maca e substituto entrando, choques e empurrões, domínio (peito/coxa/cabeça e erros), atributos Domínio e Cruzamento, andar/parar, bola volta…"
+],
+[
+"994c8f1",
+"2026-12-17",
+"v13: atletas 3D realistas nas partidas, modo jogável estilo Winning Eleven, IA treinada, Estúdio 3D com dribles"
+],
+[
+"86e0d3a",
+"2026-12-17",
+"v12: bola só muda de rumo no corpo, menos faltas, choque de cabeça raro, sem roleta, mais pedalada e coca-cola"
+],
+[
+"24004d0",
+"2026-12-16",
+"v11: corpo solido, divididas, dano, dribles de rua, cartoes, brigas e graficos novos"
+],
+[
+"119481d",
+"2026-12-16",
+"v10: estádios por setores com obras, diferentes por clube, e torcedores que vão embora a partir dos 60 minutos"
+],
+[
+"1214050",
+"2026-12-16",
+"v9.2: duas torcidas com reações próprias (êêêh a favor, vaia contra), arquibancada dividida e fanfarra de MIDI no gol"
+],
+[
+"7645446",
+"2026-12-16",
+"v9.1: torcida com vozes e cantos, apito de juiz, rede que balança, janela de fim de jogo e respeito à saída do goleiro"
+],
+[
+"75ed908",
+"2026-12-16",
+"v9: habilidades, pênaltis com escolha de canto, rituais nas bolas paradas, torcida viva, história dos clubes e pacote pessoal"
+],
+[
+"364f1e9",
+"2026-12-16",
+"Bola toca de verdade na cabeça, no peito e nas mãos; goleiro refeito; corrida nas bolas paradas; 40 emblemas e carregar vários escudos"
+],
+[
+"2662620",
+"2026-12-16",
+"Visitante troca de camisa também contra times listrados"
+],
+[
+"5677dba",
+"2026-12-16",
+"Jogadores e chutes refeitos, escudos, tema verde e dourado, bola parada corrigida"
+],
+[
+"f07f443",
+"2026-12-16",
+"Reequilibra o dinheiro: patrocínio por tamanho do clube, impostos e prêmios menores"
+],
+[
+"b248583",
+"2026-12-16",
+"Prancheta FC 2026: jogo de técnico com partida em 3D"
+]
+],
+"alien-studio": [
+[
+"9c3888a",
+"2026-12-19",
+"Botão Instalar no PC vira só ícone em telas menores"
+],
+[
+"02766f8",
+"2026-12-19",
+"Extensão do Chrome (modo slim) e versão de PC instalável"
+],
+[
+"b0dbdf8",
+"2026-12-18",
+"alien·studio: visualizer online com 44 cenas, 14 transições e player do YouTube/SoundCloud/Spotify"
+]
+],
+"contato-hostil-jogo": [
+[
+"5f8b26a",
+"2026-12-17",
+"Dificuldade procedural, torre 24 mísseis, tutorial de recarga"
+],
+[
+"3a2907d",
+"2026-12-17",
+"Raio abdutor liga/desliga e leva até 9"
+],
+[
+"4ac4d04",
+"2026-12-17",
+"Arsenal"
+],
+[
+"7dfe41e",
+"2026-12-17",
+"Armeiros, modos do disco e pouso assistido"
+],
+[
+"a51ceaa",
+"2026-12-17",
+"Arcade com todos os veículos e coleta de recursos"
+],
+[
+"146d22d",
+"2026-12-17",
+"Radar com ícones dos recursos"
+],
+[
+"d0353ef",
+"2026-12-17",
+"Missão 11 de transporte, recursos da campanha, pega no ar"
+],
+[
+"5a53b9e",
+"2026-12-17",
+"Câmera no hangar, tiros do tanque na mira, árvores sem fogo"
+],
+[
+"05a2ddd",
+"2026-12-17",
+"Caça Gavião, caixas de recurso, barra de recursos e MOBA 2x2/Fortaleza"
+],
+[
+"a046114",
+"2026-12-17",
+"MOBA 3x3: pistas no mapa, ondas no meio, superunidades, fábrica, 3 bases, até 6 jogadores"
+],
+[
+"7249b2e",
+"2026-12-15",
+"Multijogador sem codigo: so criar a sala e entrar pela lista"
+],
+[
+"f19294f",
+"2026-12-15",
+"Multijogador: conta com nick e senha e lista de jogadores online"
+],
+[
+"44716f1",
+"2026-12-15",
+"Ato 1 da campanha em equipe, pistas coloridas e IA que aprende no MOBA"
+],
+[
+"0294040",
+"2026-12-15",
+"MOBA em rede: torreta automática não atinge o rival na base dele"
+],
+[
+"a92f826",
+"2026-12-15",
+"Multijogador com salas (2 ou 4 jogadores); tanque não entra na torreta e esmaga barricadas"
+],
+[
+"59a1af6",
+"2026-12-14",
+"MOBA · Alianças (4 equipes), tecnologias na tecla T com blindagem, pedidos da tarde (poste, Bigfoot, jipe, torres, míssil) e correções"
+],
+[
+"9aa5b91",
+"2026-12-14",
+"Teste do MOBA no menu e tudo o que veio desde e268b89"
+],
+[
+"e268b89",
+"2026-12-13",
+"Quadrados nos inimigos, Mamute com cogumelo, onda sônica mais forte, fim de fase limpo"
+],
+[
+"2fd366a",
+"2026-12-12",
+"Calibração da IA e correção de inimigos nascendo dentro das serras"
+],
+[
+"ac2913e",
+"2026-12-12",
+"Atualização: naves apagam postes, apoio por HP com seleção verde, troca 1/2/3, equilíbrio de ondas, troca sem travar, caminhões destrutíveis,…"
+],
+[
+"4b315a8",
+"2026-12-12",
+"Tanque pesado Mamute (explosão instantânea com onda roxa e poeira alta; onda sônica instantânea com contorno ciano); distorção de lente nas ondas;…"
+],
+[
+"254b305",
+"2026-12-12",
+"Base como coração: combustível e munição vitais, centro de mineração e economia de 4 recursos; barricadas pós-apocalípticas variadas com contorno…"
+],
+[
+"b7e11bc",
+"2026-12-12",
+"Luz das naves sempre em estrela (tamanho mínimo na tela, brilho cai com a distância, bloom sem mips baixos); tela de carregamento que compila a…"
+],
+[
+"9471b98",
+"2026-12-12",
+"Torre quadrada (corpo gira em volta do holofote em garfo, metralhadora central, mísseis alternados nas laterais); tanque com braço de metralhadora…"
+],
+[
+"f5ef627",
+"2026-12-12",
+"Luz quadrada: causa real eram os mips baixos do bloom (pesos quase zerados); estrelas em três níveis pelo brilho que chega na câmera (ângulo ×…"
+],
+[
+"6274163",
+"2026-12-12",
+"Luz quadrada corrigida (brilho comprimido antes do bloom; sprites fora do GTAO); estrela das naves vista de trás também na tela inicial e mais…"
+],
+[
+"604b0ca",
+"2026-12-12",
+"Estrelas direcionais por luz (só quando aponta para a câmera; naves só vistas de trás; base grossa e ponta fina; degradê; giro por ângulo e…"
+],
+[
+"0e36951",
+"2026-12-12",
+"Estrelas de volta ao filtro inicial (também nas explosões, raios irregulares); luz colorida no chão com queda física; partículas sem afundar no…"
+],
+[
+"2a3d1e1",
+"2026-12-12",
+"IA de apoio em todas as fases com vários veículos, defesa da base como prioridade, menos fogo amigo; marcação azul de amigos e estruturas com HP;…"
+],
+[
+"0c3192d",
+"2026-12-11",
+"Seta do próximo alvo no HUD (nome, distância, vermelha no alcance)"
+],
+[
+"6b9765c",
+"2026-12-11",
+"Metralhadora perseguidora: rajada puxa para o alvo perto da mira, correção leve em voo, cruz vermelha no cone"
+],
+[
+"0d08115",
+"2026-12-11",
+"Dificuldade configurável (abates dos auxiliares + habilidade dos inimigos); pitch em sequência em todos os sons de tiros tomados"
+],
+[
+"24a8a3c",
+"2026-12-11",
+"Estrela de raios no início de toda explosão, estrelas maiores e mais visíveis de dia, pitch em sequência também no som do impacto"
+],
+[
+"aaee806",
+"2026-12-11",
+"Torre elevada acima dos prédios, corredores de visão livres, mísseis lançados pela mira (terrestres em arco)"
+],
+[
+"c334b5f",
+"2026-12-11",
+"Modo IA: feixes de mira, desvio de tiros, mouse sem conflito; alertas sem repetição"
+],
+[
+"fe58984",
+"2026-12-11",
+"Modo IA, radar fiel com faixa de aviso, estrelas no menu, som de dano em sequência"
+],
+[
+"543187c",
+"2026-12-11",
+"Fases 8-15, campanha antidrone, 5 veículos novos, IA de apoio por veículo"
+],
+[
+"401241e",
+"2026-12-11",
+"Atualiza: esqueleto estrutural, dano localizado e explosões mais leves"
+],
+[
+"0aa6dcf",
+"2026-12-11",
+"Atualiza: água com iluminação corrigida"
+],
+[
+"b04d967",
+"2026-12-11",
+"Contato Hostil: versão jogável para o GitHub Pages"
+]
+],
+"lendas-oriente-rework": [
+[
+"d88a729",
+"2026-12-16",
+"Jogo mais leve, sem halo em volta do herói e caminhos ligados"
+],
+[
+"1247e67",
+"2026-12-15",
+"Personagens: luz de contorno (rim) arredonda o volume e tira o ar facetado"
+],
+[
+"1307537",
+"2026-12-15",
+"Rodada de arte e estradas: classes com identidade, cabeças menores e caminhos ligados"
+],
+[
+"88a788b",
+"2026-12-15",
+"Spawns: níveis sobem devagar e monstros fortes saem da porta da cidade"
+],
+[
+"38a40f7",
+"2026-12-15",
+"Modo online: contas sem e-mail, save na nuvem, outros jogadores e chat"
+],
+[
+"f2c62f4",
+"2026-12-15",
+"Personagens, monstros e feras em estilo cartoon heroico, com poses e movimentos novos"
+],
+[
+"927553d",
+"2026-12-15",
+"Visual de vila pintada: sombras reais, lajes, casas de enxaimel e barracas"
+],
+[
+"0bd908f",
+"2026-12-13",
+"Chão das ilhas sem os desenhos do minimapa"
+],
+[
+"a051bed",
+"2026-12-13",
+"Ruas das vilas das ilhas com chão gasto em degradê"
+],
+[
+"d7254fb",
+"2026-12-13",
+"Caminho gasto também nas ilhas (Baía, Planalto, Castelos, Vale)"
+],
+[
+"8bc48f9",
+"2026-12-13",
+"Caminhos gastos: terra batida em degradê, pedra só perto da base"
+],
+[
+"b941f8f",
+"2026-12-13",
+"Rework: obra, menu animado, pedras pintadas e contorno 90% mais suave"
+],
+[
+"c604444",
+"2026-12-13",
+"Rework inicial: Lendas Ragnarok + nanquim do Lendas do Oriente v11"
+]
+],
+"apostas-inteligentes": [
+[
+"744932b",
+"2026-11-29",
+"Atualizações do app chegam na hora, sem esperar a cópia guardada pelo navegador"
+],
+[
+"56b00b6",
+"2026-11-29",
+"Tela de boas-vindas com nome do usuário e saldo de créditos no topo ao abrir"
+],
+[
+"44b3683",
+"2026-11-29",
+"Painel da conta: nome da chave e controle de créditos nos dois apps"
+],
+[
+"239999f",
+"2026-11-29",
+"Economia de créditos: odds salvas, atualização grátis e tempo real só dos jogos escolhidos"
+],
+[
+"9fef468",
+"2026-11-29",
+"Odd mínima e botão único de marcar/desmarcar ligas nos dois apps"
+],
+[
+"0701bb2",
+"2026-11-29",
+"Novo app Apostas Gerais em /gerais e correção no app principal (v4.2)"
+],
+[
+"e25db25",
+"2026-11-29",
+"Versão 4.1: ignorar resultados pendentes e controlar a conferência automática"
+],
+[
+"7d1d6ff",
+"2026-11-29",
+"Versão 4: histórico de acertos, alertas, mais mercados, modelo ao vivo e controle de créditos"
+],
+[
+"6aec9f5",
+"2026-11-29",
+"Add files via upload"
+]
+]
+};

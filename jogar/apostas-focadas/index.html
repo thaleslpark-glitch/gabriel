@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Apostas Focadas</title>
+<meta name="description" content="Combos do dia de até 10 jogos, com a chance real e a odd real de cada resultado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <div class="miolo topo">
+    <div><h1>Apostas Focadas</h1><p>Os combos com maior chance de bater hoje, com a conta aberta.</p></div>
+    <div class="estado" id="estado" role="status"></div>
+  </div>
+  <nav class="miolo abas" role="tablist" aria-label="Telas">
+    <button role="tab" data-aba="combos">Combos do dia</button>
+    <button role="tab" data-aba="comparar">Quantos jogos?</button>
+    <button role="tab" data-aba="odds">Odds reais</button>
+    <button role="tab" data-aba="meu">Meu combo <span id="nMeu"></span></button>
+  </nav>
+</header>
+<main class="miolo">
+  <details class="ajustes" id="ajustes">
+    <summary>Buscar odds e escolher campeonatos</summary>
+    <div class="grade">
+      <label>Sua chave da The Odds API
+        <input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="cole a chave aqui"></label>
+      <label>Onde você vai apostar
+        <select id="casa"></select></label>
+      <label>Jogos que começam em
+        <select id="janela"><option value="hoje">Hoje</option><option value="24">Próximas 24 horas</option><option value="48">Próximas 48 horas</option></select></label>
+      <label>Região das casas
+        <select id="regiao"><option value="eu">Europa</option><option value="uk">Reino Unido</option><option value="us">Estados Unidos</option><option value="au">Austrália</option></select></label>
+    </div>
+    <p class="nota">Não tem chave? Crie uma grátis em <a href="https://the-odds-api.com" target="_blank" rel="noopener">the-odds-api.com</a>. Ela fica só neste navegador e vai direto para a API de odds. Se você já usa o Apostas Inteligentes neste navegador, a chave e as odds salvas aparecem aqui sozinhas.</p>
+    <fieldset><legend>Campeonatos</legend><div id="ligas" class="fichas"></div><button class="leve" id="todas"></button></fieldset>
+  </details>
+  <div class="acoes"><button class="forte" id="buscar"></button><button class="leve" id="demo">Ver com jogos de exemplo</button></div>
+  <p class="aviso" id="avisoDemo" hidden>Você está vendo jogos inventados, só para conhecer o app. Não aposte com base neles.</p>
+  <section id="tela" aria-live="polite"></section>
+</main>
+<footer class="miolo">
+  <p><strong>Só para maiores de 18 anos.</strong> O app calcula chances, não prevê resultados. Todo combo pode perder, e a margem da casa faz a maioria das apostas perder dinheiro com o tempo. Aposte só o que não vai fazer falta. Se o jogo está pesando, o CVV atende de graça no 188.</p>
+</footer>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
