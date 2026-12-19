@@ -12,7 +12,7 @@ window.CATEGORIAS = [
 window.PROJETOS = [
   {
     id: 'apostas-focadas', cat: 'apostas', nome: 'Apostas Focadas', estado: 'Em teste', capa: 1,
-    resumo: 'Monta combos de 1 a 10 jogos do dia e mostra a chance real de cada um bater.',
+    resumo: 'Mostra 5 apostas prontas do dia, começando pelas de 80% de chance ou mais, e monta combos de até 10 jogos.',
     abrir: 'jogar/apostas-focadas/', busca: 'odds futebol combo multipla',
     precisa: 'Navegador e uma chave gratuita da The Odds API (the-odds-api.com).',
     manual: ['Abra o app.', 'Sem chave, veja o exemplo com jogos inventados.', 'Para os jogos de verdade, crie a chave gratuita e cole na tela inicial.', 'Toque em buscar. Cada busca gasta parte da cota grátis do mês.'],

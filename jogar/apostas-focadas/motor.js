@@ -29,7 +29,36 @@ function analisar(ev){
       out.push({id:ev.id+":"+tipo,jogo:ev.id,tipo,casa:ev.home_team,fora:ev.away_team,inicio:ev.commence_time,p,real:1/p,
         nCasas:ps.length,odds:Object.fromEntries(Object.entries(porCasa).map(([c,o])=>[c,o[i]]))});});
   }
-  return out;
+  return out.concat(duplas(out));
+}
+/* Dupla chance (dois dos três resultados). A chance é a soma. A odd é a de dividir o valor entre os dois palpites na mesma casa,
+   1/(1/a+1/b), então existe de verdade com as odds lidas. A casa pode vender a dupla pronta com odd um pouco diferente. */
+const DUPLAS=[["casaempate","casa","empate"],["empatefora","empate","fora"],["casafora","casa","fora"]];
+function duplas(l){
+  const r=[];
+  for(const [tipo,x,y] of DUPLAS){
+    const a=l.find(s=>s.tipo===x), b=l.find(s=>s.tipo===y); if(!a||!b)continue;
+    const p=a.p+b.p, odds={}; for(const c in a.odds)odds[c]=1/(1/a.odds[c]+1/b.odds[c]);
+    r.push({...a,id:a.jogo+":"+tipo,tipo,dupla:true,p,real:1/p,odds});
+  }
+  return r;
+}
+/* Fila de apostas prontas, em páginas de `tam`. Primeiro as que passam da chance mínima, da maior odd para a menor;
+   depois a fila continua nas de chance menor, da mais provável para a menos. Evita repetir jogo na mesma página. */
+function prontas(sels,{chance=.8,odd=1.1,tam=5}={}){
+  const ok=sels.filter(s=>s.odd>=odd&&s.p>=.1);
+  const fila=[...ok.filter(s=>s.p>=chance).sort((a,b)=>b.odd-a.odd||b.p-a.p),...ok.filter(s=>s.p<chance).sort((a,b)=>b.p-a.p)];
+  const pgs=[];
+  while(fila.length){
+    const pg=[];
+    while(pg.length<tam&&fila.length){
+      const forte=fila[0].p>=chance;
+      let i=fila.findIndex(s=>(s.p>=chance)===forte&&!pg.some(q=>q.jogo===s.jogo)); if(i<0)i=0;
+      pg.push(fila.splice(i,1)[0]);
+    }
+    pgs.push(pg);
+  }
+  return pgs;
 }
 /* Melhor combo para cada quantidade de jogos (1 a max): maior chance real possível com odd total >= alvo,
    no máximo um palpite por jogo. Programação dinâmica sobre o logaritmo da odd, com conferência da odd verdadeira,
@@ -58,6 +87,6 @@ function resumo(itens){
   return {itens:[...itens].sort((a,b)=>b.p-a.p),n:itens.length,p,odd,real:1/p,volta:p*odd*100};
 }
 const melhor=lista=>lista.filter(Boolean).reduce((a,c)=>!a||c.p>a.p+1e-12?c:a,null);
-const api={semMargem,analisar,combosPorTamanho,resumo,melhor,mediana};
+const api={semMargem,analisar,prontas,combosPorTamanho,resumo,melhor,mediana};
 if(typeof module!=="undefined"&&module.exports)module.exports=api; else g.Motor=api;
 })(this);
