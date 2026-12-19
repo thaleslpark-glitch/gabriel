@@ -2,6 +2,11 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"018013e",
+"2026-12-19",
+"v24: goleiro e bolas paradas com mira, força e efeito; S sem a bola troca de jogador e D desarma; controlado 15% mais rápido, carrinho 26% mais…"
+],
+[
 "030f965",
 "2026-12-19",
 "v23: jogabilidade estilo ISS — bola com rolagem única e condução por toquinhos (mais longos em disparada), seta já corre e X dispara, carrinho e…"
@@ -113,6 +118,16 @@ window.VERSOES={
 ]
 ],
 "alien-studio": [
+[
+"a88b63d",
+"2026-12-19",
+"Corrige o id do programa instalado e o estado de reprodução no Deezer"
+],
+[
+"248157e",
+"2026-12-19",
+"Página de instalação (programa e extensão), versão portátil e resolução que volta a subir"
+],
 [
 "9c3888a",
 "2026-12-19",

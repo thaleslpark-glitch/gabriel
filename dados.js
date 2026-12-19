@@ -23,7 +23,7 @@ window.PROJETOS = [
   },
   {
     id: 'apostas-inteligentes', cat: 'apostas', nome: 'Apostas Inteligentes', estado: 'Pronto', capa: 1,
-    resumo: 'Compara odds de várias casas em 15 campeonatos e aponta onde o preço está melhor.',
+    resumo: 'Dá uma lista curta de palpites para os jogos do dia em 15 campeonatos grandes, com a chance calculada e a casa que paga mais. É o melhor para começar.',
     abrir: 'https://thaleslpark-glitch.github.io/apostas-inteligentes/', repo: 'apostas-inteligentes', roda: 'servidor', busca: 'odds futebol',
     precisa: 'Navegador e uma chave gratuita da The Odds API.',
     manual: ['Abra o app e escreva um nome qualquer.', 'Cole a chave.', 'No celular, use o menu do navegador e escolha "Adicionar à tela inicial".'],
@@ -32,8 +32,8 @@ window.PROJETOS = [
   },
   {
     id: 'apostas-gerais', cat: 'apostas', nome: 'Apostas Gerais', estado: 'Pronto', capa: 1,
-    resumo: 'Irmão do Apostas Inteligentes, para outros tipos de aposta. Mesma chave, mesmo jeito de usar.',
-    abrir: 'https://thaleslpark-glitch.github.io/apostas-inteligentes/gerais/', busca: 'odds esportes',
+    resumo: 'Para pesquisar um jogo específico: 55 campeonatos, busca por time e 16 tipos de aposta, como poucos gols, gol no 1º tempo ou vencer sem sofrer gol. É o melhor para quem já sabe o que procura.',
+    abrir: 'https://thaleslpark-glitch.github.io/apostas-inteligentes/gerais/', busca: 'odds futebol ligas mercados',
     precisa: 'Navegador e a chave gratuita da The Odds API.',
     manual: ['Abra o app, escreva um nome e cole a chave.'],
     atencao: 'Mora no mesmo repositório do Apostas Inteligentes: as versões antigas estão lá.',
@@ -44,8 +44,8 @@ window.PROJETOS = [
     resumo: 'Jogo de futebol: monte o time, arme a tática e jogue a partida em 3D.',
     abrir: 'https://thaleslpark-glitch.github.io/prancheta-fc/', repo: 'prancheta-fc', roda: 'abrir', busca: 'futebol tecnico 3d',
     precisa: 'Navegador atualizado. Teclado ajuda na partida.',
-    manual: ['Clique em Abrir.', 'Comece por "Como jogar".'],
-    conferido: 'A versão publicada abre e mostra a tela inicial. A partida em 3D não foi jogada nesta conferência.'
+    manual: ['Clique em Abrir.', 'As instruções completas estão na primeira tela.'],
+    conferido: 'Versão 24: a partida em 3D abre, e os comandos passaram nos testes automáticos.'
   },
   {
     id: 'contato-hostil', cat: 'jogos', nome: 'Contato Hostil', estado: 'Pronto', capa: 0,
@@ -57,7 +57,7 @@ window.PROJETOS = [
   },
   {
     id: 'lendas-do-oriente', cat: 'jogos', nome: 'Lendas do Oriente', estado: 'Em obra', capa: 1,
-    resumo: 'RPG online em um mundo oriental em 3D, com vilas, missões e classes. O visual está sendo refeito.',
+    resumo: 'RPG em um mundo oriental em 3D, com vilas, missões e classes. O visual está sendo refeito.',
     abrir: 'https://thaleslpark-glitch.github.io/lendas-oriente-rework/', repo: 'lendas-oriente-rework', roda: 'servidor', busca: 'mmorpg rpg 3d',
     precisa: 'PC com placa de vídeo. É o mais pesado da lista.',
     manual: ['Clique em Abrir e espere: são uns 24 MB na primeira vez.'],
@@ -75,7 +75,7 @@ window.PROJETOS = [
   },
   {
     id: 'frente-de-batalha', cat: 'jogos', nome: 'Frente de Batalha', estado: 'Parado', capa: 1,
-    resumo: 'Defenda a estrada até o castelo. Um experimento curto, parado por enquanto.',
+    resumo: 'Construa quartéis que geram tropas e derrube o castelo inimigo. Um experimento curto, parado por enquanto.',
     abrir: 'jogar/frente-de-batalha/', zip: 'frente-de-batalha.zip', busca: 'defesa torre',
     precisa: 'Navegador.',
     manual: ['Para jogar sem internet, baixe o zip e extraia.', 'Dê dois cliques em index.html.'],

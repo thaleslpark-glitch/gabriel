@@ -47,6 +47,10 @@ details[open]{border-color:var(--ambar)}
 summary{cursor:pointer;font-weight:700;padding:.5rem 0}
 h4{font-size:1.1rem;margin-top:1rem}
 li{margin:.3rem 0;max-width:68ch;overflow-wrap:anywhere}
+.teclas{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.45rem 1.6rem;margin:.6rem 0}
+.teclas div{display:grid;grid-template-columns:minmax(5.2rem,auto) 1fr;gap:.7rem;align-items:start}
+.teclas dt{margin:0}
+kbd{display:inline-block;min-width:1.7rem;text-align:center;font:700 .9rem/1.4 'Atkinson Hyperlegible',Verdana,sans-serif;background:var(--lamela);border:1px solid var(--tinta);border-bottom-width:3px;border-radius:.3rem;padding:0 .4rem}
 .atencao{background:#fff3cf;padding:.7rem .9rem;border-radius:.35rem}
 .pedido{background:var(--lamela);border-radius:.5rem;padding:.9rem;margin:.7rem 0;max-width:46rem}
 .pedido pre{margin:0 0 .8rem;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:1rem;max-height:15rem;overflow:auto}
@@ -85,6 +89,7 @@ footer{background:var(--lamela);padding:1.5rem clamp(1rem,5vw,4.5rem)}
   .indice{position:static;margin-top:1.2rem}
 }
 @media(max-width:600px){
+  .teclas{grid-template-columns:minmax(0,1fr)}
   article{grid-template-columns:minmax(0,1fr)}
   .semcapa{aspect-ratio:auto;padding:.9rem}
   .chapeu{padding-bottom:3.2rem;border-radius:0 0 50% 50%/0 0 2.4rem 2.4rem}
@@ -93,3 +98,20 @@ footer{background:var(--lamela);padding:1.5rem clamp(1rem,5vw,4.5rem)}
   .passo p,.passo .pedido{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Qual escolher? */
+.comparar{border-color:var(--musgo);margin:1rem 0}
+.comparar summary{font:800 1.25rem/1.2 var(--titulo)}
+.rolar{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;min-width:44rem;width:100%}
+th,td{text-align:left;vertical-align:top;padding:.65rem .9rem .65rem 0;border-top:1px solid var(--linha)}
+thead th,thead td{border:0;font-family:var(--titulo);font-size:1.1rem}
+tbody th{width:9rem}
+.casos li{margin:.8rem 0}
+@media(max-width:600px){
+  table,tbody,tr,td,tbody th{display:block;min-width:0;width:auto}
+  thead{display:none}
+  tbody tr{padding:.6rem 0;border-top:1px solid var(--linha)}
+  th,td{border:0;padding:.2rem 0}
+  td::before{content:attr(data-col) ": ";font-weight:700}
+}

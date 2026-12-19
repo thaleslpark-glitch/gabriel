@@ -32,6 +32,26 @@ function caixaPedido(chave, texto) {
   return `<div class="pedido"><pre tabindex="0">${esc(texto)}</pre>${botaoPedido(chave, texto, 'Copiar pedido')}</div>`;
 }
 
+/* ---------- como usar, como funciona, como foi feito ---------- */
+// Código que mora no repositório deste site. Os outros têm repositório próprio (p.repo).
+// Se o site mudar de repositório, troque só aqui.
+const DAQUI = 'https://github.com/thaleslpark-glitch/gabriel/';
+const github = (p, d) => p.repo ? DONO + p.repo : d.git ? (/^https/.test(d.git) ? d.git : DAQUI + (d.soPacote ? 'blob' : 'tree') + '/main/' + d.git) : '';
+const tecla = k => k.split(' ').map(x => /^(ou|a|e)$/.test(x) ? x : `<kbd>${esc(x.replace(/_/g, ' '))}</kbd>`).join(' ');
+const paras = l => l.map(x => `<p>${esc(x)}</p>`).join('');
+function detalhes(p) {
+  const d = (window.DETALHES || {})[p.id];
+  if (!d) return '';
+  const g = github(p, d);
+  return `<details class="usar"><summary>${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}</summary>
+      ${d.objetivo ? `<p>${esc(d.objetivo)}</p>` : ''}
+      ${d.passos ? `<ol>${d.passos.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+      ${(d.teclas || []).map(([titulo, linhas]) => `<h4>${esc(titulo)}</h4><dl class="teclas">${linhas.map(([k, f]) => `<div><dt>${tecla(k)}</dt><dd>${esc(f)}</dd></div>`).join('')}</dl>`).join('')}
+      ${d.dicas ? `<h4>Bom saber</h4><ul>${d.dicas.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</details>
+    <details class="dentro"><summary>Como funciona</summary>${paras(d.funciona)}</details>
+    <details class="feito"><summary>Como foi feito</summary>${paras(d.feito)}${g ? `<p><a href="${g}" target="_blank" rel="noopener">${d.soPacote ? 'Ver o pacote no GitHub' : 'Ver o código no GitHub'}</a>${d.soPacote ? '. Só o programa pronto está lá; o código ainda não foi publicado.' : ''}</p>` : d.semGit ? `<p>${esc(d.semGit)}</p>` : ''}</details>`;
+}
+
 /* ---------- projetos ---------- */
 const dataBr = d => d.split('-').reverse().join('/');
 function versoes(p) {
@@ -49,14 +69,15 @@ function projeto(p) {
   const fora = /^https/.test(p.abrir || '') ? ' target="_blank" rel="noopener"' : '';
   const down = p.baixar || (p.zip && 'baixar/' + p.zip);
   const manual = p.skill ? ['Baixe o zip e extraia.', `No Antigravity: copie a pasta ${p.skill} para %USERPROFILE%\\.gemini\\config\\skills.`, 'No Claude Code: copie para %USERPROFILE%\\.claude\\skills.', 'Abra uma conversa nova e peça algo do assunto.'] : p.manual;
+  const git = github(p, (window.DETALHES || {})[p.id] || {});
   const temPedido = p.repo || p.pedido || p.skill;
   const acoes = [
     p.abrir && `<a class="abrir" href="${p.abrir}"${fora}>${p.rotuloAbrir || 'Abrir'}</a>`,
     p.abrir2 && `<a href="${p.abrir2[0]}">${p.abrir2[1]}</a>`,
     down && `<a href="${down}"${p.baixar ? '' : ' download'}>${p.rotulo || 'Baixar'}</a>`,
-    p.repo && `<a href="${DONO}${p.repo}" target="_blank" rel="noopener">Ver no GitHub</a>`
+    git && `<a href="${git}" target="_blank" rel="noopener">Ver no GitHub</a>`
   ].filter(Boolean).join('');
-  const guia = !manual ? '' : `<details class="guia"><summary>${down || p.repo ? 'Como instalar' : 'Como usar'}</summary>
+  const guia = !manual ? '' : `<details class="guia"><summary>${down || p.repo ? 'Como instalar' : 'Como abrir'}</summary>
     ${p.precisa ? `<p><b>Precisa de:</b> ${esc(p.precisa)}</p>` : ''}
     ${temPedido ? `<h4>Pelo Antigravity</h4><p>Abra uma conversa nova, cole este pedido e envie. Leia cada comando antes de permitir.</p>${caixaPedido(p.id, p.repo ? pedidoRepo(p) : pedidoPacote(p))}` : ''}
     ${p.semPedido ? `<p>${esc(p.semPedido)}</p>` : ''}
@@ -67,7 +88,7 @@ function projeto(p) {
   return `<article id="p-${p.id}">
     ${p.capa ? `<img src="capas/${p.id}.webp" width="640" height="360" alt="Tela de ${esc(p.nome)}" loading="lazy">` : `<div class="semcapa" aria-hidden="true">${esc(p.nome)}</div>`}
     <div class="corpo"><h3>${esc(p.nome)}</h3><p class="estado" data-estado="${p.estado}">${p.estado}</p>
-    <p>${esc(p.resumo)}</p>${acoes ? `<div class="acoes">${acoes}</div>` : ''}${guia}${versoes(p)}</div></article>`;
+    <p>${esc(p.resumo)}</p>${acoes ? `<div class="acoes">${acoes}</div>` : ''}${detalhes(p)}${guia}${versoes(p)}</div></article>`;
 }
 
 let cat = 'tudo';
