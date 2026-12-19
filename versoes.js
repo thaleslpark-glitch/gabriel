@@ -2,6 +2,16 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"bb9387d",
+"2026-12-19",
+"v25: goleiro prevê toda bola que vai para o gol (passe, desvio, bola solta), se posiciona e encaixa, e só voa quando não dá tempo; cada…"
+],
+[
+"79fde77",
+"2026-12-19",
+"Instruções completas na primeira tela e em Ajuda: teclas, goleiro, bola parada, como funciona, como foi feito e link do GitHub"
+],
+[
 "018013e",
 "2026-12-19",
 "v24: goleiro e bolas paradas com mira, força e efeito; S sem a bola troca de jogador e D desarma; controlado 15% mais rápido, carrinho 26% mais…"
@@ -155,6 +165,11 @@ window.VERSOES={
 ]
 ],
 "contato-hostil-jogo": [
+[
+"978aaa9",
+"2026-12-19",
+"Torre em primeira pessoa, visões (V), salva de mísseis, teclas fixas e tutorial de recarga corrigido"
+],
 [
 "5f8b26a",
 "2026-12-17",

@@ -14,8 +14,8 @@ window.DETALHES = {
       ['Geral', [['Espaço', 'Pausa a partida e pula o replay'], ['Q', 'Troca de jogador']]]
     ],
     dicas: ['Funciona com controle de videogame: A passa, Y lança, B chuta, X corre.', 'No celular dá para dirigir o time, mas não controlar os jogadores.', 'Se a partida ficar lenta, troque o gráfico para Play 2, Play 1 ou 2D.', 'A campanha fica salva no navegador. Limpar os dados dele apaga a campanha.'],
-    funciona: ['A partida é simulada 25 vezes por segundo. Cada jogador decide sozinho com base na posição, na habilidade e no cansaço, e a bola tem peso, quique e atrito.', 'O 3D só desenha o que a simulação calculou. Por isso também dá para ver a mesma partida em 2D.'],
-    feito: ['JavaScript puro, com a biblioteca Three.js (r170) para o 3D. Os corpos dos jogadores vieram do MakeHuman, um programa livre.', 'A passada usa capturas de movimento reais da universidade CMU, e o posicionamento foi ajustado com dados de rastreamento de partidas da Metrica Sports.', COM_CLAUDE + ' A primeira versão é de 16/12/2026.']
+    funciona: ['A partida é simulada 25 vezes por segundo. Cada jogador decide sozinho com base na posição, na habilidade e no cansaço, e a bola tem peso, quique e atrito.', 'O goleiro prevê o caminho de toda bola que vai para o gol. Quando dá tempo, ele se posiciona e encaixa; só voa quando a bola vai longe dele.', 'Cada posição joga do seu jeito: o zagueiro cobre, o volante protege a zaga, o armador procura espaço, o ponta abre e o centroavante ataca a área.', 'O 3D só desenha o que a simulação calculou. Por isso também dá para ver a mesma partida em 2D.'],
+    feito: ['JavaScript puro, com a biblioteca Three.js (r170) para o 3D. Os corpos dos jogadores vieram do MakeHuman, um programa livre.', 'A passada usa capturas de movimento reais da universidade CMU, e o posicionamento foi ajustado com dados de rastreamento de partidas da Metrica Sports.', 'O jeito de cada posição foi regulado em 451 partidas simuladas, e conferido em mais 210.', COM_CLAUDE + ' A primeira versão é de 16/12/2026.']
   },
   'contato-hostil': {
     objetivo: 'Defenda a base Pico-7 dos alienígenas com torretas, tanques e helicópteros.',
@@ -23,7 +23,7 @@ window.DETALHES = {
     teclas: [
       ['Combate', [['Mouse', 'Mira e câmera'], ['Clique_esquerdo', 'Atira'], ['Clique_direito ou E', 'Segure para travar no alvo e solte para lançar o míssil'], ['Q', 'Mira automática do tanque'], ['R', 'Terceira arma'], ['Z', 'Zoom']]],
       ['Movimento', [['W A S D', 'Move'], ['Roda', 'Altitude no helicóptero, zoom nos outros'], ['Espaço', 'Sobe. No tanque, freia'], ['C', 'Desce'], ['Shift', 'Turbo do helicóptero']]],
-      ['Comando', [['F', 'Troca de veículo. Os números 1 a 9 vão direto'], ['Tab', 'Painel de veículos'], ['T', 'Tecnologias'], ['B', 'Contrata técnico'], ['V', 'Cabine'], ['L', 'Holofote'], ['H', 'Guia'], ['Esc ou P', 'Pausa']]]
+      ['Comando', [['F', 'Troca de veículo. Os números 1 a 9 vão direto'], ['Tab', 'Painel de veículos'], ['T', 'Tecnologias'], ['B', 'Contrata técnico'], ['V', 'Visão: interna, atrás ou afastada'], ['L', 'Holofote'], ['H', 'Guia'], ['Esc ou P', 'Pausa']]]
     ],
     dicas: ['São 22 missões, mais 5 de treino contra drones, o modo Arcade de ondas sem fim, o MOBA e o multijogador.', 'Aceita controle de Xbox. Não tem controles para celular.', 'As missões vencidas e os recordes ficam salvos no navegador.'],
     funciona: ['O mundo é 3D. Os caças inimigos atacam, se afastam e voltam; os de terra escolhem alvos e contornam prédios.', 'A física é própria: os tiros caem com a gravidade, a ladeira freia o tanque e uma hélice danificada tira sustentação.', 'No multijogador, os computadores se ligam direto um ao outro. Um servidor público só mostra a lista de salas.'],
