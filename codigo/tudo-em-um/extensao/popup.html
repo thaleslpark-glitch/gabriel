@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Tudo em Um</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/icon32.png" alt=""><h1>Tudo em Um</h1></header>
+<div class="pane-main">
+  <section class="numeros">
+    <div><b id="nAbas">–</b><span>abas abertas</span></div>
+    <div><b id="nSuspensas">–</b><span>congeladas agora</span></div>
+  </section>
+  <div class="memoria"><div class="barra"><div id="barraMem"></div></div><span id="txtMem">Memória do PC…</span></div>
+  <section class="acoes">
+    <button id="btSuspender" class="primary">❄️ Congelar as outras abas</button>
+    <div class="row">
+      <button id="btAbleton" class="grow">🎛 Modo Ableton: desligado</button>
+      <button id="btDescongelar" class="grow">☀️ Descongelar todas</button>
+    </div>
+    <div class="row">
+      <button id="btDupJanela" class="grow">🧹 Fechar duplicadas em cada janela</button>
+      <button id="btDuplicadas" title="Conta todas as janelas juntas">em todas</button>
+    </div>
+    <button id="btSite">🛡️ Nunca congelar este site</button>
+    <p id="aviso"></p>
+  </section>
+  <details id="painelMem">
+    <summary>Lista de abas</summary>
+    <ul id="listaAbas" class="abas"></ul>
+  </details>
+  <details open>
+    <summary>Configurações</summary>
+    <label class="chk"><input type="checkbox" id="suspenderAtivo"> Congelar abas escondidas há
+      <select id="minutosCongelar" class="mini">
+        <option value="1">1 min</option><option value="3">3 min</option><option value="5">5 min</option>
+        <option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option>
+      </select></label>
+    <p class="muted">O Chrome mostra por instantes a faixa "começou a depurar este navegador": é o jeito que ele tem de congelar a aba. Congelada = para de gastar CPU, mas continua carregada: ao clicar ela volta no mesmo ponto, sem recarregar.</p>
+    <label class="chk"><input type="checkbox" id="protegerSom"> Não congelar abas tocando som</label>
+    <label class="chk"><input type="checkbox" id="protegerFixadas"> Não congelar abas fixadas</label>
+    <label class="chk"><input type="checkbox" id="emergenciaRam"> Só com a memória do PC quase no fim: descartar a aba congelada mais antiga</label>
+    <label class="chk"><input type="checkbox" id="bloquearRastreadores"> Bloquear rastreadores e anúncios pesados</label>
+    <button id="btPausar" class="small">⏸ Pausar congelamento por 1 hora</button>
+    <div class="lista">
+      <b>Nunca congelar:</b>
+      <ul id="listaBranca"></ul>
+      <form id="formSite" class="row"><input id="novoSite" class="grow" placeholder="ex.: web.whatsapp.com"><button class="small">Adicionar</button></form>
+    </div>
+    <div class="lista">
+      <b>Sites de música (modo Ableton):</b>
+      <ul id="sitesMusica"></ul>
+      <form id="formMusica" class="row"><input id="novoMusica" class="grow" placeholder="ex.: beatport.com"><button class="small">Adicionar</button></form>
+    </div>
+  </details>
+  <details>
+    <summary>Mais</summary>
+    <button id="btEconomia" class="small">Abrir Economia de memória do Chrome</button>
+    <p class="muted">Atalho: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> congela as outras abas. Total congelado até hoje: <b id="total">0</b>.</p>
+  </details>
+</div>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>

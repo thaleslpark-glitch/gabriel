@@ -128,11 +128,12 @@ window.DETALHES = {
     feito: ['HTML, JavaScript e GLSL, sem bibliotecas. Até a montagem do arquivo de vídeo foi escrita no projeto.', 'São 44 arquivos de cena, quase todos escritos com o ChatGPT. O Claude participou de todas as versões publicadas, a partir de 18/12/2026.']
   },
   'tudo-em-um': {
-    passos: ['Ainda não dá para baixar.'],
-    teclas: [['Atalhos', [['Alt Shift D', 'Abre a central'], ['Alt Shift S', 'Congela as outras abas'], ['Alt Shift A', 'Modo Ableton']]]],
-    funciona: ['A extensão passa a tarefa a um ajudante no PC, que organiza e converte o áudio e mede o ritmo e o tom das músicas.', 'Também congela abas paradas para aliviar a memória, sem recarregá-las.'],
-    feito: ['JavaScript na extensão, com PowerShell, C# e Python no ajudante.'],
-    semGit: 'O código ainda não está no GitHub.'
+    passos: ['No programa, arraste músicas ou vídeos para a janela.', 'Escolha o formato e clique em Converter, ou clique em "Medir BPM e tom".', 'Na extensão, clique no ícone dela e em "Congelar as outras abas".', 'Clique numa aba congelada para ela voltar no mesmo ponto.'],
+    teclas: [['Na extensão', [['Alt Shift S', 'Congela as outras abas da janela'], ['Alt Shift A', 'Modo Ableton: congela tudo menos música']]]],
+    dicas: ['O arquivo original nunca é alterado.', 'BPM e tom são estimativas: confira de ouvido.', 'Congelar poupa o processador. Para liberar memória, feche a aba.', 'A extensão também fecha abas repetidas e bloqueia rastreadores.'],
+    funciona: ['O programa usa o ffmpeg para converter e mede o ritmo pelas batidas e o tom pelas notas mais fortes, tudo no próprio PC. A extensão pede ao Chrome para parar as abas escondidas, sem fechar a página.'],
+    feito: ['O programa é em C#, compilado com o que já vem no Windows. A extensão é em JavaScript. Versão 1.0, de 19/12/2026.'],
+    git: 'codigo/tudo-em-um'
   },
   'calccorrida': {
     passos: ['Defina o mínimo por quilômetro e por hora, e os custos do carro.', 'Toque em "INICIAR LEITURA" e aceite a captura de tela.', 'Abra o Uber ou o 99. Quando chegar uma oferta, o cartão colorido aparece por cima.', 'Toque em "PARAR" quando terminar.'],

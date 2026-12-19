@@ -1,0 +1,110 @@
+*{box-sizing:border-box}
+body{width:440px;max-height:590px;margin:0;font:13px/1.35 "Segoe UI",system-ui,sans-serif;background:#16171b;color:#e8e8ea;overflow-y:auto}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1f2026;border-bottom:1px solid #2c2d34;position:sticky;top:0;z-index:2}
+header img{width:22px;height:22px}
+h1{font-size:15px;margin:0;flex:1}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#a6a7ae;margin:14px 12px 6px;display:flex;gap:6px;align-items:baseline}
+section{padding:0 0 8px}
+#main{padding:10px 12px 0}
+.card{background:#1f2026;border:1px solid #2c2d34;border-radius:10px;padding:10px;margin-bottom:10px}
+.warn{border-color:#8a3b2c;background:#2a1b19;margin:10px 12px}
+.info{border-color:#2c5d8a;background:#192430;margin:10px 12px}
+.muted{color:#8c8d95;font-size:12px}
+code{background:#000;padding:1px 4px;border-radius:4px}
+.meta{display:flex;gap:10px;margin-bottom:8px}
+.thumb{width:96px;height:54px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+.title{font-weight:600;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tab{flex:1;background:#2a2b32;border:0;color:#c9cad0;padding:6px;border-radius:6px;cursor:pointer}
+.tab.active{background:#e53935;color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{display:block;margin:8px 12px;color:#a6a7ae;font-size:12px}
+label.inline{margin:0;flex:1}
+input,select{width:100%;margin-top:3px;background:#111216;border:1px solid #34353d;color:#eee;border-radius:6px;padding:6px}
+button{background:#2f3038;color:#eee;border:1px solid #3a3b44;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+button:hover{filter:brightness(1.15)}
+button.primary{background:#e53935;border-color:#e53935;color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button.icon{background:transparent;border:0;font-size:17px;padding:2px 6px}
+button.link{background:none;border:0;color:#8ab4f8;padding:0;font-size:11px;text-transform:none}
+#settings .row{margin:6px 12px}
+#settings{background:#1b1c21;border-bottom:1px solid #2c2d34}
+#settings p{margin:6px 12px}
+.list{list-style:none;margin:6px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:#24252c;margin-bottom:4px}
+.list li .grow{flex:1;min-width:0}
+.list li .grow b{font-weight:600}
+.badge{font-size:10px;padding:1px 5px;border-radius:4px;background:#3a3b44;color:#ddd;margin-left:4px}
+.badge.hq{background:#2e7d32}
+#sniffed li,#jobs li{margin:0 12px 4px}
+#sniffed li{cursor:grab}
+.url{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:11px;color:#8c8d95}
+.bar{height:4px;background:#34353d;border-radius:2px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#e53935;width:0}
+.ok .bar i{background:#43a047}
+.err{color:#ef9a9a}
+button.reveal{flex:none;padding:4px 8px;font-size:14px}
+/* ---- Tudo em Um ---- */
+.maintabs{display:flex;gap:4px;padding:6px 12px;background:#1b1c21;border-bottom:1px solid #2c2d34;position:sticky;top:43px;z-index:2}
+.mtab{flex:1;background:transparent;border:0;color:#a6a7ae;padding:6px;border-radius:6px}
+.mtab.active{background:#2f3038;color:#fff}
+.pane-main{padding:10px 12px 0}
+.pane-main #main{padding:0}
+label.chk{display:flex;gap:6px;align-items:center;color:#c9cad0}
+label.chk input{width:auto;margin:0}
+select.mini{width:auto;display:inline-block;padding:2px 4px;margin:0 0 0 4px}
+.card.pl{border-color:#7c4dff;background:#1f1b2b}
+.pl-head{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.pl-svc{font-size:10px;text-transform:uppercase;background:#7c4dff;color:#fff;border-radius:4px;padding:1px 6px;flex:none}
+.pl-note{margin:6px 0 0}
+.grow{flex:1}
+.wide{width:100%;margin-top:6px}
+button.small{padding:4px 8px;font-size:12px;margin-top:6px}
+button:disabled{opacity:.55;cursor:default}
+.numeros{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.numeros div{background:#1f2026;border:1px solid #2c2d34;border-radius:8px;padding:6px;text-align:center}
+.numeros b{display:block;font-size:20px;color:#66bb6a}
+.numeros span{font-size:11px;color:#8c8d95}
+.memoria{margin:8px 0 10px;font-size:11px;color:#8c8d95}
+.barra{height:6px;background:#34353d;border-radius:3px;overflow:hidden;margin-bottom:3px}
+#barraMem{height:100%;width:0;background:#43a047;transition:width .3s}
+#barraMem.alta{background:#e53935}
+.acoes{display:grid;gap:6px}
+.acoes button{text-align:left}
+button.ativo{background:#3b3420;border-color:#a08a3a}
+#aviso{min-height:16px;margin:2px 0 0;font-size:12px;color:#81c784}
+details{margin-top:10px;background:#1f2026;border:1px solid #2c2d34;border-radius:8px;padding:6px 8px}
+summary{cursor:pointer;font-weight:600;color:#c9cad0}
+details label.chk{margin:6px 0}
+.lista ul{list-style:none;padding:0;margin:4px 0}
+.lista li{display:flex;justify-content:space-between;align-items:center;padding:2px 6px;background:#24252c;border-radius:4px;margin-bottom:2px}
+.lista li button{border:0;background:none;color:#ef9a9a;padding:0 4px}
+/* ---- v3: Central ---- */
+button.central{background:#2f3038;border-color:#e53935;color:#fff;padding:4px 9px;font-size:12px}
+.card.quick{border-color:#e53935;background:#241a1c}
+.card.quick select{margin:0}
+.quick-links{justify-content:space-between;margin-top:6px}
+kbd{background:#000;border-radius:3px;padding:0 4px;font-size:11px}
+.failed{font-size:11px;color:#ef9a9a;margin-top:2px;max-height:60px;overflow:auto}
+button.cancel{flex:none;padding:4px 8px;font-size:12px}
+#jobs li.child{margin-left:28px;opacity:.85}
+
+/* ---- Página do SoundCloud ---- */
+.sc-topo{position:sticky;top:84px;z-index:1}
+label.sc-formato{flex:none;width:130px}
+.sc-grupo{margin:0 0 8px}
+.sc-grupo .link{margin-top:6px}
+.sc-faixa{flex:1;min-width:0;display:flex;gap:6px;align-items:center;margin:0;color:#e8e8ea;font-size:13px}
+.sc-faixa input{width:auto;margin:0;flex:none}
+.sc-faixa span:not(.muted){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-faixa .muted{margin-left:auto;flex:none}
+/* BPM e tom medidos (v2.1) */
+.key { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: #3b2a6b; color: #e6dcff; font-size: 11px; font-weight: 600; }
+
+/* ---- Turbo 3.1: memória por aba ---- */
+.abas{list-style:none;margin:6px 0;padding:0;max-height:260px;overflow:auto}
+.abas li{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid #2c2d34;font-size:12px}
+.abas .nome{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abas .muted{flex:none}
+.abas b{flex:none;min-width:52px;text-align:right}
+.abas .fria .nome{opacity:.65}

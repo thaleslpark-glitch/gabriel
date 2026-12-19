@@ -1,0 +1,10 @@
+Tudo em Um 1.0 (extensão para Chrome)
+1. Extraia o zip numa pasta que você não vá apagar.
+2. Abra chrome://extensions e ligue "Modo do desenvolvedor".
+3. Clique em "Carregar sem compactação" e escolha esta pasta.
+
+Por que pede permissões fortes:
+- "debugger": é o único jeito de o Chrome congelar uma aba. A extensão liga, congela e solta em seguida.
+- "tabs": ver título e endereço das abas para listar, achar duplicadas e respeitar a sua lista.
+- "declarativeNetRequest": bloquear rastreadores.
+Ela não lê o conteúdo das páginas nem envia dados. As configurações ficam só no seu Chrome.

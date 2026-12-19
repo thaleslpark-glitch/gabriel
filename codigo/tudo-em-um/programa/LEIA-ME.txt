@@ -1,0 +1,12 @@
+Tudo em Um 1.0 (programa para Windows)
+Converte áudio e vídeo do seu PC e mede BPM e tom.
+
+1. Extraia o zip numa pasta e abra TudoEmUm.exe.
+2. O programa não tem assinatura paga, então o Windows pode mostrar "O Windows protegeu o computador".
+   Se quiser continuar: Mais informações > Executar assim mesmo.
+3. Na primeira conversão ele pergunta se pode baixar o ffmpeg (conversor gratuito, uns 210 MB, do GitHub).
+   Fica em %LOCALAPPDATA%\TudoEmUmPrograma. Para desinstalar, apague essa pasta e a do programa.
+
+O arquivo original nunca é alterado, e nada é enviado para a internet.
+BPM e tom são estimativas: confira de ouvido antes de usar num set.
+Para compilar você mesmo: rode compilar.ps1. O código está em Programa.cs e Analisador.cs.

@@ -127,9 +127,20 @@ window.PROJETOS = [
     }
   },
   {
-    id: 'tudo-em-um', cat: 'kits', nome: 'Tudo em Um', estado: 'Em obra', capa: 0,
-    resumo: 'Organiza e converte áudio a partir do Chrome. Ainda sem download.',
-    busca: 'audio chrome'
+    id: 'tudo-em-um', cat: 'kits', nome: 'Tudo em Um', estado: 'Em teste', capa: 0,
+    resumo: 'O programa converte músicas e vídeos e mede BPM e tom. A extensão deixa o Chrome leve, congelando as abas paradas.',
+    zip: 'tudo-em-um-programa.zip', rotulo: 'Baixar programa', busca: 'audio video chrome converter mp3 wav bpm tom camelot abas memoria programa extensao turbo',
+    precisa: 'Windows 10 ou 11 para o programa. Chrome no computador para a extensão. Um funciona sem o outro.',
+    atencao: 'o programa não tem assinatura paga, então o Windows pode avisar antes de abrir. A extensão pede uma permissão forte (depurador), usada só para congelar as abas.',
+    partes: [
+      ['Programa no PC', ['Baixe o programa e extraia o zip numa pasta.', 'Abra TudoEmUm.exe. Se o Windows avisar, clique em "Mais informações" e em "Executar assim mesmo".', 'Na primeira conversão, aceite baixar o ffmpeg, o conversor gratuito (uns 210 MB).']],
+      ['Extensão do Chrome', ['Baixe a extensão e extraia o zip numa pasta que você não vá apagar.', 'No Chrome, abra chrome://extensions e ligue "Modo do desenvolvedor".', 'Clique em "Carregar sem compactação" e escolha a pasta.']]
+    ],
+    extensao: {
+      id: 'tudo-em-um-extensao', nome: 'Tudo em Um para Chrome',
+      baixar: 'https://thaleslpark-glitch.github.io/gabriel/baixar/tudo-em-um-extensao.zip',
+      pedido: 'Confira se existe um manifest.json na pasta. O Chrome não deixa você ligar a extensão por mim, então abra a pasta no Explorador de Arquivos e me guie: chrome://extensions, ligar "Modo do desenvolvedor", clicar em "Carregar sem compactação" e escolher a pasta.'
+    }
   },
   {
     id: 'calccorrida', cat: 'celular', nome: 'CalcCorrida Lite', estado: 'Em teste', capa: 0,

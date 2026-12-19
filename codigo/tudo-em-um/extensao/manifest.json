@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Tudo em Um",
+  "version": "1.0.0",
+  "minimum_chrome_version": "120",
+  "description": "Congela abas paradas sem perder o que você estava fazendo, fecha duplicadas, bloqueia rastreadores e tem um modo para produzir música.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tudo em Um",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "debugger",
+    "system.memory",
+    "declarativeNetRequest"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "rastreadores",
+        "enabled": true,
+        "path": "rules/rastreadores.json"
+      }
+    ]
+  },
+  "commands": {
+    "suspender-outras": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Congelar todas as outras abas"
+    },
+    "modo-ableton": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "Modo Ableton: congelar tudo menos música"
+    }
+  }
+}
