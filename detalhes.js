@@ -1,9 +1,6 @@
 // Como usar, como funciona e como foi feito. Uma entrada por projeto, com o mesmo id de dados.js.
 // teclas: [título, [[teclas separadas por espaço, o que faz], ...]]. git: pasta neste repositório ou endereço completo. soPacote: git é um arquivo pronto, sem o código.
 const COM_CLAUDE = 'Foi programado em conversa com o Claude, uma IA: o Thales pede, testa e corrige.';
-const VISUAL_FEITO = 'HTML, JavaScript e GLSL, a linguagem que desenha direto na placa de vídeo. É um arquivo só, sem bibliotecas, de 17/12/2026.';
-const VISUAL_DENTRO = 'Números como a força dos graves, médios e agudos vão para a placa de vídeo, que desenha cada quadro em cima do anterior. É isso que cria o rastro.';
-const VISUAL_REDE = 'O som não sai do computador. Se ficar lento, a resolução cai sozinha.';
 const SKILL_PASSOS = n => ['Baixe e copie a pasta para o lugar das skills da sua IA. O caminho está em "Como instalar".', 'Abra uma conversa nova.', n];
 window.DETALHES = {
   'prancheta-fc': {
@@ -73,10 +70,10 @@ window.DETALHES = {
     git: 'jogar/apostas-focadas'
   },
   'apostas-inteligentes': {
-    passos: ['Entre com um nome e a chave, ou toque em "Só ver a demonstração".', 'Toque em "Dados reais" para buscar as odds. Isso gasta créditos da cota.', '"Atualizar (grátis)" refaz a tela com o que já foi baixado.', 'Passeie pelas abas, como Top geral, Favoritos, Ao vivo, Com valor e Histórico. O "+" põe o palpite no Bilhete.'],
-    dicas: ['Na escolha de conexão, prefira "Só direta": assim a chave não passa por terceiros.', 'O app não faz apostas.'],
-    funciona: ['Ele tira a margem das casas, faz a média e chega à chance de cada resultado. Um modelo estatístico estima os gols e calcula os outros mercados.', '"Com valor" aparece quando a melhor odd paga mais do que a chance calculada sugere.', 'A chave, as odds e os palpites ficam guardados no navegador.'],
-    feito: ['Uma página em JavaScript puro que pode ser instalada como aplicativo. Cobre 15 campeonatos.', 'As nove versões publicadas são de 29/11/2026.']
+    passos: ['Entre com um nome e a chave, ou toque em "Só ver a demonstração".', 'Toque em "Dados reais" para buscar as odds. Isso gasta créditos da cota.', 'Veja os palpites em "Top geral" e nas outras abas.', 'Toque em "Anotar no papel" para guardar um palpite sem dinheiro e acompanhar se ele acerta.'],
+    dicas: ['"Atualizar (grátis)" refaz a tela com o que já foi baixado.', 'A aba "O que funciona" mostra o teste com jogos antigos.', 'O app não faz apostas.'],
+    funciona: ['Ele tira a margem das casas e calcula a chance de cada resultado. A chave, as odds e os palpites ficam no seu navegador.'],
+    feito: ['Uma página em JavaScript puro que pode ser instalada como aplicativo. Versão 5, de 19/12/2026.']
   },
   'apostas-gerais': {
     passos: ['Use como o Apostas Inteligentes: nome, chave e "Dados reais".', 'Procure um time, jogo ou liga na busca.', 'Use "Acompanhar" para marcar um jogo e "Ligar tempo real" para atualizar sozinho.'],
@@ -119,17 +116,10 @@ window.DETALHES = {
     feito: ['Um script em Python dentro do Ableton e outro em AutoHotkey para o atalho. Versão de 29/11/2026.'],
     git: 'codigo/foco-arranjo'
   },
-  'alien-extensao': {
-    passos: ['Abra uma música no YouTube, YouTube Music, SoundCloud, Spotify, Bandcamp ou Deezer e dê play.', 'Nessa mesma aba, clique no alien na barra do Chrome.'],
-    teclas: [['Na janela do visual', [['Espaço', 'Toca ou pausa'], ['← ou →', 'Muda de música'], ['N', 'Troca o visual'], ['F', 'Tela cheia']]], ['No Chrome', [['Alt Shift V', 'Abre o visual']]]],
-    dicas: ['Não grava vídeo. Para isso use o site do alien·studio.'],
-    funciona: ['A extensão ouve só a aba em que você clicou, desenha a imagem no ritmo e devolve o som para as caixas.', 'As permissões servem para ouvir essa aba, ler o título da música e apertar os botões do player. O som é analisado no computador.'],
-    feito: ['JavaScript e GLSL, com 42 cenas do alien·studio. Versão 1.1.0, de 19/12/2026.', 'As cenas foram escritas com o ChatGPT e o Claude.'],
-    git: 'https://github.com/thaleslpark-glitch/alien-studio'
-  },
   'alien-studio': {
     passos: ['Solte um arquivo de música na página. Ela acha o ritmo e as partes e monta as cenas.', 'Ajuste o que quiser e exporte em MP4, WebM ou imagem. O vídeo vai de 720p a 4K.', 'Para usar um link, cole, clique em Tocar e depois em "Ouvir esta janela", compartilhando o áudio da aba.'],
     teclas: [
+      ['Visual', [['M', 'Vai direto para uma mandala'], ['1 a 5', 'Complexidade: Simples, Detalhado, Rico, Extremo e Infinito']]],
       ['Com arquivo', [['Espaço', 'Toca ou pausa'], ['N', 'Troca o visual'], ['V', 'Varia a cena'], ['C', 'Corta'], ['Del', 'Junta à parte anterior'], ['← ou →', 'Um compasso'], ['E', 'Exporta'], ['Ctrl Z', 'Desfaz'], ['F', 'Tela cheia']]],
       ['Ao vivo', [['N', 'Outro visual'], ['T', 'Marque o ritmo com 4 toques ou mais'], ['R', 'Grava ou para'], ['P', 'Editor de visuais'], ['F', 'Tela cheia']]]
     ],
@@ -150,31 +140,6 @@ window.DETALHES = {
     funciona: ['Lê o valor, os quilômetros e os minutos na tela, desconta combustível e outros custos e compara com os seus mínimos.', 'A leitura é feita no próprio celular. A imagem é descartada; ficam guardadas as últimas 60 ofertas.'],
     feito: ['Java para Android, com o leitor de texto ML Kit, do Google. Versão 1.0, de 30/11/2026.'],
     git: 'baixar/CalcCorrida-Lite.apk', soPacote: 1
-  },
-  'visual-ao-vivo': {
-    passos: ['Escolha o som: do PC, do microfone, de um arquivo ou a demo.', 'Para o som do PC, compartilhe a tela inteira e marque o áudio do sistema.', 'Arraste imagens ou vídeos para a página e eles entram no visual.'],
-    teclas: [['Atalhos', [['M', 'Menu'], ['← ou →', 'Visual anterior ou próximo'], ['1 2 3', 'Vai direto a um visual, até o 9'], ['A', 'Troca automática'], ['G', 'Muda a família'], ['W', 'Câmera'], ['S', 'Próxima imagem'], ['F', 'Tela cheia'], ['H', 'Ajuda']]]],
-    funciona: ['Escuta o som cerca de 100 vezes por segundo, estima o ritmo e troca o visual na virada da música. São 17 visuais em 5 famílias.', VISUAL_DENTRO, VISUAL_REDE],
-    feito: [VISUAL_FEITO], git: 'jogar/visual-04-ao-vivo'
-  },
-  'modo-historia': {
-    passos: ['Clique em Começar.', 'Ligue as camadas uma a uma. Cada uma entra no próximo compasso.', 'Ou clique em "Contar a história" e assista: ela monta tudo sozinha.', 'Escolha o estilo, o tom, a forma e as cores.'],
-    teclas: [['Camadas', [['1', 'Pad'], ['2', 'Drone'], ['3', 'Efeitos'], ['4', 'Bumbo'], ['5', 'Chimbal'], ['6', 'Caixa'], ['7', 'Percussão'], ['8', 'Baixo'], ['9', 'Acordes'], ['0', 'Arpejo'], ['-', 'Solo']]], ['Geral', [['S', 'Conta a história'], ['Espaço', 'Para tudo'], ['F', 'Tela cheia'], ['H', 'Ajuda']]]],
-    dicas: ['Ele cria a própria música. Não aceita arquivo de fora.', 'Aceita controlador MIDI.'],
-    funciona: ['Cada nota dispara o som e a imagem juntos. A história completa dura cerca de 90 compassos.', VISUAL_REDE],
-    feito: [VISUAL_FEITO], git: 'jogar/visual-05-historia'
-  },
-  'visual-glitch': {
-    passos: ['Use a demo ou escolha uma música. Se tiver as partes separadas (bumbo, baixo, agudos, solo), escolha também.', 'Confira o papel de cada arquivo e clique em "Analisar e tocar".'],
-    teclas: [['Atalhos', [['Q', 'Introdução'], ['W', 'Subida'], ['E', 'Drop'], ['R', 'Parte calma'], ['T', 'Volta ao automático'], ['K', 'Modo kitsch'], ['← ou →', 'Volta ou avança 10 segundos'], ['Espaço', 'Toca ou pausa'], ['F', 'Tela cheia']]]],
-    funciona: ['O bumbo separa as cores, o baixo quebra a imagem em blocos, os médios embaralham e os agudos fazem linhas e estática.', VISUAL_REDE],
-    feito: [VISUAL_FEITO], git: 'jogar/visual-03-glitch'
-  },
-  'primeiros-visuais': {
-    passos: ['No primeiro, abra ou arraste uma música, use o microfone ou a demo sem som.', 'No segundo, escolha a música e, se tiver, as partes separadas, e clique em "Analisar e tocar".'],
-    teclas: [['Nos dois', [['1 2 3 4', 'Cena'], ['P', 'Cores'], ['A', 'Automático'], ['↑ ou ↓', 'Rastro'], ['Espaço', 'Toca ou pausa'], ['F', 'Tela cheia'], ['H', 'Ajuda']]], ['Só no primeiro', [['K', 'Fatias do caleidoscópio'], ['← ou →', 'Velocidade']]], ['Só no segundo', [['D', 'Marca o começo do compasso'], ['← ou →', 'Volta ou avança 10 segundos']]]],
-    funciona: ['O primeiro reage ao som na hora. O segundo analisa a música inteira antes de tocar.', VISUAL_DENTRO, VISUAL_REDE],
-    feito: [VISUAL_FEITO], git: 'jogar/visual-02'
   },
   'skill-conferir': {
     passos: SKILL_PASSOS('Faça um pedido com várias partes, ou escreva "conferir" ou "faltou algo?".'),

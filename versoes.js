@@ -119,6 +119,16 @@ window.VERSOES={
 ],
 "alien-studio": [
 [
+"4536999",
+"2026-12-19",
+"Complexidade em 5 graus para todas as cenas, atalho das mandalas e fim dos visuais com rosto"
+],
+[
+"4ba8788",
+"2026-12-19",
+"Pacote da Chrome Web Store, imagens da vitrine e política de privacidade"
+],
+[
 "a88b63d",
 "2026-12-19",
 "Corrige o id do programa instalado e o estado de reprodução no Deezer"
@@ -414,6 +424,11 @@ window.VERSOES={
 ]
 ],
 "apostas-inteligentes": [
+[
+"40436e6",
+"2026-12-19",
+"Versão 5: modo estudo, palpites no papel com linha de fechamento e menos gasto de créditos"
+],
 [
 "744932b",
 "2026-11-29",
