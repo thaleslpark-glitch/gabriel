@@ -4,7 +4,7 @@ window.CATEGORIAS = [
   { id: 'apostas', nome: 'Apostas', texto: 'Só para maiores de 18. Nenhum app garante resultado.' },
   { id: 'jogos', nome: 'Jogos', texto: 'Rodam no navegador. Os 3D pedem placa de vídeo.' },
   { id: 'pc', nome: 'Programas para PC', curto: 'PC', texto: 'Para Windows. Ele pode mostrar um aviso na primeira vez.' },
-  { id: 'kits', nome: 'Kits completos', curto: 'Kits', texto: 'O mesmo projeto como programa e como extensão do Chrome.' },
+  { id: 'kits', nome: 'Extensões do Chrome', curto: 'Extensões', texto: 'Duas delas também têm programa para PC.' },
   { id: 'celular', nome: 'Celular', texto: 'Para Android.' },
   { id: 'skills', nome: 'Skills para IA', curto: 'Skills', texto: 'Ensinam uma IA a fazer um trabalho.' }
 ];
@@ -141,6 +141,24 @@ window.PROJETOS = [
       baixar: 'https://thaleslpark-glitch.github.io/gabriel/baixar/tudo-em-um-extensao.zip',
       pedido: 'Confira se existe um manifest.json na pasta. O Chrome não deixa você ligar a extensão por mim, então abra a pasta no Explorador de Arquivos e me guie: chrome://extensions, ligar "Modo do desenvolvedor", clicar em "Carregar sem compactação" e escolher a pasta.'
     }
+  },
+  {
+    id: 'montar-playlists', cat: 'kits', nome: 'Montar Playlists', estado: 'Em teste', capa: 0,
+    resumo: 'Extensão: cole uma lista de músicas e ela monta a playlist no Spotify, no YouTube ou no SoundCloud.',
+    zip: 'montar-playlists.zip', rotulo: 'Baixar extensão', busca: 'extensao chrome spotify youtube soundcloud musica lista copiar',
+    precisa: 'Chrome no computador, com a sua conta já aberta no site de música.',
+    pedido: 'Confira se existe um manifest.json na pasta. O Chrome não deixa você ligar a extensão por mim, então abra a pasta no Explorador de Arquivos e me guie: chrome://extensions, ligar "Modo do desenvolvedor", clicar em "Carregar sem compactação" e escolher a pasta.',
+    manual: ['Baixe o zip e extraia numa pasta que você não vá apagar.', 'No Chrome, abra chrome://extensions e ligue "Modo do desenvolvedor".', 'Clique em "Carregar sem compactação" e escolha a pasta montar-playlists.'],
+    atencao: 'ela usa a conta aberta no seu Chrome para criar a playlist. O Spotify pode recusar; aí é preciso criar um Client ID, que pede conta Premium.'
+  },
+  {
+    id: 'turbo-chrome', cat: 'kits', nome: 'Turbo Chrome', estado: 'Em teste', capa: 0,
+    resumo: 'Extensão: suspende abas paradas para liberar memória, fecha abas repetidas e bloqueia rastreadores.',
+    zip: 'turbo-chrome.zip', rotulo: 'Baixar extensão', busca: 'extensao chrome memoria ram abas leve anuncios rastreadores',
+    precisa: 'Chrome no computador.',
+    pedido: 'Confira se existe um manifest.json na pasta. O Chrome não deixa você ligar a extensão por mim, então abra a pasta no Explorador de Arquivos e me guie: chrome://extensions, ligar "Modo do desenvolvedor", clicar em "Carregar sem compactação" e escolher a pasta.',
+    manual: ['Baixe o zip e extraia numa pasta que você não vá apagar.', 'No Chrome, abra chrome://extensions e ligue "Modo do desenvolvedor".', 'Clique em "Carregar sem compactação" e escolha a pasta turbo-chrome.'],
+    atencao: 'a aba suspensa recarrega quando você volta, e um texto não enviado pode se perder. Use esta ou a extensão do Tudo em Um, não as duas juntas.'
   },
   {
     id: 'calccorrida', cat: 'celular', nome: 'CalcCorrida Lite', estado: 'Em teste', capa: 0,

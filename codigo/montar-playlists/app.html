@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Montar Playlists</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="dropmask"><div>Solte aqui: lista em texto, .txt, .csv, .m3u, arquivos de música ou uma pasta inteira</div></div>
+
+<header>
+  <img src="icons/icon48.png" alt="">
+  <h1>Montar Playlists</h1>
+  <button id="btnSettings" class="ghost" title="Configurações">⚙ Configurações</button>
+</header>
+
+<section id="settings" hidden>
+  <div class="card">
+    <h3>Spotify</h3>
+    <p class="muted">Normalmente não precisa configurar nada: basta estar logado em <b>open.spotify.com</b> neste Chrome. Se o Spotify recusar, use um app seu (grátis, mas o Spotify exige conta Premium):</p>
+    <ol class="muted">
+      <li>Entre em <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> → <b>Create app</b>.</li>
+      <li>Em <b>Redirect URI</b> cole: <code id="redir"></code> <button id="copyRedir" class="mini">copiar</button></li>
+      <li>Marque <b>Web API</b>, salve, e copie o <b>Client ID</b> para cá.</li>
+    </ol>
+    <div class="row">
+      <input id="clientId" placeholder="Client ID do Spotify (32 caracteres)" spellcheck="false">
+      <button id="btnConnect" class="primary">Conectar</button>
+      <button id="btnDisconnect">Desconectar</button>
+    </div>
+    <p id="spOwnStatus" class="muted"></p>
+  </div>
+  <div class="card">
+    <h3>YouTube e SoundCloud</h3>
+    <p class="muted">Usam a conta que já está logada no Chrome. A extensão abre o site numa aba em segundo plano e faz as buscas por lá (pode deixar essa aba aberta).</p>
+  </div>
+</section>
+
+<main>
+  <section class="card" id="step1">
+    <h2><span class="n">1</span> Suas músicas</h2>
+    <p class="muted">Cole uma música por linha (<i>Artista - Música</i> é o ideal), arraste arquivos ou pastas de música, ou puxe de uma playlist que já existe.</p>
+    <textarea id="input" spellcheck="false" placeholder="Ex.:
+Racionais MC's - Negro Drama
+Tim Maia - Descobridor dos Sete Mares
+Daft Punk - One More Time
+01 - Arquivo de música.mp3
+https://open.spotify.com/track/...  (links de músicas também valem)"></textarea>
+    <div class="row">
+      <label class="file">📂 Abrir arquivo<input type="file" id="file" multiple accept=".txt,.csv,.m3u,.m3u8,.pls,audio/*,video/*"></label>
+      <label class="file">🗂 Abrir pasta<input type="file" id="folder" webkitdirectory></label>
+      <button id="btnClear" class="ghost">Limpar</button>
+      <span class="grow"></span>
+      <label class="chk"><input type="checkbox" id="dedupe" checked> remover repetidas</label>
+      <span id="count" class="muted"></span>
+    </div>
+    <div class="row import">
+      <input id="importUrl" placeholder="Ou cole o link de uma playlist/álbum do Spotify, YouTube ou SoundCloud para copiar as músicas" spellcheck="false">
+      <button id="btnImport">Puxar músicas</button>
+    </div>
+  </section>
+
+  <section class="card" id="step2">
+    <h2><span class="n">2</span> Onde montar</h2>
+    <div class="services">
+      <label class="svc spotify"><input type="radio" name="svc" value="spotify"><span>Spotify</span></label>
+      <label class="svc youtube"><input type="radio" name="svc" value="youtube" checked><span>YouTube</span></label>
+      <label class="svc soundcloud"><input type="radio" name="svc" value="soundcloud"><span>SoundCloud</span></label>
+    </div>
+    <p id="svcStatus" class="muted"></p>
+    <div class="row">
+      <label class="grow">Nome da playlist<input id="plName"></label>
+      <label>Privacidade
+        <select id="privacy">
+          <option value="private">Privada</option>
+          <option value="unlisted">Não listada (só YouTube)</option>
+          <option value="public">Pública</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button id="btnSearch" class="primary big">🔎 Procurar músicas</button>
+      <label class="chk"><input type="checkbox" id="auto"> criar a playlist direto, sem revisar</label>
+    </div>
+  </section>
+
+  <section class="card" id="step3" hidden>
+    <h2><span class="n">3</span> Conferir e criar</h2>
+    <div class="progress"><i id="bar"></i></div>
+    <p id="progressText" class="muted"></p>
+    <table id="results">
+      <thead><tr><th></th><th>Sua lista</th><th>Encontrado</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row sticky">
+      <button id="btnStop" class="ghost" hidden>Parar</button>
+      <span id="summary" class="muted grow"></span>
+      <button id="btnCreate" class="primary big" disabled>✅ Criar playlist</button>
+    </div>
+    <div id="done" hidden></div>
+  </section>
+</main>
+
+<div id="toast" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

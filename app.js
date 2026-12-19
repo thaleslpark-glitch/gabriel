@@ -103,6 +103,8 @@ const ICONES = {
   'comparar-playlist': '<path d="M18 34V12l20-4v22"/><circle cx="13" cy="34" r="5"/><circle cx="33" cy="30" r="5"/>',
   'foco-arranjo': '<path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8"/><path d="M13 18h14M19 24h16M13 30h10"/>',
   'tudo-em-um': '<path d="M24 5l17 9v20l-17 9-17-9V14z"/><path d="M7 14l17 9 17-9M24 23v20"/>',
+  'montar-playlists': '<path d="M6 12h24M6 22h24M6 32h14"/><path d="M30 38V24l11-3v13"/><circle cx="26" cy="38" r="4"/><circle cx="37" cy="34" r="4"/>',
+  'turbo-chrome': '<path d="M27 4L10 27h12l-3 17 19-24H25z"/>',
   'calccorrida': '<path d="M6 34v-9l5-3 5-10h16l5 10 5 3v9z"/><circle cx="14" cy="35" r="4"/><circle cx="34" cy="35" r="4"/><path d="M13 22h22"/>',
   'skill-conferir': '<rect x="9" y="6" width="30" height="36" rx="3"/><path d="M15 16l3 3 5-6M27 16h7M15 29l3 3 5-6M27 30h7"/>',
   'skill-dsp': '<path d="M4 24q5-20 10 0t10 0 10 0 10 0"/><path d="M8 40h32M14 37v6M30 37v6"/>',

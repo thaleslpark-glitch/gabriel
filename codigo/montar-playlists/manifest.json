@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Montar Playlists",
+  "version": "1.0.0",
+  "description": "Cola uma lista de músicas (ou arrasta arquivos/pastas) e monta a playlist sozinho no Spotify, YouTube ou SoundCloud, usando sua conta já logada.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtTuTWhjo1eZsKvw/aDCldz+2DdzhJV+bUfJhguGKbWygZ2APM5h6k0ZCiQhhLCuEjs/I5p9UvrZxTx6gaRj/ROpz4zY4/X1R3vdO0hyWiwJGmpWHO/LBU52lTwQ355hRay6WaYSgqGALy+VZLr1jpKi9PyA1Z9BJ9ZSJxuPxIYNHq83Ky1Qf0NMrjL6O656DhADgyyZpssDKU+fAUCVa69h1Je18hIF5yq2T/x403bTo7WVsvimRjDxadA0AeqM8njvzMueozw9NoSA6FzlZnpHLd/myJVrUpjFG/PJTgdQaWovl58bAVVIsZjrEIc3zqdwaIIR11IdCYXDHbfOQVQIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Montar playlist"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "cookies",
+    "identity",
+    "webRequest",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*",
+    "https://soundcloud.com/*",
+    "https://api-v2.soundcloud.com/*",
+    "https://open.spotify.com/*",
+    "https://api.spotify.com/*",
+    "https://accounts.spotify.com/*",
+    "https://api-partner.spotify.com/*",
+    "https://*.spclient.spotify.com/*",
+    "https://*.sndcdn.com/*"
+  ]
+}

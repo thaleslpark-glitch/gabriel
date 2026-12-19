@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>Turbo Chrome</title></head>
+<body>
+  <header><img src="icons/icon32.png" alt=""><h1>Turbo Chrome</h1></header>
+
+  <section class="numeros">
+    <div><b id="nAbas">–</b><span>abas abertas</span></div>
+    <div><b id="nSuspensas">–</b><span>suspensas agora</span></div>
+    <div><b id="nBloq">–</b><span>bloqueios nesta aba</span></div>
+  </section>
+  <div class="memoria"><div class="barra"><div id="barraMem"></div></div><span id="txtMem">Memória do PC…</span></div>
+
+  <section class="acoes">
+    <button id="btSuspender" class="principal">💤 Suspender as outras abas</button>
+    <button id="btDuplicadas">🧹 Fechar abas duplicadas</button>
+    <button id="btSite">🛡️ Nunca suspender este site</button>
+    <p id="aviso"></p>
+  </section>
+
+  <details open>
+    <summary>Configurações</summary>
+    <label class="linha"><input type="checkbox" id="suspenderAtivo"> Suspender abas paradas depois de
+      <select id="minutos">
+        <option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option>
+        <option value="60">1 hora</option><option value="120">2 horas</option><option value="240">4 horas</option>
+      </select></label>
+    <label class="linha"><input type="checkbox" id="protegerSom"> Não suspender abas tocando som</label>
+    <label class="linha"><input type="checkbox" id="protegerFixadas"> Não suspender abas fixadas</label>
+    <label class="linha"><input type="checkbox" id="bloquearRastreadores"> Bloquear rastreadores e anúncios pesados</label>
+    <button id="btPausar" class="pequeno">⏸ Pausar suspensão por 1 hora</button>
+    <div class="lista">
+      <b>Nunca suspender:</b>
+      <ul id="listaBranca"></ul>
+      <form id="formSite"><input id="novoSite" placeholder="ex.: web.whatsapp.com"><button class="pequeno">Adicionar</button></form>
+    </div>
+  </details>
+
+  <details>
+    <summary>Mais</summary>
+    <button id="btCache" class="pequeno">Limpar cache do navegador</button>
+    <p class="dica">Só ajuda se algum site estiver com defeito; na primeira visita depois disso os sites carregam um pouco mais devagar.</p>
+    <button id="btEconomia" class="pequeno">Abrir Economia de memória do Chrome</button>
+    <p class="dica">Atalho: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> suspende as outras abas. Total suspenso até hoje: <b id="total">0</b>.</p>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

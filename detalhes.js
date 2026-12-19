@@ -135,6 +135,21 @@ window.DETALHES = {
     feito: ['O programa é em C#, compilado com o que já vem no Windows. A extensão é em JavaScript. Versão 1.0, de 19/12/2026.'],
     git: 'codigo/tudo-em-um'
   },
+  'montar-playlists': {
+    passos: ['Clique no ícone roxo e cole as músicas, uma por linha, no formato Artista - Música.', 'Escolha o serviço, o nome e a privacidade.', 'Clique em procurar e confira a tabela. Troque ou desmarque o que veio errado.', 'Clique em "Criar playlist".'],
+    dicas: ['Também aceita arquivos de texto, CSV e M3U, ou uma pasta de músicas arrastada para a tela.', 'Cole o link de uma playlist para copiar de um serviço para outro. No Spotify, só as suas ou colaborativas.', 'O SoundCloud aceita até 500 faixas por playlist.', 'Ela não baixa músicas.'],
+    funciona: ['Procura cada música no site escolhido, dá uma nota para a semelhança e marca as duvidosas para você conferir. Os dados vão só para o serviço de música.'],
+    feito: ['JavaScript puro, sem bibliotecas. Versão 1.0.'],
+    git: 'codigo/montar-playlists'
+  },
+  'turbo-chrome': {
+    passos: ['Clique no raio amarelo para ver as abas e a memória em uso.', 'Escolha depois de quantos minutos uma aba parada é suspensa. O padrão é 30.', 'Para liberar memória na hora, use o botão de suspender as outras abas.', 'Clique numa aba suspensa para ela recarregar.'],
+    teclas: [['Atalhos', [['Alt Shift S', 'Suspende as outras abas da janela']]]],
+    dicas: ['A aba em uso, as fixadas e as que tocam som nunca são suspensas.', 'Se um site quebrar, desligue o bloqueio de rastreadores.', 'Para um site nunca dormir, use "Nunca suspender este site".'],
+    funciona: ['Pede ao Chrome para descarregar as abas paradas. A extensão do Tudo em Um faz diferente: congela a aba sem recarregar, mas libera menos memória.'],
+    feito: ['JavaScript puro, sem bibliotecas. Versão 1.0.'],
+    git: 'codigo/turbo-chrome'
+  },
   'calccorrida': {
     passos: ['Defina o mínimo por quilômetro e por hora, e os custos do carro.', 'Toque em "INICIAR LEITURA" e aceite a captura de tela.', 'Abra o Uber ou o 99. Quando chegar uma oferta, o cartão colorido aparece por cima.', 'Toque em "PARAR" quando terminar.'],
     dicas: ['Verde: bate os dois mínimos. Amarelo: só um. Vermelho: nenhum, ou não paga o custo.', 'Ele não aceita corridas sozinho.'],

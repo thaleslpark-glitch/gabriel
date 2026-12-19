@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Turbo Chrome",
+  "version": "1.0.0",
+  "description": "Deixa o Chrome mais leve: suspende abas paradas, bloqueia rastreadores e anúncios pesados e fecha abas duplicadas.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "contextMenus",
+    "system.memory",
+    "browsingData",
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Turbo Chrome",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "rastreadores", "enabled": true, "path": "rules/rastreadores.json" }
+    ]
+  },
+  "commands": {
+    "suspender-outras": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Suspender todas as outras abas"
+    }
+  }
+}
