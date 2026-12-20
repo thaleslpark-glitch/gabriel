@@ -166,6 +166,11 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"81c17c2",
+"2026-12-20",
+"Ícone de Exército no Windows 10, aviso de rearme só quando falta algo, rótulos sem sobreposição e operários contornando prédios (v=20261220d)"
+],
+[
 "a1f2c48",
 "2026-12-20",
 "Botão Continuar, tela de carregamento, helicóptero pousa para consertar e naves do menu focam nas estruturas principais (v=20261220c)"

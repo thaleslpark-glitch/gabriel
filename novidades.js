@@ -65,6 +65,11 @@ window.NOVIDADES=[
   "itens": [
    [
     "2026-12-20",
+    "contato-hostil",
+    "Contato Hostil: ícone de Exército corrigido no Windows 10, tela mais limpa (aviso de rearme e rótulos) e operários contornando os prédios"
+   ],
+   [
+    "2026-12-20",
     "contato-hostil-jogo",
     "Contato Hostil: botão Continuar, tela de carregamento, helicóptero volta e pousa para consertar, e as naves do menu atacam primeiro as estruturas principais"
    ],
