@@ -65,6 +65,12 @@ window.NOVIDADES=[
   "itens": [
    [
     "2026-12-20",
+    "",
+    "Em teste no PC: botão Continuar, progresso da campanha, próxima missão em destaque e tela de carregamento",
+    1
+   ],
+   [
+    "2026-12-20",
     "contato-hostil",
     "Mísseis saem do próprio suporte, volta à base com vida baixa e MOBA num botão só"
    ],
@@ -137,6 +143,30 @@ window.NOVIDADES=[
   "id": "lendas",
   "nome": "Lendas do Oriente",
   "itens": [
+   [
+    "2026-12-20",
+    "",
+    "Em teste no PC: ferreiro com forja, refino ousado e têmperas que mudam cada arma",
+    1
+   ],
+   [
+    "2026-12-20",
+    "",
+    "Em teste no PC: cartas, bestiário, 8 especializações de classe, ofícios e masmorra em andares",
+    1
+   ],
+   [
+    "2026-12-20",
+    "",
+    "Em teste no PC: brilho do refino do +0 ao +15 no corpo, no inventário e no retrato",
+    1
+   ],
+   [
+    "2026-12-20",
+    "",
+    "Versão nova no ar: heróis desenhados em 2D num mundo 3D, com save separado do jogo antigo",
+    1
+   ],
    [
     "2026-12-16",
     "lendas-do-oriente",
