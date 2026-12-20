@@ -166,6 +166,26 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"4c613ed",
+"2026-12-20",
+"Mísseis saem do próprio suporte, volta à base com vida baixa e MOBA num botão só (v=20261220b)"
+],
+[
+"1cb6743",
+"2026-12-20",
+"Torre recupera 1 míssil a cada 2 s, sem operários (v=20261220a)"
+],
+[
+"707e776",
+"2026-12-19",
+"Alt+Enter: tela cheia em qualquer tela (v=20261219c)"
+],
+[
+"bd9e67c",
+"2026-12-19",
+"MOBA: chão visível à noite e torre corrigida na visão interna"
+],
+[
 "978aaa9",
 "2026-12-19",
 "Torre em primeira pessoa, visões (V), salva de mísseis, teclas fixas e tutorial de recarga corrigido"

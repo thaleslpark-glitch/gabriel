@@ -23,9 +23,9 @@ window.DETALHES = {
     teclas: [
       ['Combate', [['Mouse', 'Mira e câmera'], ['Clique_esquerdo', 'Atira'], ['Clique_direito ou E', 'Segure para travar no alvo e solte para lançar o míssil'], ['Q', 'Mira automática do tanque'], ['R', 'Terceira arma'], ['Z', 'Zoom']]],
       ['Movimento', [['W A S D', 'Move'], ['Roda', 'Altitude no helicóptero, zoom nos outros'], ['Espaço', 'Sobe. No tanque, freia'], ['C', 'Desce'], ['Shift', 'Turbo do helicóptero']]],
-      ['Comando', [['F', 'Troca de veículo. Os números 1 a 9 vão direto'], ['Tab', 'Painel de veículos'], ['T', 'Tecnologias'], ['B', 'Contrata técnico'], ['V', 'Visão: interna, atrás ou afastada'], ['L', 'Holofote'], ['H', 'Guia'], ['Esc ou P', 'Pausa']]]
+      ['Comando', [['F', 'Troca de veículo. Os números 1 a 9 vão direto'], ['Tab', 'Painel de veículos'], ['T', 'Tecnologias'], ['B', 'Contrata técnico'], ['V', 'Visão: interna, atrás ou afastada'], ['L', 'Holofote'], ['H', 'Guia'], ['Alt+Enter', 'Tela cheia'], ['Esc ou P', 'Pausa']]]
     ],
-    dicas: ['São 22 missões, mais 5 de treino contra drones, o modo Arcade de ondas sem fim, o MOBA e o multijogador.', 'Aceita controle de Xbox. Não tem controles para celular.', 'As missões vencidas e os recordes ficam salvos no navegador.'],
+    dicas: ['Com menos de 25% de vida, volte à base: lá você recupera vida, munição, combustível e energia.', 'São 22 missões, mais 5 de treino contra drones, o modo Arcade de ondas sem fim, o MOBA em 5 tipos e o multijogador.', 'Há uma versão em que os mísseis voltam sozinhos, sem recarga na base: thaleslpark-glitch.github.io/incoming-contato', 'Aceita controle de Xbox. Não tem controles para celular.', 'As missões vencidas e os recordes ficam salvos no navegador.'],
     funciona: ['O mundo é 3D. Os caças inimigos atacam, se afastam e voltam; os de terra escolhem alvos e contornam prédios.', 'A física é própria: os tiros caem com a gravidade, a ladeira freia o tanque e uma hélice danificada tira sustentação.', 'No multijogador, os computadores se ligam direto um ao outro. Um servidor público só mostra a lista de salas.'],
     feito: ['JavaScript puro com Three.js (r170). Um arquivo concentra o jogo e outro cuida do multijogador.', 'Céus da Poly Haven, texturas da ambientCG e sons da coleção Sonniss GDC.', COM_CLAUDE + ' As versões publicadas começam em 11/12/2026.']
   },
