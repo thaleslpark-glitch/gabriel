@@ -117,6 +117,17 @@ function projeto(p) {
     <p>${esc(p.resumo)}</p><div class="acoes">${botoes(p)}<button type="button" data-ficha="${p.id}" aria-label="${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}: ${esc(p.nome)}">${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}</button></div></div></article>`;
 }
 
+/* ---------- novidades por frente ---------- */
+const NOVAS = 3; // quantas aparecem antes de "ver mais"
+function novidades() {
+  const F = (window.NOVIDADES || []).filter(f => f.itens.length).map(f => ({ ...f, itens: [...f.itens].sort((a, b) => b[0].localeCompare(a[0])) }));
+  if (!F.length) return;
+  F.sort((a, b) => b.itens[0][0].localeCompare(a.itens[0][0]));
+  const item = ([data, id, texto, sem]) => `<li><time datetime="${data}">${dataBr(data).slice(0, 5)}</time><span>${window.PROJETOS.some(p => p.id === id) ? `<button type="button" data-ficha="${esc(id)}">${esc(texto)}</button>` : esc(texto)}${sem ? ' <small>Ainda sem download aqui</small>' : ''}</span></li>`;
+  $('#novidades').innerHTML = `<h2 id="nov-t"><span>Novidades</span></h2><p class="sobre">O que saiu de novo em cada frente. Última: ${dataBr(F[0].itens[0][0])}.</p>
+    <div class="frentes">${F.map(f => `<div class="frente"><h3>${esc(f.nome)}</h3><ul>${f.itens.slice(0, NOVAS).map(item).join('')}</ul>${f.itens.length > NOVAS ? `<details><summary>Ver mais ${f.itens.length - NOVAS}</summary><ul>${f.itens.slice(NOVAS).map(item).join('')}</ul></details>` : ''}</div>`).join('')}</div>`;
+}
+
 let cat = 'tudo';
 const ESTRELAS = [0, [[50, 50]], [[36, 42], [64, 58]], [[50, 33], [34, 61], [66, 61]], [[36, 36], [64, 36], [36, 64], [64, 64]], [[50, 27], [27, 44], [73, 44], [36, 70], [64, 70]], [[50, 25], [28, 38], [72, 38], [28, 63], [72, 63], [50, 76]], [[50, 50], [50, 24], [27, 37], [73, 37], [27, 64], [73, 64], [50, 77]]];
 const estrela = ([x, y], n) => `<path transform="translate(${x} ${y}) scale(${n < 3 ? 1.25 : 1})" d="M0-10 2.700-3.400 9.500-3.100 4.200 1.400 5.900 8.100 0 4.300-5.900 8.100-4.200 1.400-9.500-3.100-2.700-3.400z"/>`;
@@ -139,6 +150,7 @@ function filtrar() {
     $('#c-' + c.id).hidden = !nesta;
     n += nesta;
   }
+  $('#novidades').hidden = cat !== 'tudo' || termos.length > 0;
   $('#conta').innerHTML = n ? `${n} ${n === 1 ? 'projeto' : 'projetos'}` : 'Nada encontrado. <button type="button" id="limpar">Ver tudo</button>';
 }
 function montar() {
@@ -206,4 +218,4 @@ document.addEventListener('change', e => {
 });
 $('#busca').addEventListener('input', filtrar);
 addEventListener('hashchange', aba);
-montar(); montarAprender(); aba();
+novidades(); montar(); montarAprender(); aba();
