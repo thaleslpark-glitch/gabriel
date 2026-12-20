@@ -70,12 +70,6 @@ window.NOVIDADES=[
    ],
    [
     "2026-12-20",
-    "",
-    "Em teste no PC: botão Continuar, progresso da campanha, próxima missão em destaque e tela de carregamento",
-    1
-   ],
-   [
-    "2026-12-20",
     "contato-hostil",
     "Mísseis saem do próprio suporte, volta à base com vida baixa e MOBA num botão só"
    ],
