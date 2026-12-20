@@ -166,6 +166,11 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"a1f2c48",
+"2026-12-20",
+"Botão Continuar, tela de carregamento, helicóptero pousa para consertar e naves do menu focam nas estruturas principais (v=20261220c)"
+],
+[
 "4c613ed",
 "2026-12-20",
 "Mísseis saem do próprio suporte, volta à base com vida baixa e MOBA num botão só (v=20261220b)"

@@ -65,6 +65,11 @@ window.NOVIDADES=[
   "itens": [
    [
     "2026-12-20",
+    "contato-hostil-jogo",
+    "Contato Hostil: botão Continuar, tela de carregamento, helicóptero volta e pousa para consertar, e as naves do menu atacam primeiro as estruturas principais"
+   ],
+   [
+    "2026-12-20",
     "",
     "Em teste no PC: botão Continuar, progresso da campanha, próxima missão em destaque e tela de carregamento",
     1
