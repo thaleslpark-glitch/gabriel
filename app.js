@@ -114,7 +114,7 @@ const ICONES = {
 function projeto(p) {
   return `<article id="p-${p.id}">
     ${p.capa ? `<img src="capas/${p.id}.webp" width="640" height="360" alt="" loading="lazy">` : `<div class="semcapa" aria-hidden="true"><svg viewBox="0 0 48 48">${ICONES[p.id] || ''}</svg></div>`}
-    <div class="corpo"><h3>${esc(p.nome)}</h3>${p.estado === 'Pronto' ? '' : `<span class="estado">${p.estado}</span>`}
+    <div class="corpo"><h3>${esc(p.nome)}</h3>${barraPoder(p)}
     <p>${esc(p.resumo)}</p><div class="acoes">${botoes(p)}<button type="button" data-ficha="${p.id}" aria-label="${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}: ${esc(p.nome)}">${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}</button></div></div></article>`;
 }
 
@@ -130,13 +130,54 @@ function novidades() {
 }
 
 let cat = 'tudo';
-const ESTRELAS = [0, [[50, 50]], [[36, 42], [64, 58]], [[50, 33], [34, 61], [66, 61]], [[36, 36], [64, 36], [36, 64], [64, 64]], [[50, 27], [27, 44], [73, 44], [36, 70], [64, 70]], [[50, 25], [28, 38], [72, 38], [28, 63], [72, 63], [50, 76]], [[50, 50], [50, 24], [27, 37], [73, 37], [27, 64], [73, 64], [50, 77]]];
-const estrela = ([x, y], n) => `<path transform="translate(${x} ${y}) scale(${n < 3 ? 1.25 : 1})" d="M0-10 2.700-3.400 9.500-3.100 4.200 1.400 5.900 8.100 0 4.300-5.900 8.100-4.200 1.400-9.500-3.100-2.700-3.400z"/>`;
+// Cartas de categoria: desenho original (sem esferas de anime nenhum).
+const ICON_CAT = {
+  apostas: '<rect x="8" y="8" width="32" height="32" rx="6"/><circle cx="17" cy="17" r="2.5"/><circle cx="31" cy="31" r="2.5"/><circle cx="24" cy="24" r="2.5"/>',
+  jogos: '<path d="M10 18h28a6 6 0 0 1 6 7l-2 9a5 5 0 0 1-9 2l-3-4H18l-3 4a5 5 0 0 1-9-2l-2-9a6 6 0 0 1 6-7z"/><path d="M15 22v8M11 26h8M31 24h.1M35 28h.1"/>',
+  pc: '<rect x="6" y="8" width="36" height="24" rx="3"/><path d="M18 40h12M24 32v8"/>',
+  kits: '<path d="M10 10h10a4 4 0 0 1 8 0h10v10a4 4 0 0 1 0 8v10H28a4 4 0 0 0-8 0H10V28a4 4 0 0 0 0-8z"/>',
+  celular: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M22 38h4"/>',
+  skills: '<path d="M12 6h20l6 6v30H12z"/><path d="M17 18h14M17 25h14M17 32h9"/>',
+  tudo: '<path d="M24 4l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/>'
+};
 function pintas() {
   const total = id => window.PROJETOS.filter(p => id === 'tudo' || p.cat === id).length;
-  $('#pintas').innerHTML = [...window.CATEGORIAS, { id: 'tudo', nome: 'Todas' }]
-    .map((c, i) => `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === cat}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bola" cx="50" cy="50" r="46"/><path class="sombra" d="M92 32A46 46 0 0 1 12 73 52 52 0 0 0 92 32z"/><g class="estrelas">${ESTRELAS[i + 1].map(e => estrela(e, i + 1)).join('')}</g><path class="brilho" d="M17 36Q24 17 44 13q-4 12-14 17-8 4-13 6z"/></svg><b>${c.curto || c.nome}</b><span>${total(c.id)}</span></button>`).join('');
+  $('#pintas').innerHTML = [{ id: 'tudo', nome: 'Todas' }, ...window.CATEGORIAS]
+    .map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === cat}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON_CAT[c.id] || ICON_CAT.tudo}</svg><b>${c.curto || c.nome}</b><span>${total(c.id)} ${total(c.id) === 1 ? 'projeto' : 'projetos'}</span></button>`).join('');
 }
+// Placar de "poder" do site, calculado dos próprios dados.
+function placar() {
+  const P = window.PROJETOS, V = window.VERSOES || {};
+  const nv = Object.values(V).reduce((a, v) => a + v.length, 0);
+  const datas = (window.NOVIDADES || []).flatMap(f => f.itens.map(i => i[0])).sort();
+  const itens = [['Projetos', P.length], ['Jogos', P.filter(p => p.cat === 'jogos').length], ['Versões salvas', nv], ['Última novidade', datas.length ? dataBr(datas.at(-1)).slice(0, 5) : '—']];
+  $('#placar').innerHTML = itens.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');
+}
+// Nível de poder de cada projeto: pelo estado.
+const PODER = { 'Pronto': 5, 'Em teste': 4, 'Em obra': 3, 'Protótipo': 2, 'Parado': 1 };
+const barraPoder = p => { const n = PODER[p.estado] || 3; return `<span class="poder" title="${esc(p.estado)}"><span class="ki-barra" style="--n:${n}"></span><span class="estado e${n}">${esc(p.estado)}</span></span>`; };
+
+/* ---------- medidor de ki (odds) ---------- */
+function montarKi() {
+  $('#ki').innerHTML = `<h2 id="ki-t"><span>Medidor de ki</span></h2>
+  <p class="sobre">Cole as odds de um jogo (casa, empate, fora). O medidor mostra a chance que cada odd representa e quanto a casa leva no meio. Só para estudo, maiores de 18.</p>
+  <div class="ki-painel">
+    <div class="ki-campos">${['Casa', 'Empate', 'Fora'].map((t, i) => `<label>${t}<input type="text" inputmode="decimal" data-odd="${i}" value="${['2,10', '3,30', '3,60'][i]}" autocomplete="off"></label>`).join('')}</div>
+    <div id="ki-saida" aria-live="polite"></div>
+  </div>`;
+  ki();
+}
+function ki() {
+  const odds = [...document.querySelectorAll('[data-odd]')].map(i => parseFloat(i.value.replace(',', '.')));
+  const ok = odds.filter(o => o > 1);
+  const nomes = ['Casa', 'Empate', 'Fora'];
+  if (!ok.length) { $('#ki-saida').innerHTML = '<p>Digite odds maiores que 1, como 2,10.</p>'; return; }
+  const soma = ok.reduce((a, o) => a + 1 / o, 0), margem = (soma - 1) * 100;
+  const pct = x => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  $('#ki-saida').innerHTML = odds.map((o, i) => o > 1 ? `<div class="ki-linha"><span>${nomes[i]}</span><span class="ki-medidor"><span style="width:${Math.min(100, 100 / o)}%"></span></span><b>${pct(100 / o)}%</b><small>justo: ${pct(100 / o / soma)}%</small></div>` : '').join('') +
+    (ok.length === 3 ? `<p class="ki-margem${margem > 6 ? ' alta' : ''}">A casa leva <b>${pct(margem)}%</b> de margem nesse jogo. ${margem > 6 ? 'Margem alta: o ki está do lado dela.' : margem > 0 ? 'Margem normal, mas é sempre dela.' : 'Margem negativa: confira se digitou certo.'}</p>` : '<p>Preencha as três odds para ver a margem da casa.</p>');
+}
+
 function filtrar() {
   const termos = limpo($('#busca').value).split(/\s+/).filter(Boolean);
   let n = 0;
@@ -181,15 +222,32 @@ function progresso() {
   $('#prog').max = t; $('#prog').value = f; $('#progtxt').textContent = `${f} de ${t} passos`;
 }
 
+/* ---------- dicas de Antigravity ---------- */
+function montarAntigravity() {
+  const A = window.ANTIGRAVITY || [];
+  $('#antigravity').innerHTML = `<nav class="trilha" aria-label="Partes das dicas"><ol>${A.map(a => `<li><a href="#ag-${a.id}"><small>${a.golpe}</small>${a.titulo}</a></li>`).join('')}</ol></nav>
+  ${A.map((a, i) => `<section id="ag-${a.id}" class="ag-secao"><h2><span>${a.titulo}</span></h2>${a.intro ? `<p class="sobre">${a.intro}</p>` : ''}
+    <div class="ag-cartas">${a.cartas.map((c, j) => `<article class="ag-carta"><h3>${c.t}</h3>${c.d ? `<p>${c.d}</p>` : ''}
+      ${c.cod ? `<div class="arquivo"><p class="arq-nome">${esc(c.arq)}</p><pre tabindex="0">${esc(c.cod)}</pre>${botaoPedido('ag-' + a.id + '-' + j + '-cod', c.cod, 'Copiar arquivo')}</div>` : ''}
+      ${c.p ? caixaPedido('ag-' + a.id + '-' + j, c.p) : ''}</article>`).join('')}</div>
+    ${a.nota ? `<p class="atencao">${a.nota}</p>` : ''}</section>`).join('')}
+  <p class="ag-fim">Quer começar do zero absoluto? Veja o <a href="#aprender">Aprender do zero</a>, com o passo a passo para instalar o Antigravity e publicar seu primeiro site.</p>`;
+}
+
 /* ---------- navegação e cliques ---------- */
+const ABAS = ['projetos', 'antigravity', 'aprender'];
 function aba() {
-  const h = location.hash.slice(1), ap = h === 'aprender' || h.startsWith('g-');
-  $('#projetos').hidden = $('#topo-projetos').hidden = ap;
-  $('#aprender').hidden = $('#topo-aprender').hidden = !ap;
-  document.querySelectorAll('[data-aba]').forEach(a => (a.dataset.aba === 'aprender') === ap ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = ap ? 'Aprender do zero | Projetos do Thales' : 'Projetos do Thales';
+  const h = location.hash.slice(1);
+  const qual = h === 'aprender' || h.startsWith('g-') ? 'aprender' : h === 'dicas' || h === 'antigravity' || h.startsWith('ag-') ? 'antigravity' : 'projetos';
+  for (const x of ABAS) $('#' + x).hidden = $('#topo-' + x).hidden = x !== qual;
+  document.querySelectorAll('[data-aba]').forEach(a => a.dataset.aba === qual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.title = { projetos: 'Arena do Gabriel', antigravity: 'Dicas de Antigravity', aprender: 'Aprender do zero' }[qual] + (qual === 'projetos' ? ' | Projetos do Thales' : ' | Arena do Gabriel');
+  const c = window.CATEGORIAS.find(c => c.id === h);
+  if (c) { cat = c.id; $('#busca').value = ''; pintas(); filtrar(); }
   if (h.startsWith('p-')) abrirFicha(h.slice(2));
-  if (h.startsWith('g-') || h.startsWith('p-')) { const alvo = document.getElementById(h); if (alvo) alvo.scrollIntoView(); } else requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
+  const alvo = c ? document.getElementById('c-' + c.id) : /^(g-|p-|ag-|ki$)/.test(h) ? document.getElementById(h) : null;
+  if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ behavior: 'smooth' }));
+  else requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
 }
 let relogio;
 function avisar(t) { const a = $('#aviso'); a.textContent = t; if (a.showPopover) { if (a.matches(':popover-open')) a.hidePopover(); a.showPopover(); } clearTimeout(relogio); relogio = setTimeout(() => a.hidePopover && a.hidePopover(), 2600); }
@@ -211,6 +269,7 @@ document.addEventListener('click', e => {
   else if (e.target.closest('[data-fechar]') || e.target.id === 'ficha') $('#ficha').close();
   else if (e.target.id === 'limpar') { cat = 'tudo'; $('#busca').value = ''; pintas(); filtrar(); $('#busca').focus(); }
 });
+document.addEventListener('input', e => { if (e.target.dataset.odd) ki(); });
 document.addEventListener('change', e => {
   if (!e.target.dataset.k) return;
   feito[e.target.dataset.k] = e.target.checked;
@@ -219,4 +278,4 @@ document.addEventListener('change', e => {
 });
 $('#busca').addEventListener('input', filtrar);
 addEventListener('hashchange', aba);
-novidades(); montar(); montarAprender(); aba();
+novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); aba();

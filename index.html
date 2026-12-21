@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1fb5c9">
-<title>Projetos do Thales</title>
-<meta name="description" content="Jogos, apps e programas do Thales, com instalação passo a passo.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ff9d1c' stroke='%23141a3a' stroke-width='2.5'/><path d='M16 8l2.3 5.2 5.7.6-4.300 3.800 1.200 5.600L16 20.300l-4.900 2.900 1.200-5.600L8 13.800l5.700-.6z' fill='%23d3221b'/></svg>">
+<meta name="theme-color" content="#1b1446">
+<title>Arena do Gabriel | Projetos do Thales</title>
+<meta name="description" content="Jogos, apostas no papel e dicas de Antigravity, no clima dos animes de fim de tarde.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%231b1446'/><path d='M16 3l3 9 9 1-7 6 2 9-7-5-7 5 2-9-7-6 9-1z' fill='%23ffd23f'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&display=swap">
@@ -15,38 +15,75 @@
 </head>
 <body>
 <header class="ceu">
-  <svg class="cena" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <rect width="1440" height="620" fill="#1fb5c9"/>
-    <path d="M0 250h1440v370H0z" fill="#4fd0d4"/><path d="M0 400h1440v220H0z" fill="#a4ead9"/>
-    <g fill="#fff"><path d="M60 190q10-34 46-30 16-38 60-28 34-24 62 8 44-6 50 30 34 2 34 20z"/><path d="M1080 150q12-30 44-24 20-36 62-20 40-14 56 20 40 0 44 24z"/><path d="M380 330q10-20 32-16 14-22 42-12 26-8 34 14 24 0 26 14z"/></g>
-    <g fill="#c9f1f2"><path d="M60 190q60-16 120-6t132 6z"/><path d="M1080 150q60-14 110-4t96 4z"/></g>
-    <g stroke="#141a3a" stroke-width="5" stroke-linejoin="round">
-      <path fill="#e08a3c" d="M-20 560V330l34-40 70 4 26 34-6 60 30 40 4 132z"/><path fill="#a9542a" stroke="none" d="M70 296l14-2 26 34-6 60 30 40 4 130H92l-6-120-22-50z"/>
-      <path fill="#e08a3c" d="M232 570l18-110 30-30 60 6 22 44 16 90z"/><path fill="#a9542a" stroke="none" d="M318 434l22 2 22 44 14 88h-42l-4-70z"/>
-      <path fill="#e08a3c" d="M1090 570l20-190-26-36 30-50 108-8 40 46-20 60 26 178z"/><path fill="#a9542a" stroke="none" d="M1196 288l26-2 40 46-20 60 24 176h-56l-10-150 14-60z"/>
-      <path fill="#e08a3c" d="M1326 580l14-150 36-40 84 6v190z"/><path fill="#a9542a" stroke="none" d="M1410 393l52 3v184h-40l-6-110z"/>
+  <svg class="cena" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140f38"/><stop offset=".55" stop-color="#4b2a8c"/><stop offset=".82" stop-color="#e2378f"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+      <radialGradient id="g-aura" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
+      <linearGradient id="g-luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="1440" height="640" fill="url(#g-ceu)"/>
+    <g class="constelacao" stroke="#9fe8ff" stroke-width="2" fill="none" opacity=".7">
+      <path d="M120 120l60-30 70 20 20 60-50 40-70-10-30-50z M180 90l10 50 60 30 M190 140l-40 50"/>
+      <path d="M1180 70l60 20 40 60-20 60-60 10-50-40 10-70z M1240 90l-10 60 30 50"/>
+      <path d="M560 60l120 40 110-20 M680 100l20 60"/>
     </g>
+    <g class="estrelas" fill="#fff">
+      <circle cx="120" cy="120" r="3"/><circle cx="180" cy="90" r="4"/><circle cx="250" cy="110" r="3"/><circle cx="270" cy="170" r="4"/><circle cx="220" cy="210" r="3"/><circle cx="150" cy="200" r="3"/><circle cx="190" cy="140" r="5"/>
+      <circle cx="1180" cy="70" r="4"/><circle cx="1240" cy="90" r="5"/><circle cx="1280" cy="150" r="3"/><circle cx="1260" cy="210" r="4"/><circle cx="1200" cy="220" r="3"/><circle cx="1150" cy="180" r="3"/><circle cx="1230" cy="150" r="3"/>
+      <circle cx="560" cy="60" r="3"/><circle cx="680" cy="100" r="5"/><circle cx="790" cy="80" r="3"/><circle cx="700" cy="160" r="3"/>
+      <circle cx="380" cy="60" r="2"/><circle cx="460" cy="190" r="2"/><circle cx="930" cy="40" r="2"/><circle cx="1010" cy="170" r="2"/><circle cx="1380" cy="260" r="2"/><circle cx="60" cy="290" r="2"/><circle cx="880" cy="230" r="2"/>
+    </g>
+    <g fill="url(#g-luz)"><path d="M150 232l-120 330h240z"/><path d="M1290 232l-120 330h240z"/></g>
+    <g fill="#140f2e"><rect x="120" y="210" width="60" height="22" rx="4"/><rect x="146" y="230" width="8" height="200"/><rect x="1260" y="210" width="60" height="22" rx="4"/><rect x="1286" y="230" width="8" height="200"/></g>
+    <path fill="#2a1a5e" d="M0 420q360-70 720-70t720 70v220H0z"/>
+    <path fill="#3a2580" d="M0 470q360-60 720-60t720 60v170H0z"/>
+    <g fill="#ffd23f" opacity=".55"><circle cx="90" cy="452" r="3"/><circle cx="200" cy="440" r="3"/><circle cx="330" cy="430" r="3"/><circle cx="460" cy="420" r="3"/><circle cx="980" cy="420" r="3"/><circle cx="1110" cy="430" r="3"/><circle cx="1240" cy="440" r="3"/><circle cx="1360" cy="452" r="3"/></g>
+    <path fill="#1f9a57" d="M0 520q360-40 720-40t720 40v120H0z"/>
+    <path fill="#2bb86a" d="M0 560q360-30 720-30t720 30v80H0z"/>
+    <path d="M720 480v160" stroke="#e8fff1" stroke-width="4" opacity=".6"/><ellipse cx="720" cy="575" rx="170" ry="28" fill="none" stroke="#e8fff1" stroke-width="4" opacity=".6"/>
+    <g transform="translate(290 0)">
     <g class="aura">
-      <path fill="#fff27a" opacity=".55" d="M640 560L596 400l34 40-30-170 46 80-6-190 40 110 40-240 40 240 40-110-6 190 46-80-30 170 34-40-44 160z"/>
-      <path fill="#ffd21f" d="M662 560l-32-130 28 34-18-140 36 66 4-140 40 90 40-90 4 140 36-66-18 140 28-34-32 130z"/>
-      <path fill="#fffbe0" d="M684 560l-14-90 22 22-4-90 32 60 32-60-4 90 22-22-14 90z"/>
+      <ellipse cx="720" cy="440" rx="150" ry="190" fill="url(#g-aura)" opacity=".9"/>
+      <path fill="#ffd23f" opacity=".7" d="M720 250l20 80 40-60-10 90 60-40-40 80 70-10-70 50 60 30-90 10-40 110-40-110-90-10 60-30-70-50 70 10-40-80 60 40-10-90 40 60z"/>
     </g>
-    <g fill="#141a3a"><path d="M716 560V436h8v124z" opacity="0"/><path d="M690 562l10-44-8-28-18 22-8-6 18-34 18-8 6-4-8-16 6-12-4-10 10 4 8-8 8 8 10-4-4 10 6 12-8 16 6 4 18 8 18 34-8 6-18-22-8 28 10 44h-18l-12-34-12 34z"/></g>
-    <path fill="#c96f2e" stroke="#141a3a" stroke-width="5" d="M-10 566l120-14 150 12 180-10 120 8 80-10 170 2 90 10 170-12 160 12 220-10v76H-10z"/>
-    <path fill="#8f4522" d="M560 580q160-26 320 0l-60 10q-100 12-200 0zM90 596l120-8 60 14zM1130 592l150 6-70 10z"/>
-    <g class="pedras" fill="#a9542a" stroke="#141a3a" stroke-width="4" stroke-linejoin="round"><path d="M574 500l22-12 14 16-12 18-22-4z"/><path d="M846 470l18-8 16 14-10 18-20-2z"/><path d="M540 420l12-8 12 8-4 14-14 2z"/><path d="M898 396l12-6 10 10-8 12-14-4z"/></g>
+    <g fill="#140f2e">
+      <path d="M706 330a22 22 0 1 1 30 0l-4 10h-22z"/>
+      <path d="M700 340l-20 10-70-20-6 14 74 32 22-6 2 60-30 70-34 50 18 12 46-58 28-56 20 40 70 26 8-16-62-32-16-60 4-58 48 22 28-30-12-10-24 22z"/>
+      <path d="M708 300l-14-28 28 16 6-30 12 30 24-18-8 30z"/>
+    </g>
+    <g transform="translate(-120 12)"><g class="bola-voo">
+      <path d="M860 470l160-56" stroke="#fffbe0" stroke-width="10" stroke-linecap="round" opacity=".5"/>
+      <path d="M880 490l130-36" stroke="#36e0ff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <circle cx="1060" cy="402" r="22" fill="#fff" stroke="#140f2e" stroke-width="5"/>
+      <path d="M1060 390l11 8-4 13h-14l-4-13z" fill="#140f2e"/>
+    </g></g>
+    </g>
   </svg>
   <nav aria-label="Partes do site">
-    <a href="#projetos" data-aba="projetos">Projetos</a>
+    <a href="#inicio" data-aba="projetos">Início</a>
+    <a href="#dicas" data-aba="antigravity">Dicas de Antigravity</a>
     <a href="#aprender" data-aba="aprender">Aprender do zero</a>
   </nav>
-  <div id="topo-projetos">
-    <h1>Oi, Gabriel. Escolhe uma esfera!</h1>
-    <div class="esferas" id="pintas" role="group" aria-label="Categorias"></div>
+  <div id="topo-projetos" class="topo">
+    <p class="selo">Torneio de fim de tarde</p>
+    <h1>Arena do Gabriel</h1>
+    <p class="lema">Os jogos e programas do Thales prontos para abrir, um medidor de ki para palpites e dicas para você criar os seus com o Antigravity.</p>
+    <div class="golpes">
+      <a class="golpe g-jogar" href="#jogos"><b>Jogar agora</b><span>Prancheta FC, Lendas, Castelos e mais. Abre no navegador.</span></a>
+      <a class="golpe g-ag" href="#dicas"><b>Dicas de Antigravity</b><span>Skills, regras e pedidos que funcionam de primeira.</span></a>
+      <a class="golpe g-ki" href="#ki"><b>Medidor de ki</b><span>Transforme a odd em chance e veja quanto a casa leva.</span></a>
+    </div>
+    <dl class="placar" id="placar" aria-label="Placar do site"></dl>
   </div>
-  <div id="topo-aprender" hidden>
+  <div id="topo-antigravity" class="topo" hidden>
+    <p class="selo">Treino especial</p>
+    <h1>Dicas de Antigravity</h1>
+    <p class="lema">Como pedir, como revisar e como ensinar golpes novos ao agente com skills. Copie, cole e adapte.</p>
+  </div>
+  <div id="topo-aprender" class="topo" hidden>
+    <p class="selo">Saga do iniciante</p>
     <h1>Do zero até publicar seu primeiro site</h1>
-    <p>Copie o pedido, cole no Antigravity e leia o que ele responde.</p>
+    <p class="lema">Copie o pedido, cole no Antigravity e leia o que ele responde.</p>
   </div>
 </header>
 
@@ -56,13 +93,19 @@
     <input id="busca" type="search" placeholder="futebol, limpeza, visualizer" autocomplete="off">
     <p id="conta" role="status"></p>
   </div>
+  <div class="cartas-cat" id="pintas" role="group" aria-label="Categorias"></div>
   <section id="novidades" aria-labelledby="nov-t"></section>
   <div id="lista"></div>
+  <section id="ki" aria-labelledby="ki-t"></section>
 </main>
 
+<main id="antigravity" hidden></main>
 <main id="aprender" hidden></main>
 
-<footer><p>Feito pelo Thales com ajuda de IA. Se algo não abrir, mande para ele o nome do projeto e um print.</p></footer>
+<footer>
+  <p>Feito pelo Thales com ajuda de IA. Se algo não abrir, mande para ele o nome do projeto e um print.</p>
+  <p class="homenagem">O visual homenageia os animes que passavam à tarde na TV aberta nos anos 90, como Dragon Ball Z, Yu Yu Hakusho, Cavaleiros do Zodíaco, Tenchi Muyo e Bucky. Toda a arte daqui é original: nenhum personagem, logo ou música dessas séries.</p>
+</footer>
 <dialog id="ficha" aria-labelledby="ficha-nome"></dialog>
 <div id="aviso" role="status" popover="manual"></div>
 <noscript><p style="padding:2rem">Este site precisa do JavaScript ligado.</p></noscript>
@@ -71,6 +114,7 @@
 <script src="detalhes.js"></script>
 <script src="dados.js"></script>
 <script src="aprender.js"></script>
+<script src="antigravity.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
