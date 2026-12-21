@@ -1,0 +1,77 @@
+/* VISUAL NOVO (19/12/2026): janelas JRPG em laca vermelha e ouro, com a arte aprovada (assets/novo).
+   Só troca aparência; para voltar ao tema de pedra, remova o <link> deste arquivo no index.html. */
+:root{
+ --n:url(assets/novo/ui_fundo.webp);
+ --pedra:url(assets/novo/ui_fundo.webp)!important;--pedra-viga:url(assets/novo/ui_fundo.webp)!important;
+ --pedra-escura:url(assets/novo/ui_fundo.webp)!important;--pedra-moldura:url(assets/novo/moldura.webp)!important;
+ --pedra-slot:url(assets/novo/ui_encaixe.webp)!important;--orb-anel:url(assets/novo/ui_orbe.webp)!important;
+ --panel:rgba(46,9,12,.95);--gold:#f0c65a;--gold2:#a8792c;--ink:#fff3dc;--mut:#dcbf9c;--red:#d8342a}
+/* botões (html body + :not(#_) vence as regras antigas com !important) */
+html body .gbtn:not(#_):not(#_):not(.d2-play),html body .ui-pedra .panel .x:not(#_):not(#_),html body.ui-pedra .panel .x:not(#_):not(#_){background:url(assets/novo/ui_botao_vermelho.webp) center/100% 100% no-repeat!important;border:0!important;
+ box-shadow:none!important;border-radius:0!important;padding:10px 24px!important;min-height:48px;
+ color:#fff0cf!important;text-shadow:0 1px 2px #3a0505,0 0 6px #3a0505;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.06em!important;transform:none}
+html body .gbtn:not(#_):not(#_):hover{filter:brightness(1.22) saturate(1.1);color:#fff!important}
+html body .gbtn.prim:not(#_):not(#_),html body #create #bNext.gbtn:not(#_):not(#_),html body .gbtn.on:not(#_):not(#_){background-image:url(assets/novo/ui_botao.webp)!important}
+html body #menu nav .gbtn:not(#_):not(#_){display:flex;align-items:center;justify-content:center;text-align:center!important;font-size:13px!important;line-height:1.15;min-height:56px;margin:4px 0}
+html body #menu nav .gbtn:not(#_):not(#_)::before{display:none!important}
+#menu #bCreate,#menu .d2-right .gbtn{width:100%;text-align:center!important}
+/* janelas */
+.ui-pedra #hud .panel,.ui-pedra .modal .frame,.ui-pedra .mg-box,#create .frame{background:linear-gradient(180deg,#3a0508cc,#1c0306e6),var(--n) 0 0/300px!important;background-clip:padding-box!important;border:24px solid transparent!important;
+ border-image:var(--pedra-moldura) 30 fill/30px stretch!important;box-shadow:0 18px 50px #000b!important}
+.ui-pedra #pInv .w-head,.ui-pedra #pChar>h3{background:url(assets/novo/ui_titulo.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;padding:15px 34px!important;margin:-6px -6px 8px!important}
+.ui-pedra .panel h3{border-bottom:0!important;color:#ffe9ad!important}
+.ui-pedra #pInv .w-head h3,.ui-pedra #pChar>h3{color:#ffefc0!important}
+.ui-pedra #pInv section,.ui-pedra #pInv .w-eqwin,.ui-pedra #pInv .w-bagwin,.ui-pedra #pInv .w-foot,.ui-pedra #pChar .srow,.ui-pedra #pChar .derived,.skl-row,.skill-path,.tree-head{background:#1d0406b8!important;border:1px solid #8e6224!important;box-shadow:inset 0 0 12px #0008!important}
+.ui-pedra #pInv .w-title{background:linear-gradient(90deg,transparent,#8f1a1c,transparent)!important;border-color:#c99a41!important;color:#ffe7a8!important}
+.ui-pedra .panel button:not(.w-cell):not(.w-slot):not(.slot):not(.gbtn):not(.x){background:linear-gradient(#b02a26,#6c1014)!important;border:1px solid #e2b04a!important;border-radius:5px!important;box-shadow:inset 0 1px 0 #ffb09a88,0 2px 4px #0008!important;color:#fff1d2!important}
+.w-sil{background:radial-gradient(ellipse at 50% 88%,#ffdf9a55,transparent 46%),url(assets/novo/menu_selecao.webp) 50% 100%/auto 100%!important;border-color:#c99a41!important}
+/* barra de baixo */
+.ui-pedra .h-bottom.wyd613::before{height:112px!important;background:linear-gradient(180deg,#0000,#0007),var(--n) 0 0/300px!important;border-top:3px solid #e6b84e!important;box-shadow:inset 0 2px 0 #5d1012,inset 0 4px 0 #f4d98088,0 -6px 18px #0009!important}
+.ui-pedra .h-bottom.wyd613::after{display:none!important}
+.ui-pedra .wy-row1 .h-pots,.ui-pedra .wy-row1 .h-slots{background:#1a0305cc!important;border:1px solid #a8792c!important;border-radius:6px}
+.ui-pedra .wy-row1 .slot,.ui-pedra .wy-row1 .h-pot{background:var(--pedra-slot) center/100% 100%!important;border:0!important;border-radius:4px!important;box-shadow:none!important}
+.ui-pedra .slot em{inset:7px!important}
+.ui-pedra .wy-row2 .wyd-info div{background:#1a0305cc!important;border:1px solid #8e6224!important;border-radius:5px}
+.ui-pedra .wy-row2 .wyd-info em{color:#f4cf78!important}
+.ui-pedra .h-bottom.wyd613 .xp{border:1px solid #c99a41!important;border-radius:6px!important}
+.ui-pedra .wy-row2 .h-btns button{background:radial-gradient(circle at 38% 28%,#e8584a,#9c171a 52%,#4d070b)!important;box-shadow:0 0 0 2px #f0c65a,0 0 0 3px #5a3208,0 3px 5px #000a!important}
+/* quadros de cima */
+.ui-pedra .h-top-left,.ui-pedra .h-quest,.ui-pedra .h-target{background:linear-gradient(#2c0508d9,#1a0305e6)!important;background-clip:padding-box!important;border:14px solid transparent!important;border-image:url(assets/novo/moldura_fina.webp) 24 fill/18px stretch!important;box-shadow:0 6px 16px #0008!important}
+.ui-pedra .h-port{border-color:#f0c65a!important;box-shadow:0 0 0 2px #6c1014!important}
+.h-right .h-clock{background:linear-gradient(#7d1417,#4b080b)!important;border:1px solid #f0c65a!important;border-radius:12px!important;color:#ffefc0!important}
+#hMap{border:0!important;box-shadow:0 0 0 2px #f0c65a,0 6px 16px #0009!important}
+.mapa-moldura{position:absolute;pointer-events:none;background:url(assets/novo/ui_minimapa.webp) center/100% 100% no-repeat;z-index:2}
+/* mensagens antigas somem de vez em vez de virar fantasma sobre o campo */
+.h-log .old{opacity:0!important}
+.h-log{text-shadow:0 1px 2px #000,0 0 5px #000c!important}
+/* cartão pintado da região */
+body #regionBanner{width:min(430px,60vw)!important;min-height:96px;box-sizing:border-box;padding:50px 20px 8px!important;text-align:center!important;background:linear-gradient(180deg,#0000 30%,#1a0305e0),var(--cartao) 50% 38%/cover!important;background-clip:padding-box!important;border:12px solid transparent!important;border-image:url(assets/novo/moldura_fina.webp) 24/16px stretch!important;color:#fff3c9!important;text-shadow:0 2px 3px #200,0 0 8px #000!important;box-shadow:0 10px 26px #0009!important}
+body #regionBanner small{color:#d9ffb0!important}
+/* conversa com NPC: pergaminho e busto desenhado */
+.ui-pedra #pTalk .v7talkhead{background:linear-gradient(100deg,#f7e6bf,#e9cd95)!important;border:2px solid #c99a41!important;border-radius:8px!important;box-shadow:inset 0 0 18px #a8702a66!important}
+.ui-pedra #pTalk .v7talkhead h3{color:#6b1512!important;text-shadow:none!important}.ui-pedra #pTalk .v7talkhead h3 small{color:#7a5323!important}
+.npc-busto{flex:none;width:104px;height:104px;object-fit:cover;border:3px solid #c99a41;border-radius:8px;background:radial-gradient(circle at 50% 35%,#fff0c4,#c98a4a 75%);box-shadow:0 0 0 2px #6c1014,0 4px 10px #0008}
+/* tela inicial */
+body.menu-scene #view canvas:not(#menuFX){position:relative;z-index:2}
+body.menu-scene #view{background:linear-gradient(180deg,#0000 60%,#3a10103d),url(assets/novo/menu_fundo.webp) center/cover no-repeat!important}
+body.cria-scene #view{background:url(assets/novo/menu_criacao.webp) center/cover no-repeat!important}
+#menu .menu-dragon,#menu .mfs-light{display:none!important}
+#menu .d2-left,#menu .d2-right{background:linear-gradient(180deg,#4a070ac9,#220305d9),var(--n) 0 0/300px!important;background-clip:padding-box!important;border:22px solid transparent!important;border-image:var(--pedra-moldura) 30 fill/34px stretch!important;box-shadow:0 14px 40px #0008!important;padding:10px!important;text-shadow:0 1px 3px #000a}
+#menu .d2-left::before,#menu .d2-left::after,#menu .d2-right::before,#menu .d2-right::after{display:none!important}
+#menu .logo{border:0!important;padding-top:128px!important;background:url(assets/novo/ui_emblema.webp) 50% 0/126px no-repeat!important}
+#menu .logo h1{background:linear-gradient(#fff6cf,#f6c650 55%,#c7772a)!important;-webkit-background-clip:text!important;background-clip:text!important;font-size:30px!important;filter:drop-shadow(0 2px 1px #3a0505)}
+#menu .d2-char{background:#1d0406c4!important;border:1px solid #a8792c!important;border-radius:8px!important;color:#ffe9c4!important}
+#menu .d2-char.selected{background:linear-gradient(100deg,#1f7a48,#0c3a24)!important;border:2px solid #ffdc7a!important;box-shadow:0 0 14px #ffdc7a88!important}
+#menu .d2-chars,#menu .d2-note,#menu .d2-tabs{background:#1404058f!important;border-color:#8e6224!important}
+#menu .d2-tabs b{background:#8f1a1c!important}
+html body #menu .d2-play.gbtn:not(#_):not(#_){min-width:340px!important;min-height:84px!important;border:0!important;background:url(assets/novo/ui_botao.webp) center/100% 100% no-repeat!important;box-shadow:none!important;font-size:25px!important;padding:0!important;color:#fffbe0!important}
+/* carregamento: pintura de tela cheia, uma diferente a cada vez */
+#loadScr .ls-bg{background:linear-gradient(180deg,#0000 45%,#1a0305d9),var(--carregando,url(assets/novo/carregando_1.webp)) center/cover no-repeat!important}
+#loadScr .ls-bg:after{display:none!important}
+#loadScr h1{color:#fff0bd!important;text-shadow:0 3px 0 #5a1408,0 0 22px #000c!important}
+#loadScr .ls-bar{height:22px!important;border:2px solid #f0c65a!important;border-radius:12px!important;background:#1d0406!important;box-shadow:0 0 0 3px #7d1417,0 0 0 4px #f0c65a!important}
+#loadScr .ls-bar i{background:linear-gradient(#b8ffd9,#2bb673 50%,#0e6a3f)!important;box-shadow:0 0 14px #58ffb0!important}
+#loadScr .ls-row,#loadScr .ls-tip{color:#fff0d0!important;text-shadow:0 1px 4px #000}
+.retrato-heroi{position:absolute;left:50%;bottom:9%;height:80%;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 8px 6px #0007);animation:respira 3.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes respira{50%{transform:translateX(-50%) scaleY(1.008)}}
+@media (prefers-reduced-motion:reduce){.retrato-heroi{animation:none}}

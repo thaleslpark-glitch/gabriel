@@ -148,6 +148,11 @@ window.NOVIDADES=[
   "nome": "Lendas do Oriente",
   "itens": [
    [
+    "2026-12-21",
+    "lendas-do-oriente",
+    "Lendas do Oriente, versão nova: voo com mergulho, nado com braçadas, nuvens passando, pôr do sol dourado e magias sem travar"
+   ],
+   [
     "2026-12-20",
     "",
     "Em teste no PC: ferreiro com forja, refino ousado e têmperas que mudam cada arma",

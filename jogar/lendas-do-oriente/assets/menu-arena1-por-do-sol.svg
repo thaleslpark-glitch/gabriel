@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#182438"/><stop offset=".26" stop-color="#3b3b59"/><stop offset=".48" stop-color="#815267"/><stop offset=".64" stop-color="#d27b68"/><stop offset=".73" stop-color="#f6ad70"/><stop offset="1" stop-color="#392433"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff7cf" stop-opacity=".95"/><stop offset=".28" stop-color="#ffd18a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9d68" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#f7c49d" stop-opacity=".4"/><stop offset="1" stop-color="#8c5368" stop-opacity=".05"/></linearGradient>
+ <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#624557"/><stop offset="1" stop-color="#302638"/></linearGradient>
+ <linearGradient id="near" x2="0" y2="1"><stop stop-color="#392a37"/><stop offset="1" stop-color="#15151d"/></linearGradient>
+ <linearGradient id="dragon"><stop stop-color="#241a2b"/><stop offset=".48" stop-color="#392333"/><stop offset="1" stop-color="#1c1925"/></linearGradient>
+ <radialGradient id="vignette"><stop offset=".48" stop-color="#090b11" stop-opacity="0"/><stop offset="1" stop-color="#080a10" stop-opacity=".72"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="1035" cy="625" rx="360" ry="270" fill="url(#sun)"/>
+<circle cx="1035" cy="625" r="92" fill="#ffe0a0" opacity=".84"/>
+<circle cx="1035" cy="625" r="66" fill="#fff0c5" opacity=".9"/>
+<!-- long bands of sunset cloud -->
+<g fill="url(#cloud)" filter="url(#blur)" opacity=".78"><path d="M-100 365Q175 300 430 353T930 342T1420 350T2020 322V450H-100Z"/><path d="M-100 525Q220 465 510 515T1050 495T1580 525T2010 480V600H-100Z"/></g>
+<g fill="none" stroke="#f3b38d" stroke-opacity=".24" stroke-width="4"><path d="M0 428Q240 390 485 426T960 415T1440 425T1920 398"/><path d="M80 553Q290 522 520 550T990 540T1480 552T1850 526"/></g>
+<!-- distant mountain chains -->
+<path d="M0 680 130 592 224 633 360 535 474 625 598 548 725 654 867 528 1010 651 1140 558 1270 635 1420 512 1564 638 1700 555 1845 618 1920 568V1080H0Z" fill="#594153" opacity=".72"/>
+<path d="M0 745 172 655 306 709 458 604 610 731 766 631 918 727 1088 628 1240 726 1390 618 1540 729 1710 627 1842 708 1920 670V1080H0Z" fill="url(#mount)"/>
+<!-- distant river of light -->
+<path d="M930 700Q1060 650 1180 707T1450 712" fill="none" stroke="#ffd28b" stroke-opacity=".35" stroke-width="18" filter="url(#glow)"/>
+<!-- flying eastern dragon silhouette -->
+<g transform="translate(920 415) scale(1.08)" fill="url(#dragon)" stroke="#d89568" stroke-opacity=".56" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <!-- sweeping membranous wings -->
+ <path d="M155 55Q72 -18 31 -156Q115 -136 177 -75Q187 -170 282 -214Q304 -113 263 -31Q360 -89 424 -40Q359 23 292 51L247 86Z"/>
+ <path d="M178 45 39 -145M181 45 173 -69M220 57 283 -190M238 68 407 -34" fill="none" stroke="#b8795d" stroke-opacity=".64" stroke-width="7"/>
+ <path d="M474 57Q566 -3 633 38Q591 100 514 96Q610 141 643 213Q539 207 475 133Q447 231 356 259Q339 153 406 93Q317 129 270 74Q337 23 409 42Z"/>
+ <path d="M465 79 622 52M455 91 623 198M427 105 366 244M409 86 286 69" fill="none" stroke="#b8795d" stroke-opacity=".64" stroke-width="7"/>
+ <!-- long coiling body and tail -->
+ <path d="M118 80C197 12 272 21 319 74C371 133 432 127 469 78C503 34 552 33 585 62C609 84 597 116 567 120C540 123 532 98 551 88" fill="none" stroke="url(#dragon)" stroke-width="37"/>
+ <path d="M128 74C211 22 270 31 314 79C366 134 428 126 469 80C504 39 548 38 580 62" fill="none" stroke="#c68a63" stroke-opacity=".35" stroke-width="5"/>
+ <!-- neck, head, horns, whiskers -->
+ <path d="M120 80Q91 34 66 13L38 17 55 42 20 54 57 70Q70 103 116 108Z"/>
+ <path d="M74 23Q54 -3 63 -29Q88 -8 92 21M98 24Q100 -8 124 -20Q127 7 111 35" fill="none" stroke-width="12"/>
+ <path d="M46 55Q-2 48 -28 75M48 69Q12 85 -3 108" fill="none" stroke-width="5"/>
+ <circle cx="51" cy="45" r="5" fill="#ffc05f" stroke="none"/>
+ <!-- small claws and trailing mane -->
+ <path d="M248 86l-12 42 18-15 14 23 5-49M437 109l-13 42 20-15 13 23 5-54" fill="#241a2b"/>
+ <path d="M110 94q-34 23-53 49M126 94q-24 35-31 58M143 91q-12 35-9 59" fill="none" stroke="#d89568" stroke-width="7"/>
+</g>
+<!-- eastern fortress and layered roof silhouettes at the horizon -->
+<g fill="#1b1a22" stroke="#c18b62" stroke-opacity=".27" stroke-width="5">
+ <!-- distant wall -->
+ <path d="M0 806h1920v274H0Z"/>
+ <path d="M0 790h360v28H0ZM380 782h190v36H380ZM1290 782h180v36H1290ZM1490 790h430v28h-430Z"/>
+ <!-- left watchtower -->
+ <path d="M170 804V642h42V804ZM115 655h152l-20-20-56-27-56 27ZM132 637h118l-15-17-43-22-45 22Z"/>
+ <!-- pagoda right of the central hero -->
+ <path d="M1492 804V694h100v110ZM1510 694V592h66v102ZM1523 592V508h40v84ZM1473 704h138l-17-20-52-25-52 25ZM1494 601h100l-13-18-37-20-37 20ZM1508 517h70l-10-15-25-18-25 18ZM1534 474l9-37 9 37Z"/>
+ <!-- roof tile ribs -->
+ <path d="M1480 686q68 28 122 0M1501 584q47 21 87 0M1514 500q31 14 59 0" fill="none" stroke-width="4"/>
+ <!-- temple roofs at far edges -->
+ <path d="M0 903h330v38H0ZM0 886l130-55 135 55H0ZM1630 910h290v36h-290ZM1605 892l120-49 138 49h-258Z"/>
+</g>
+<!-- foreground ridge and warm lantern points -->
+<path d="M0 938Q160 877 318 936T640 921T970 951T1310 914T1640 941T1920 902V1080H0Z" fill="url(#near)"/>
+<g fill="#ffc777" opacity=".8" filter="url(#glow)"><circle cx="214" cy="822" r="6"/><circle cx="1529" cy="730" r="6"/><circle cx="1543" cy="631" r="5"/><circle cx="1658" cy="900" r="5"/><circle cx="310" cy="916" r="5"/></g>
+<rect width="1920" height="1080" fill="url(#vignette)"/>
+</svg>

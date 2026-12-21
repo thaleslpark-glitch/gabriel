@@ -1,0 +1,1 @@
+window.CASTELOS_DADOS={o:{}};/* elenco do Castelos removido na v6 — ver biblioteca-de-aprimoramento */

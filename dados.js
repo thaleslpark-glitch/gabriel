@@ -51,9 +51,9 @@ window.PROJETOS = [
   {
     id: 'lendas-do-oriente', cat: 'jogos', nome: 'Lendas do Oriente', estado: 'Em obra', capa: 1,
     resumo: 'RPG em 3D num mundo oriental, com classes, missões e chefes.',
-    abrir: 'https://thaleslpark-glitch.github.io/lendas-oriente-rework/', repo: 'lendas-oriente-rework', roda: 'servidor', busca: 'mmorpg rpg 3d',
+    abrir: 'jogar/lendas-do-oriente/', repo: 'lendas-oriente-rework', roda: 'servidor', busca: 'mmorpg rpg 3d',
     precisa: 'PC com placa de vídeo. É o mais pesado da lista.',
-    manual: ['Clique em Abrir e espere: são uns 24 MB na primeira vez.'],
+    manual: ['Clique em Abrir e espere: a versão nova tem uns 90 MB na primeira vez.', 'Voo com mergulho: aperte uma habilidade voando para descer golpeando.'],
     atencao: 'Está mudando quase todo dia. Progresso salvo pode se perder entre versões.'
   },
   {
