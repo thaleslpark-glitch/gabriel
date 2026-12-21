@@ -190,6 +190,11 @@ window.NOVIDADES=[
    [
     "2026-12-20",
     "castelos-do-oriente",
+    "Castelos v53.1: vitórias na Batalha rápida agora contam para o Arcade (3 vitórias conquistam o castelo)"
+   ],
+   [
+    "2026-12-20",
+    "castelos-do-oriente",
     "Castelos do Oriente v53 entrou no site: tropas, castelos e arenas redesenhados"
    ]
   ]
