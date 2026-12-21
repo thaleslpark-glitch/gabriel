@@ -97,6 +97,36 @@ window.NOVIDADES=[
    [
     "2026-12-21",
     "prancheta-fc",
+    "v27: carrinho certeiro rouba a posse (de frente e de lado), trombada forte vira passe ou bola alta; domínio puxa a bola para o pé ao chegar…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 1): carrinho de frente (1 seta) e de lado (2 setas), mira em cone de 35 graus, falta quando pega a perna antes da bola; tropeço…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 2): cabeceio é um pulo numa direção só (até 0,9 m), jogadores se posicionam no ponto em que a bola desce na altura da cabeça,…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 3): goleiro proativo — corrida de tempo contra o atacante (sai e ganha 100% das bolas em profundidade nos testes, antes 50%),…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 4): cabeceio do técnico — 1 toque cabeceia sem pular, 2 toques pula; A balão, S rasteiro pingando, D sempre no gol com a seta…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 5): eventos vivos, bola pingando, 13 defesas do goleiro, capitão e disposição, plano de jogo, canto da torcida, falta direta com…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
     "v26: carrinho 50% mais longe; desarme do técnico mais fácil; pedalada com a perna passando por cima da bola, que fica embaixo do corpo,…"
    ],
    [
