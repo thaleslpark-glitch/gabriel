@@ -57,7 +57,7 @@ function versoes(p) {
 function botoes(p) {
   const down = p.zip && 'baixar/' + p.zip;
   return [
-    p.abrir && `<a class="forte" href="${p.abrir}"${fora(p.abrir)}>${p.cat === 'jogos' ? 'Jogar' : 'Abrir'}</a>`,
+    p.abrir && `<a class="forte" href="${p.abrir}"${fora(p.abrir)}>${p.rotuloAbrir || (p.cat === 'jogos' ? 'Jogar' : 'Abrir')}</a>`,
     p.instalar && `<a class="forte" href="${p.instalar}" target="_blank" rel="noopener">Instalar</a>`,
     down && `<a class="${p.abrir ? '' : 'forte'}" href="${down}" download>${p.rotulo || 'Baixar'}</a>`,
     p.extensao && `<a href="${p.extensao.baixar}">Baixar extensão</a>`
@@ -106,6 +106,7 @@ const ICONES = {
   'montar-playlists': '<path d="M6 12h24M6 22h24M6 32h14"/><path d="M30 38V24l11-3v13"/><circle cx="26" cy="38" r="4"/><circle cx="37" cy="34" r="4"/>',
   'turbo-chrome': '<path d="M27 4L10 27h12l-3 17 19-24H25z"/>',
   'calccorrida': '<path d="M6 34v-9l5-3 5-10h16l5 10 5 3v9z"/><circle cx="14" cy="35" r="4"/><circle cx="34" cy="35" r="4"/><path d="M13 22h22"/>',
+  'crazy-agent': '<rect x="10" y="14" width="28" height="22" rx="5"/><path d="M24 14V8M20 6h8M17 24h.1M31 24h.1M19 31h10M6 22v8M42 22v8"/>',
   'skill-conferir': '<rect x="9" y="6" width="30" height="36" rx="3"/><path d="M15 16l3 3 5-6M27 16h7M15 29l3 3 5-6M27 30h7"/>',
   'skill-dsp': '<path d="M4 24q5-20 10 0t10 0 10 0 10 0"/><path d="M8 40h32M14 37v6M30 37v6"/>',
   'skill-espectro': '<path d="M7 40V28M14 40V16M21 40V8M28 40V20M35 40V12M42 40V30"/>'

@@ -2,6 +2,17 @@
 // Não edite à mão: python atualizar-site-gabriel.py --novidade <frente> "<texto>" [--projeto id] [--sem-download]
 window.NOVIDADES=[
  {
+  "id": "agentes",
+  "nome": "Agentes de IA",
+  "itens": [
+   [
+    "2026-12-21",
+    "crazy-agent",
+    "Crazy Agent 0.3: peça pelo WhatsApp e ele cria posts, roteiros, carrosséis, thumbnails, cortes de vídeo e apps nos dois PCs. Com tutorial completo"
+   ]
+  ]
+ },
+ {
   "id": "musica",
   "nome": "Música e plugins",
   "itens": [

@@ -166,6 +166,13 @@ window.DETALHES = {
     feito: ['Java para Android, com o leitor de texto ML Kit, do Google. Versão 1.0, de 30/11/2026.'],
     git: 'baixar/CalcCorrida-Lite.apk', soPacote: 1
   },
+  'crazy-agent': {
+    passos: ['Pelo WhatsApp, no privado com o agente, toda mensagem é um pedido. No grupo, comece com "crazy," ou responda a uma mensagem dele.', 'Peça do jeito que falaria: "faz um carrossel de 6 lâminas sobre...", "roteiro de reels de 30 segundos sobre...", "cria um app que...".', 'Para outro PC: "no PC do Gabriel, ..." ou "nos dois PCs, ...". Sem dizer, roda no PC de quem pediu.', 'Ele responde "🛠️ Bora!", avisa a cada 4 minutos se demorar e no fim manda o texto e os arquivos (PNG, MP4, zip).', 'Para ajustar, só continue: "agora deixa o título maior". "novo" começa do zero.', '"status" mostra os PCs online e "bugs" mostra as permissões que faltaram.'],
+    dicas: ['O tutorial completo tem 10 receitas prontas para copiar: carrossel, thumbnail, roteiro, legenda, flyer, cortes verticais, calendário do mês, kit de lançamento de música, link na bio e quiz.', 'Tudo de conteúdo fica em C:\\Projetos\\Conteudo, numa pasta por dia e tema. Os apps ficam em C:\\Projetos\\Apps.', 'Ponha os seus vídeos e fotos em C:\\Projetos\\Conteudo\\entrada para ele usar.', 'Quando falta algo (um programa, um login), ele não trava: termina o que dá e avisa "🐞 bug #N". Corrija a causa uma vez e pronto.', 'Arquivos com mais de 30 MB ficam no PC, e a mensagem diz onde.'],
+    funciona: ['O PC do Thales roda a central, que conversa com o WhatsApp e guarda uma fila de tarefas para cada PC. Cada PC roda um trabalhador, que pega as suas tarefas e chama o Antigravity sem janela (agy -p) e sem aprovações. Os PCs se falam pelo Tailscale com uma senha (token). As artes são desenhadas em HTML e fotografadas em PNG pelo navegador; os vídeos passam pelo ffmpeg.', 'O agente lembra a conversa de cada pessoa. Cada bloqueio de permissão vira um bug numerado num arquivo e no WhatsApp, sem repetir o mesmo bug.'],
+    feito: ['JavaScript com Node.js e a biblioteca Baileys para o WhatsApp, mais um servidor MCP que dá ao Antigravity 5 ferramentas (falar no WhatsApp, mandar tarefa ao outro PC, ver quem está online e registrar ou listar bugs). Versão 0.3, de 21/12/2026. ' + COM_CLAUDE],
+    git: 'codigo/crazy-agent'
+  },
   'skill-conferir': {
     passos: SKILL_PASSOS('Faça um pedido com várias partes, ou escreva "conferir" ou "faltou algo?".'),
     funciona: ['A IA separa o pedido em itens, acompanha cada um e termina com uma tabela do que foi feito, do que ficou pela metade e do que travou.'],

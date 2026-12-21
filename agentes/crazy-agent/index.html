@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1fb5c9">
+<title>Crazy Agent: tutorial completo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&display=swap">
+<style>
+:root{--ceu:#1fb5c9;--tinta:#141a3a;--azul:#1d3fa6;--laranja:#f5761a;--amarelo:#ffd21f;--vermelho:#d3221b;--visor:#b9f26a;--papel:#fff;--fundo:#e3f6f4;--titulo:'Dela Gothic One','Arial Black',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:500 1.05rem/1.6 'M PLUS 1p',system-ui,sans-serif}
+a{color:var(--azul);font-weight:800}
+header{background:var(--ceu);border-bottom:5px solid var(--tinta);padding:1.2rem clamp(1rem,4vw,4rem) 2rem}
+header .volta{display:inline-block;margin-bottom:1rem;color:var(--tinta);background:var(--papel);border:3px solid var(--tinta);border-radius:999px;padding:.2rem .9rem;text-decoration:none;box-shadow:3px 3px 0 var(--tinta)}
+h1,h2,h3{font-family:var(--titulo);font-weight:400;line-height:1.15;margin:0 0 .6rem}
+h1{font-size:clamp(2rem,6vw,3.6rem);color:var(--papel);-webkit-text-stroke:2px var(--tinta);paint-order:stroke fill;text-shadow:4px 4px 0 var(--tinta)}
+header p{max-width:46rem;font-size:1.15rem;margin:.4rem 0 0}
+.selo{display:inline-block;background:var(--amarelo);border:3px solid var(--tinta);border-radius:.6rem;padding:.1rem .6rem;font-weight:800;transform:rotate(-2deg);margin-right:.4rem}
+.miolo{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2rem;max-width:78rem;margin:0 auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+nav.indice{position:sticky;top:1rem;align-self:start;background:var(--papel);border:3px solid var(--tinta);border-radius:1rem;padding:1rem;box-shadow:5px 5px 0 var(--tinta);max-height:calc(100vh - 2rem);overflow:auto}
+nav.indice b{font-family:var(--titulo);font-weight:400}
+nav.indice ol{margin:.5rem 0 0;padding-left:1.3rem;font-size:.95rem}
+nav.indice a{font-weight:500;text-decoration:none;color:var(--tinta)}
+nav.indice a:hover{color:var(--laranja)}
+section{background:var(--papel);border:3px solid var(--tinta);border-radius:1.2rem;padding:1.4rem clamp(1rem,3vw,2rem);margin-bottom:1.6rem;box-shadow:6px 6px 0 var(--tinta)}
+section>h2{font-size:clamp(1.4rem,3vw,2rem)}
+section>h2 span{color:var(--laranja)}
+h3{font-size:1.2rem;margin-top:1.4rem}
+code,kbd{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:#eef4ff;border:1px solid #c8d3f0;border-radius:.35rem;padding:.05rem .35rem}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--tinta);color:#e9f7ff;border-radius:.8rem;padding:1rem;margin:0;font:500 .95rem/1.5 ui-monospace,Consolas,monospace}
+.caixa{position:relative;margin:.8rem 0}
+.caixa button{position:absolute;top:.5rem;right:.5rem;font:800 .85rem 'M PLUS 1p',sans-serif;background:var(--visor);color:var(--tinta);border:2px solid var(--tinta);border-radius:999px;padding:.15rem .8rem;cursor:pointer}
+.caixa pre{padding-right:6.5rem}
+.whats{background:#e7ffdb;border:2px solid #1f8f4e;border-radius:1rem 1rem 1rem .2rem;padding:.7rem 1rem;margin:.6rem 0;max-width:38rem}
+.whats.bot{background:#fff;border-color:var(--tinta);border-radius:1rem 1rem .2rem 1rem;margin-left:auto}
+.whats small{display:block;font-weight:800;opacity:.7}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.97rem}
+th,td{border:2px solid var(--tinta);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--amarelo)}
+.atencao{background:#fff1e6;border-left:6px solid var(--laranja);padding:.7rem 1rem;border-radius:.4rem}
+.ok{background:#eaffd8;border-left:6px solid #3d9b2a;padding:.7rem 1rem;border-radius:.4rem}
+.receitas{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem;margin-top:1rem}
+.receita{border:3px solid var(--tinta);border-radius:1rem;padding:1rem;background:#fbfdff}
+.receita h3{margin-top:0}
+.receita .recebe{font-size:.95rem}
+.diagrama{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:.6rem;text-align:center;margin:1rem 0}
+.diagrama div{border:3px solid var(--tinta);border-radius:1rem;padding:.8rem;background:var(--fundo);font-weight:800}
+.diagrama span{font-size:1.6rem}
+ol.passos>li,ul>li{margin:.25rem 0}
+main{min-width:0}
+section{overflow-wrap:anywhere}
+td code{word-break:break-word}
+footer{text-align:center;padding:2rem 1rem;font-size:.95rem}
+@media (max-width:860px){table{display:block;overflow-x:auto}.receitas{grid-template-columns:1fr}section{padding:1rem}.miolo{grid-template-columns:1fr}nav.indice{position:static;max-height:none}.diagrama{grid-template-columns:1fr}.diagrama span{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="volta" href="../../#p-crazy-agent">← Voltar ao site</a>
+  <h1>🤖 Crazy Agent</h1>
+  <p><span class="selo">Tutorial completo</span> Um agente de IA que trabalha nos PCs do Thales e do Gabriel. Você pede pelo WhatsApp, do jeito que falaria, e ele faz: apps, sites, posts, roteiros, thumbnails, carrosséis e cortes de vídeo, com os arquivos chegando no próprio WhatsApp.</p>
+</header>
+
+<div class="miolo">
+<nav class="indice" aria-label="Partes do tutorial">
+  <b>Partes</b>
+  <ol>
+    <li><a href="#oque">O que é</a></li>
+    <li><a href="#antes">Antes de começar</a></li>
+    <li><a href="#thales">Instalar no PC do Thales</a></li>
+    <li><a href="#gabriel">Instalar no PC do Gabriel</a></li>
+    <li><a href="#teste">Primeiro teste</a></li>
+    <li><a href="#pedir">Como pedir</a></li>
+    <li><a href="#conteudo">Criação de conteúdo</a></li>
+    <li><a href="#receitas">Receitas prontas</a></li>
+    <li><a href="#dupla">Trabalhando em dupla</a></li>
+    <li><a href="#apps">Criando apps e sites</a></li>
+    <li><a href="#arquivos">Onde ficam os arquivos</a></li>
+    <li><a href="#bugs">Permissão = bug</a></li>
+    <li><a href="#antigravity">Dentro do Antigravity</a></li>
+    <li><a href="#seguranca">Segurança</a></li>
+    <li><a href="#problemas">Problemas comuns</a></li>
+    <li><a href="#cola">Cola rápida</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="oque">
+  <h2><span>1.</span> O que é, em 1 minuto</h2>
+  <p>O Crazy Agent junta três coisas que vocês já usam: o <b>WhatsApp</b> (onde vocês pedem), o <b>Antigravity</b> (a IA do Google que faz o trabalho) e os <b>dois PCs</b> (onde o trabalho acontece).</p>
+  <div class="diagrama" aria-label="Você manda no WhatsApp, a central entrega ao PC certo, o Antigravity faz e devolve no WhatsApp">
+    <div>📱 Você pede no WhatsApp</div><span>→</span>
+    <div>🧠 A central escolhe o PC<br><small>(fica no PC do Thales)</small></div><span>→</span>
+    <div>💻 O Antigravity faz no PC escolhido e devolve texto e arquivos</div>
+  </div>
+  <ul>
+    <li><b>Ele nunca para pedindo permissão.</b> Se faltar algo (um login, um programa, uma pasta), ele faz o que dá, termina e avisa <code>🐞 bug #N</code>. Vocês corrigem a causa uma vez e o problema some.</li>
+    <li><b>Ele lembra a conversa.</b> Dá para ir ajustando: "agora deixa o título maior".</li>
+    <li><b>Ele sabe qual PC usar.</b> "No PC do Gabriel, ..." vai para o Gabriel. Sem dizer nada, vai para o PC de quem pediu.</li>
+  </ul>
+</section>
+
+<section id="antes">
+  <h2><span>2.</span> Antes de começar</h2>
+  <p>Faça isto nos <b>dois</b> PCs, a não ser que esteja escrito o contrário. Leva uns 20 minutos.</p>
+  <table>
+    <tr><th>O quê</th><th>Como</th><th>Para quê</th></tr>
+    <tr><td>Node.js 20 ou mais novo</td><td>No PowerShell: <code>winget install OpenJS.NodeJS.LTS</code> e abra outro terminal</td><td>É o motor que roda o Crazy Agent</td></tr>
+    <tr><td>Antigravity e o comando <code>agy</code></td><td>Instale o Antigravity e o Antigravity CLI. No terminal, rode <code>agy</code> uma vez e entre com a sua conta Google</td><td>É a IA que faz o trabalho</td></tr>
+    <tr><td>Tailscale (grátis)</td><td>Instale em <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a> e entre nos dois PCs. Anote o IP do PC do Thales, que começa com <code>100.</code></td><td>Liga os dois PCs como se estivessem na mesma casa</td></tr>
+    <tr><td>Um número de WhatsApp para o agente <small>(só uma vez)</small></td><td>Um chip pré-pago num celular velho. É ele que vai aparecer como "Crazy Agent"</td><td>Separar o agente do seu número pessoal</td></tr>
+    <tr><td>O grupo <small>(só uma vez)</small></td><td>Crie o grupo <b>Crazy Agent</b> com Thales, Gabriel e o número do agente</td><td>É onde vocês conversam e pedem coisas juntos</td></tr>
+    <tr><td>O kit</td><td><a href="../../baixar/crazy-agent.zip" download>Baixe o crazy-agent.zip</a> e extraia em <code>C:\Projetos</code>. Fica <code>C:\Projetos\crazy-agent</code></td><td>Os arquivos do agente</td></tr>
+  </table>
+  <p class="atencao"><b>Atenção:</b> a ligação com o WhatsApp não é oficial (funciona como o WhatsApp Web). Existe risco de o WhatsApp banir o número do agente. Por isso o chip separado: se acontecer, vocês só perdem o número do agente.</p>
+</section>
+
+<section id="thales">
+  <h2><span>3.</span> Instalar no PC do Thales (central + trabalhador)</h2>
+  <p>O PC do Thales fica com a <b>central</b>, que conversa com o WhatsApp, e também com um <b>trabalhador</b>, que executa as tarefas desse PC.</p>
+  <ol class="passos">
+    <li>Abra o PowerShell <b>como administrador</b>. É só para liberar a porta no firewall, e só desta vez.</li>
+    <li>Rode:
+      <div class="caixa"><pre>powershell -ExecutionPolicy Bypass -File C:\Projetos\crazy-agent\scripts\instalar.ps1 -Pc thales -Central</pre><button type="button">Copiar</button></div></li>
+    <li>Ele mostra um <b>token</b> em verde, uma senha longa. Guarde e mande para o Gabriel no privado, <b>não no grupo</b>.</li>
+    <li>Abra <code>C:\Projetos\crazy-agent\config.json</code> no Bloco de Notas e, em <code>"pessoas"</code>, troque os <code>55XXXXXXXXXXX</code> pelos números de vocês: 55 + DDD + número, só dígitos.</li>
+    <li>Dê dois cliques em <code>iniciar-central.bat</code>. Vai aparecer um <b>QR code</b>. No celular do agente: WhatsApp › Aparelhos conectados › Conectar um aparelho, e aponte para o QR.</li>
+    <li>No grupo, mande <code>crazy, status</code>. A janela da central mostra o <b>ID do grupo</b> (termina em <code>@g.us</code>). Copie para <code>"grupoWhatsapp"</code> no config.json e feche e abra a central de novo. A partir daí ela só obedece nesse grupo e no privado de vocês dois.</li>
+    <li>Dê dois cliques em <code>iniciar-trabalhador.bat</code>.</li>
+  </ol>
+  <h3>Prefere que o Antigravity instale para você?</h3>
+  <p>Cole isto no Antigravity:</p>
+  <div class="caixa"><pre>Instale no meu Windows o Crazy Agent, como CENTRAL e trabalhador do PC "thales".
+1. Baixe https://thaleslpark-glitch.github.io/gabriel/baixar/crazy-agent.zip e extraia em C:\Projetos, ficando C:\Projetos\crazy-agent (se a pasta já existir, pare e me pergunte).
+2. Confira se tenho Node.js 20+; se não tiver, instale com winget (OpenJS.NodeJS.LTS).
+3. Leia C:\Projetos\crazy-agent\LEIA-ME.md e scripts\instalar.ps1 e me explique em português simples o que o instalador muda no meu PC.
+4. Rode: powershell -ExecutionPolicy Bypass -File C:\Projetos\crazy-agent\scripts\instalar.ps1 -Pc thales -Central
+5. Me mostre o token gerado e me lembre de mandar só no privado para o Gabriel.
+6. Me ajude a colocar os números do Thales e do Gabriel em "pessoas" no config.json.
+7. Abra iniciar-central.bat e me guie para escanear o QR com o celular do agente.</pre><button type="button">Copiar</button></div>
+</section>
+
+<section id="gabriel">
+  <h2><span>4.</span> Instalar no PC do Gabriel (trabalhador)</h2>
+  <ol class="passos">
+    <li>Peça ao Thales o <b>token</b> e o <b>IP do Tailscale</b> do PC dele (algo como <code>100.101.102.103</code>).</li>
+    <li>Rode no PowerShell, trocando o IP e o token:
+      <div class="caixa"><pre>powershell -ExecutionPolicy Bypass -File C:\Projetos\crazy-agent\scripts\instalar.ps1 -Pc gabriel -UrlCentral http://100.101.102.103:7777 -Token "COLE_O_TOKEN_AQUI"</pre><button type="button">Copiar</button></div></li>
+    <li>Copie a parte <code>"pessoas"</code> do config.json do Thales para o seu.</li>
+    <li>Dê dois cliques em <code>iniciar-trabalhador.bat</code>.</li>
+  </ol>
+  <p class="ok">O instalador cria atalhos na pasta Inicializar do Windows. Assim tudo volta sozinho quando o PC liga. Não quer isso? Acrescente <code>-SemIniciarComWindows</code> no comando.</p>
+  <h3>Liberar sem aprovações também na tela do Antigravity</h3>
+  <p>No Antigravity: <b>Settings › General › Global Permissions › Permission Preset › Turbo</b>. Faça nos dois PCs. Assim o agente não para pedindo "Run / Reject" quando vocês usam a IDE.</p>
+</section>
+
+<section id="teste">
+  <h2><span>5.</span> Primeiro teste</h2>
+  <div class="whats"><small>Você, no grupo</small>crazy, status</div>
+  <div class="whats bot"><small>Crazy Agent</small>• PC thales: 🟢 online, 0 na fila<br>• PC gabriel: 🟢 online, 0 na fila</div>
+  <div class="whats"><small>Você</small>crazy, faz um post de bom dia com fundo laranja</div>
+  <div class="whats bot"><small>Crazy Agent</small>🛠️ Bora! Fazendo isso no seu PC (tarefa a1b2c3d4). Te aviso quando terminar.</div>
+  <div class="whats bot"><small>Crazy Agent</small>✅ PC thales, tarefa a1b2c3d4: Pronto! Post 1080×1350 com "Bom dia!"…<br>📎 post-bom-dia.png</div>
+  <p>Viu os dois 🟢 e recebeu a imagem? Está tudo funcionando. Algum 🔴? Veja <a href="#problemas">Problemas comuns</a>.</p>
+  <p>Quer testar sem WhatsApp? Dê dois cliques em <code>testar-sem-whatsapp.bat</code> e escreva os pedidos na própria janela.</p>
+</section>
+
+<section id="pedir">
+  <h2><span>6.</span> Como pedir</h2>
+  <table>
+    <tr><th>Onde</th><th>Como ele sabe que é com ele</th></tr>
+    <tr><td>Privado com o número do agente</td><td>Toda mensagem é um pedido</td></tr>
+    <tr><td>Grupo Crazy Agent</td><td>Cite o nome (<code>crazy, ...</code>) ou responda a uma mensagem dele. O resto é conversa de vocês e ele fica quieto</td></tr>
+  </table>
+  <table>
+    <tr><th>Você escreve</th><th>O que acontece</th></tr>
+    <tr><td><code>faz um carrossel sobre ...</code></td><td>Roda no <b>seu</b> PC</td></tr>
+    <tr><td><code>no PC do Gabriel, ...</code> ou <code>gabriel: ...</code></td><td>Roda no PC do Gabriel</td></tr>
+    <tr><td><code>no PC do Thales, ...</code></td><td>Roda no PC do Thales</td></tr>
+    <tr><td><code>nos dois PCs, ...</code></td><td>Roda nos dois ao mesmo tempo</td></tr>
+    <tr><td><code>agora troca a cor para azul</code></td><td>Continua o último trabalho (ele lembra)</td></tr>
+    <tr><td><code>novo</code> ou <code>esquece</code></td><td>Começa do zero, sem lembrar o anterior</td></tr>
+    <tr><td><code>status</code></td><td>Quem está online e quanto tem na fila</td></tr>
+    <tr><td><code>bugs</code></td><td>Permissões que faltaram e ainda não foram corrigidas</td></tr>
+    <tr><td><code>ajuda</code></td><td>Exemplos de pedidos</td></tr>
+  </table>
+  <h3>O pedido perfeito tem 5 coisas</h3>
+  <ol>
+    <li><b>Formato</b>: carrossel, reels, thumbnail, legenda, story...</li>
+    <li><b>Tema</b>: do que se trata.</li>
+    <li><b>Público</b>: para quem é (ex.: "DJs iniciantes").</li>
+    <li><b>Tom e visual</b>: engraçado, sério, neon, minimalista, cores.</li>
+    <li><b>Quantidade e tamanho</b>: 5 lâminas, 30 segundos, 3 versões.</li>
+  </ol>
+  <div class="whats"><small>Exemplo</small>crazy, faz um carrossel de 6 lâminas para Instagram sobre "3 erros de quem começa no electro house", para DJs iniciantes, tom direto e divertido, visual neon roxo e verde, com legenda e 10 hashtags</div>
+  <p>Faltou detalhe? Ele escolhe o mais sensato e diz o que escolheu. Você ajusta na mensagem seguinte.</p>
+  <p>Demorou? A cada 4 minutos chega um <code>⏳ Ainda trabalhando...</code>.</p>
+</section>
+
+<section id="conteudo">
+  <h2><span>7.</span> Criação de conteúdo: como ele trabalha</h2>
+  <p>Quando o pedido fala de <b>post, legenda, roteiro, thumbnail, capa, carrossel, reels, shorts, TikTok, story, corte, vídeo, vinheta, calendário, hashtags, banner, flyer, anúncio ou logo</b>, ele entra no <b>modo conteúdo</b>:</p>
+  <table>
+    <tr><th>Tipo</th><th>Como ele faz</th><th>O que você recebe</th></tr>
+    <tr><td>Texto: roteiro, legenda, hashtags, copy, calendário</td><td>Escreve pronto para colar. Roteiro com gancho nos 3 primeiros segundos, cenas numeradas (fala, o que aparece e duração) e chamada final</td><td>O texto na própria mensagem e um <code>conteudo.md</code></td></tr>
+    <tr><td>Imagem: post, carrossel, story, thumbnail, banner, flyer</td><td>Desenha a arte em HTML e "fotografa" em PNG com o Edge ou o Chrome sem janela. Confere o resultado antes de mandar</td><td>PNGs no tamanho certo: post e carrossel 1080×1350, story 1080×1920, thumbnail 1280×720</td></tr>
+    <tr><td>Vídeo: cortes, vertical, legenda, vinheta, trilha</td><td>Usa o ffmpeg (instala sozinho se faltar)</td><td>MP4 vertical 1080×1920 e legenda .srt quando dá para transcrever</td></tr>
+  </table>
+  <p>Tudo fica numa pasta do dia: <code>C:\Projetos\Conteudo\2026-12-21-tema</code>. Até 10 arquivos (de até 30 MB cada) chegam direto no WhatsApp. Os maiores ficam na pasta, e ele diz onde.</p>
+  <p class="atencao"><b>Direitos:</b> ele só usa material seu ou que você tem direito de usar. Para cortar um vídeo, mande o seu vídeo (deixe em <code>C:\Projetos\Conteudo\entrada</code>) ou o link de um vídeo <b>seu</b>.</p>
+</section>
+
+<section id="receitas">
+  <h2><span>8.</span> Receitas prontas</h2>
+  <p>Copie, troque o que está entre [colchetes] e mande no WhatsApp.</p>
+  <div class="receitas">
+    <div class="receita"><h3>🎬 Roteiro de Reels / Shorts / TikTok</h3>
+      <div class="caixa"><pre>crazy, faz um roteiro de reels de 30 segundos sobre [tema], para [público], tom [divertido]. Gancho forte nos 3 primeiros segundos, 5 cenas com fala, texto na tela e duração, e chamada final para seguir.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> o roteiro pronto para gravar e o <code>conteudo.md</code>.</p></div>
+    <div class="receita"><h3>🖼️ Carrossel do Instagram</h3>
+      <div class="caixa"><pre>crazy, faz um carrossel de [6] lâminas 1080x1350 sobre [tema]. Capa com título chamativo, uma ideia por lâmina, última lâmina com "salve e compartilhe". Visual [neon roxo e verde]. Manda os PNGs e a legenda com 10 hashtags.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> 6 PNGs na ordem e a legenda.</p></div>
+    <div class="receita"><h3>▶️ Thumbnail de YouTube</h3>
+      <div class="caixa"><pre>crazy, faz 3 opções de thumbnail 1280x720 para um vídeo chamado "[título]". Texto curto e gigante (até 4 palavras), alto contraste, [cores]. Me diz qual você acha que dá mais clique e por quê.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> 3 PNGs e a recomendação.</p></div>
+    <div class="receita"><h3>✍️ Legenda + hashtags</h3>
+      <div class="caixa"><pre>crazy, escreve 3 legendas para um post sobre [tema]: uma curta, uma média com história e uma com pergunta para gerar comentário. Inclui 10 hashtags (mistura de grandes e de nicho).</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> as 3 legendas para escolher.</p></div>
+    <div class="receita"><h3>📣 Story / flyer de evento</h3>
+      <div class="caixa"><pre>crazy, faz um flyer 1080x1920 para story da festa [nome], dia [data], às [hora], em [local], line-up: [nomes]. Estilo [electro house, neon]. Manda também uma versão 1080x1350 para o feed.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> 2 PNGs, story e feed.</p></div>
+    <div class="receita"><h3>✂️ Cortes verticais de um vídeo seu</h3>
+      <div class="caixa"><pre>crazy, pega o vídeo C:\Projetos\Conteudo\entrada\[arquivo].mp4 e faz 3 cortes verticais 1080x1920 de até 30 segundos com os melhores momentos. Se der para transcrever, queima legenda grande no meio da tela.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> 3 MP4s prontos para Reels, Shorts e TikTok.</p></div>
+    <div class="receita"><h3>🗓️ Calendário do mês</h3>
+      <div class="caixa"><pre>crazy, monta um calendário de conteúdo de [janeiro] para um perfil de [tema]: 3 posts por semana misturando carrossel, reels e story, com tema, formato, gancho e melhor horário. Entrega em planilha CSV.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> o calendário.csv, que abre no Excel ou no Google Planilhas.</p></div>
+    <div class="receita"><h3>🎵 Kit de lançamento de música</h3>
+      <div class="caixa"><pre>crazy, monta o kit de lançamento da música "[nome]" ([estilo], sai dia [data]): capa 3000x3000, post de anúncio 1080x1350, story de contagem regressiva 1080x1920, legenda para cada um e roteiro de reels de 15 segundos usando o drop.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> 3 imagens, as legendas e o roteiro.</p></div>
+    <div class="receita"><h3>🔗 Página "link na bio"</h3>
+      <div class="caixa"><pre>crazy, cria um site de link na bio para [nome], com foto redonda, frase curta e botões para [Instagram, YouTube, Spotify, WhatsApp]. Visual [escuro com neon]. Me manda o index.html e o zip.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> o site pronto para publicar no GitHub Pages.</p></div>
+    <div class="receita"><h3>🧩 Quiz para engajar</h3>
+      <div class="caixa"><pre>crazy, cria um app de quiz com 10 perguntas sobre [tema], com placar no fim e botão de compartilhar o resultado. Tem que funcionar no celular.</pre><button type="button">Copiar</button></div>
+      <p class="recebe"><b>Recebe:</b> o index.html (abre no celular) e o zip.</p></div>
+  </div>
+  <h3>Ajustando depois</h3>
+  <div class="whats"><small>Você</small>a lâmina 3 ficou com muito texto, corta pela metade e aumenta a fonte</div>
+  <div class="whats"><small>Você</small>faz a versão 2 da thumbnail com o meu rosto do lado esquerdo (foto em C:\Projetos\Conteudo\entrada\rosto.png)</div>
+</section>
+
+<section id="dupla">
+  <h2><span>9.</span> Trabalhando em dupla</h2>
+  <p>O grande truque: cada um pede no próprio PC, e um pode pedir no PC do outro. Exemplo de um lançamento feito a quatro mãos:</p>
+  <div class="whats"><small>Thales, no grupo</small>crazy, faz o roteiro de um reels de 20s mostrando o drop da música Motosserra</div>
+  <div class="whats"><small>Gabriel, no grupo</small>crazy, no PC do Gabriel, corta o vídeo C:\Projetos\Conteudo\entrada\show.mp4 seguindo o roteiro que o agente acabou de mandar</div>
+  <div class="whats"><small>Thales</small>crazy, faz a thumbnail e a legenda desse reels</div>
+  <ul>
+    <li>Use <code>nos dois PCs, ...</code> para coisas que valem para os dois (ex.: "atualiza o ffmpeg").</li>
+    <li>O agente de um PC também pode mandar tarefa para o outro sozinho, pela ferramenta <code>pc_enviar_tarefa</code> (veja <a href="#antigravity">Dentro do Antigravity</a>).</li>
+    <li>Cada pessoa tem a sua conversa com o agente. A memória de um não mistura com a do outro.</li>
+  </ul>
+</section>
+
+<section id="apps">
+  <h2><span>10.</span> Criando apps e sites</h2>
+  <p>Pedidos com <b>app, site, página, programa, jogo, ferramenta, extensão, script, bot, sistema, painel, calculadora, conversor ou plugin</b> entram no <b>modo criação</b>:</p>
+  <ol>
+    <li>Ele cria uma pasta nova em <code>C:\Projetos\Apps\&lt;nome&gt;</code>.</li>
+    <li>Constrói o app completo. Prefere um <code>index.html</code>, que abre em qualquer PC e no celular, e só usa Node ou Python quando a função pede.</li>
+    <li>Testa e corrige até funcionar.</li>
+    <li>Cria um <code>abrir.bat</code> (dois cliques e o app abre) e um <code>.zip</code>.</li>
+    <li>Manda o zip e o index.html no WhatsApp.</li>
+  </ol>
+  <div class="caixa"><pre>crazy, cria um app que converte vídeo em mp3 arrastando o arquivo para a janela</pre><button type="button">Copiar</button></div>
+  <div class="caixa"><pre>crazy, faz um site de portfólio para mim com as minhas 6 melhores artes da pasta C:\Projetos\Conteudo\portfolio</pre><button type="button">Copiar</button></div>
+</section>
+
+<section id="arquivos">
+  <h2><span>11.</span> Onde ficam os arquivos</h2>
+  <table>
+    <tr><th>Pasta</th><th>O que tem</th></tr>
+    <tr><td><code>C:\Projetos\Conteudo\AAAA-MM-DD-tema</code></td><td>Tudo de criação de conteúdo, um dia e tema por pasta</td></tr>
+    <tr><td><code>C:\Projetos\Conteudo\entrada</code></td><td>Crie e ponha aqui os vídeos e fotos que você quer que ele use</td></tr>
+    <tr><td><code>C:\Projetos\Apps\nome</code></td><td>Apps e sites criados</td></tr>
+    <tr><td><code>C:\Projetos\crazy-agent\dados\bugs-permissoes.md</code></td><td>Lista de bugs de permissão (só no PC do Thales)</td></tr>
+    <tr><td><code>C:\Projetos\crazy-agent\dados\sessao-whatsapp</code></td><td>Login do WhatsApp do agente. Apague a pasta para conectar outro número</td></tr>
+    <tr><td><code>C:\Projetos\crazy-agent\config.json</code></td><td>Números, token e nome do PC. Não compartilhe</td></tr>
+  </table>
+  <p>Quer outra pasta de trabalho? Troque <code>"pastaTrabalho"</code> no config.json.</p>
+</section>
+
+<section id="bugs">
+  <h2><span>12.</span> Permissão = bug</h2>
+  <p>A regra do Crazy Agent: <b>ele nunca trava esperando você clicar em "permitir"</b>. Quando algo é bloqueado, ele segue pelo caminho possível, termina e registra o bloqueio como bug numerado:</p>
+  <div class="whats bot"><small>Crazy Agent</small>✅ PC gabriel, tarefa 9f8e7d6c: Fiz os 3 cortes, mas sem legenda.<br><br>🐞 O agente esbarrou em permissão (bug #4). Ver: <b>crazy bugs</b></div>
+  <h3>Como resolver um bug</h3>
+  <ol>
+    <li>Mande <code>crazy, bugs</code> para ver a lista.</li>
+    <li>Corrija a causa, como nos exemplos abaixo.</li>
+    <li>No PC do Thales, abra <code>C:\Projetos\crazy-agent\dados\bugs-permissoes.md</code> e troque <code>- [ ]</code> por <code>- [x]</code> no bug resolvido.</li>
+  </ol>
+  <table>
+    <tr><th>O bug diz</th><th>Correção</th></tr>
+    <tr><td>faltou ffmpeg no PATH</td><td><code>winget install Gyan.FFmpeg</code> e reinicie o trabalhador</td></tr>
+    <tr><td>precisa de login no YouTube / Instagram</td><td>Entre na conta no Chrome daquele PC</td></tr>
+    <tr><td>acesso negado a D:\...</td><td>Aponte a tarefa para uma pasta dentro de <code>C:\Projetos</code> ou mude <code>pastaTrabalho</code></td></tr>
+    <tr><td>command(...) negado</td><td>É um comando da lista de bloqueio (formatar, apagar o Windows...). De propósito: não libere</td></tr>
+    <tr><td>status WAITING</td><td>A tela do Antigravity pediu aprovação: confira o preset <b>Turbo</b> e atualize o Antigravity</td></tr>
+  </table>
+</section>
+
+<section id="antigravity">
+  <h2><span>13.</span> Dentro do Antigravity</h2>
+  <p>O instalador registra o Crazy Agent no Antigravity (um "servidor MCP"). Assim, mesmo quando vocês estão usando o Antigravity na tela, ele tem 5 ferramentas novas:</p>
+  <table>
+    <tr><th>Ferramenta</th><th>Peça assim no Antigravity</th></tr>
+    <tr><td><code>whatsapp_enviar</code></td><td>"Quando terminar, me avisa no WhatsApp com o resumo"</td></tr>
+    <tr><td><code>pc_enviar_tarefa</code></td><td>"Manda para o PC do Gabriel testar esse app no navegador dele"</td></tr>
+    <tr><td><code>pcs_status</code></td><td>"O PC do Gabriel está ligado?"</td></tr>
+    <tr><td><code>permissao_registrar_bug</code></td><td>Ele usa sozinho quando algo é bloqueado</td></tr>
+    <tr><td><code>permissao_listar_bugs</code></td><td>"Quais bugs de permissão estão abertos?"</td></tr>
+  </table>
+  <p>Para o agente da tela seguir as mesmas regras do WhatsApp, cole o texto de <code>C:\Projetos\crazy-agent\antigravity\REGRA-GLOBAL.md</code> em <b>Settings › Customizations › Rules</b>.</p>
+</section>
+
+<section id="seguranca">
+  <h2><span>14.</span> Segurança: leia uma vez</h2>
+  <p>Um agente sem permissões manda nos dois PCs inteiros. O kit fecha as portas assim:</p>
+  <ul>
+    <li>Só obedece aos números em <code>"pessoas"</code>, e só no grupo configurado ou no privado.</li>
+    <li>Os PCs só conversam com quem tem o <b>token</b>, e a porta 7777 só abre para a rede do Tailscale.</li>
+    <li>Comandos que destroem o PC (formatar disco, apagar o Windows) ficam bloqueados. O bloqueio vira bug, mas não trava o agente.</li>
+  </ul>
+  <p class="atencao"><b>Nunca</b> ponha outra pessoa em <code>"pessoas"</code> sem pensar: quem está ali manda nos PCs. Não poste o token no grupo nem suba o <code>config.json</code> para o GitHub.</p>
+</section>
+
+<section id="problemas">
+  <h2><span>15.</span> Problemas comuns</h2>
+  <table>
+    <tr><th>Sintoma</th><th>O que fazer</th></tr>
+    <tr><td>O QR code não aparece</td><td>Apague <code>C:\Projetos\crazy-agent\dados\sessao-whatsapp</code> e abra a central de novo</td></tr>
+    <tr><td>"PC gabriel 🔴 offline"</td><td>O trabalhador está aberto? O Tailscale está ligado nos dois PCs? O IP em <code>urlCentral</code> está certo?</td></tr>
+    <tr><td>"central fora do ar" na janela do trabalhador</td><td>A central do Thales está aberta? O firewall liberou a porta 7777? (rode o instalador como administrador uma vez)</td></tr>
+    <tr><td>Ele não responde no grupo</td><td>Você citou o nome (<code>crazy, ...</code>)? O seu número está em <code>"pessoas"</code>? O <code>grupoWhatsapp</code> é o deste grupo?</td></tr>
+    <tr><td>"O agy terminou sem devolver texto"</td><td>Atualize o Antigravity CLI. Versões antigas tinham esse bug no Windows</td></tr>
+    <tr><td>"token inválido"</td><td>O token do config.json tem que ser igual nos dois PCs</td></tr>
+    <tr><td>Arquivo não chegou</td><td>Arquivos com mais de 30 MB ficam na pasta. A mensagem diz o caminho</td></tr>
+    <tr><td>Número do agente desconectou sozinho</td><td>Abra a central para gerar outro QR. Se o número foi banido, troque o chip e apague a pasta da sessão</td></tr>
+  </table>
+</section>
+
+<section id="cola">
+  <h2><span>16.</span> Cola rápida</h2>
+  <pre>crazy, status                      quem está online
+crazy, bugs                        permissões que faltaram
+crazy, ajuda                       exemplos
+crazy, novo                        esquece a conversa
+crazy, no PC do Gabriel, ...       roda no Gabriel
+crazy, nos dois PCs, ...           roda nos dois
+crazy, faz um carrossel ...        modo conteúdo (PNGs)
+crazy, roteiro de reels ...        modo conteúdo (texto)
+crazy, corta o vídeo ...           modo conteúdo (MP4)
+crazy, cria um app ...             modo criação (zip + index.html)
+
+Janelas: iniciar-central.bat (só Thales) · iniciar-trabalhador.bat (os dois)
+Teste:   testar-sem-whatsapp.bat
+Pastas:  C:\Projetos\Conteudo · C:\Projetos\Apps · C:\Projetos\crazy-agent\dados</pre>
+</section>
+</main>
+</div>
+<footer>Crazy Agent v0.3 · feito pelo Thales com ajuda de IA · <a href="../../#p-crazy-agent">voltar ao site</a></footer>
+<script>
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.caixa button');
+  if (!b) return;
+  const t = b.parentElement.querySelector('pre').innerText;
+  try { await navigator.clipboard.writeText(t); } catch (_) {
+    const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector('pre'));
+    getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy');
+  }
+  const o = b.textContent; b.textContent = 'Copiado!'; setTimeout(() => (b.textContent = o), 1500);
+});
+</script>
+</body>
+</html>

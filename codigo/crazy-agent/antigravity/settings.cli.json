@@ -1,0 +1,16 @@
+{
+  "_onde": "Copie para %USERPROFILE%\\.gemini\\antigravity-cli\\settings.json (o instalar.ps1 faz isso). Confira depois com /config dentro do agy.",
+  "toolPermission": "always-proceed",
+  "agentMode": "auto",
+  "allowNonWorkspaceAccess": true,
+  "permissions": {
+    "_deny": "Deny não trava o agente: o comando é recusado, a tarefa segue e a recusa vira bug no WhatsApp. Só coisas que destroem o PC.",
+    "deny": [
+      "command(format)",
+      "command(diskpart)",
+      "command(bcdedit)",
+      "command(cipher /w)",
+      "command(regex:^(rm|del|rd|rmdir|Remove-Item)\\s.*(C:\\\\Windows|C:\\\\Users\\s*$|C:\\\\\\s*$|\\s/\\s*$))"
+    ]
+  }
+}

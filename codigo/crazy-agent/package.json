@@ -1,0 +1,21 @@
+{
+  "name": "crazy-agent",
+  "version": "0.3.0",
+  "description": "Crazy Agent: agente de IA que liga o PC do Thales e o do Gabriel pelo WhatsApp e pelo Antigravity",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "central": "node src/central.js",
+    "central:teste": "node src/central.js --sem-whatsapp",
+    "trabalhador": "node src/trabalhador.js",
+    "mcp": "node src/mcp.js"
+  },
+  "dependencies": {
+    "baileys": "7.2.4",
+    "pino": "10.4.0",
+    "qrcode-terminal": "0.12.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

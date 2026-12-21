@@ -1,0 +1,32 @@
+{
+  "nomeAgente": "Crazy Agent",
+  "gatilho": "crazy",
+
+  "_central": "Só o PC que roda a central (o do Thales) usa esta parte.",
+  "central": {
+    "porta": 7777,
+    "grupoWhatsapp": "",
+    "pastaSessaoWhatsapp": "./dados/sessao-whatsapp",
+    "arquivoBugs": "./dados/bugs-permissoes.md"
+  },
+
+  "_pessoas": "Números com DDI e DDD, só dígitos. Só essas pessoas conseguem mandar ordens ao agente.",
+  "pessoas": {
+    "thales": { "numero": "55XXXXXXXXXXX", "pcPadrao": "thales" },
+    "gabriel": { "numero": "55XXXXXXXXXXX", "pcPadrao": "gabriel" }
+  },
+
+  "_token": "Troque por uma senha longa e igual nos dois PCs. Quem não tiver o token não fala com a central.",
+  "token": "TROQUE-POR-UMA-SENHA-LONGA",
+
+  "_trabalhador": "Cada PC preenche a sua parte: nome do PC e onde está a central.",
+  "trabalhador": {
+    "nomePc": "thales",
+    "urlCentral": "http://127.0.0.1:7777",
+    "pastaTrabalho": "C:\\Projetos",
+    "comandoAgente": "agy",
+    "modoEntrada": "auto",
+    "argsExtras": ["--dangerously-skip-permissions"],
+    "tempoLimite": "20m"
+  }
+}

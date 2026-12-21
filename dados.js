@@ -6,7 +6,7 @@ window.CATEGORIAS = [
   { id: 'pc', nome: 'Programas para PC', curto: 'PC', texto: 'Para Windows. Ele pode mostrar um aviso na primeira vez.' },
   { id: 'kits', nome: 'Extensões do Chrome', curto: 'Extensões', texto: 'Duas delas também têm programa para PC.' },
   { id: 'celular', nome: 'Celular', texto: 'Para Android.' },
-  { id: 'skills', nome: 'Skills para IA', curto: 'Skills', texto: 'Ensinam uma IA a fazer um trabalho.' }
+  { id: 'skills', nome: 'Agentes e skills de IA', curto: 'IA', texto: 'Agentes trabalham sozinhos pelo WhatsApp; skills ensinam uma IA a fazer um trabalho.' }
 ];
 
 window.PROJETOS = [
@@ -176,6 +176,16 @@ window.PROJETOS = [
     manual: ['Abra este site no celular e toque em Baixar APK.', 'Abra o arquivo. O Android vai pedir para permitir instalação por esta fonte: aceite só para este arquivo.', 'No app, libere sobrepor a outros apps, acesso ao uso e captura de tela.'],
     semPedido: 'Este é mais simples direto no celular, sem o Antigravity.',
     atencao: 'O app enxerga a tela para ler a corrida. Feche o banco e as conversas enquanto ele estiver ligado.'
+  },
+  {
+    id: 'crazy-agent', cat: 'skills', nome: 'Crazy Agent', estado: 'Em teste', capa: 0,
+    resumo: 'Agente de IA dos PCs do Thales e do Gabriel: peça pelo WhatsApp e ele cria posts, roteiros, thumbnails, carrosséis, cortes de vídeo, apps e sites, e devolve os arquivos ali mesmo.',
+    abrir: 'agentes/crazy-agent/', rotuloAbrir: 'Tutorial completo', zip: 'crazy-agent.zip', rotulo: 'Baixar kit',
+    busca: 'agente ia whatsapp antigravity conteudo post reels roteiro thumbnail carrossel instagram tiktok youtube video app site automacao',
+    precisa: 'Windows 10 ou 11 nos dois PCs, Node.js 20+, Antigravity com o comando agy, Tailscale (grátis) e um chip de WhatsApp só para o agente.',
+    pedido: 'Confira se a pasta final é C:\\Projetos\\crazy-agent. Leia LEIA-ME.md e scripts\\instalar.ps1 e me explique em português simples o que o instalador muda no meu PC. Depois pergunte se este PC é o do Thales (central) ou o do Gabriel (trabalhador) e rode o instalar.ps1 com os parâmetros certos, como está no LEIA-ME. No PC do Gabriel, peça o token e o IP do Tailscale do Thales antes de rodar.',
+    manual: ['Siga o tutorial completo: tem o passo a passo do PC do Thales e do PC do Gabriel.', 'Extraia o zip em C:\\Projetos, ficando C:\\Projetos\\crazy-agent.', 'PC do Thales: rode scripts\\instalar.ps1 -Pc thales -Central e escaneie o QR do WhatsApp.', 'PC do Gabriel: rode scripts\\instalar.ps1 -Pc gabriel com o token e o IP que o Thales passar.', 'No grupo, mande "crazy, status": os dois PCs têm que aparecer 🟢.'],
+    atencao: 'Ele trabalha sem pedir permissão: quem está na lista de números manda nos dois PCs. A ligação com o WhatsApp não é oficial, por isso use um chip separado para o agente.'
   },
   {
     id: 'skill-conferir', cat: 'skills', nome: 'Conferir pedido', estado: 'Pronto', capa: 0, skill: 'conferir-pedido',

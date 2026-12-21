@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "crazy-agent": {
+      "command": "node",
+      "args": ["C:\\Projetos\\crazy-agent\\src\\mcp.js"],
+      "env": { "CRAZY_PC": "thales" }
+    }
+  }
+}
