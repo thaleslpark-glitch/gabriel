@@ -153,22 +153,19 @@ window.NOVIDADES=[
     "Lendas do Oriente, versão nova: voo com mergulho, nado com braçadas, nuvens passando, pôr do sol dourado e magias sem travar"
    ],
    [
-    "2026-12-20",
-    "",
-    "Em teste no PC: ferreiro com forja, refino ousado e têmperas que mudam cada arma",
-    1
+    "2026-12-21",
+    "lendas-do-oriente",
+    "Ferreiro com forja, refino ousado e têmperas que mudam cada arma"
    ],
    [
-    "2026-12-20",
-    "",
-    "Em teste no PC: cartas, bestiário, 8 especializações de classe, ofícios e masmorra em andares",
-    1
+    "2026-12-21",
+    "lendas-do-oriente",
+    "Cartas, bestiário, 8 especializações de classe, ofícios e masmorra em andares"
    ],
    [
-    "2026-12-20",
-    "",
-    "Em teste no PC: brilho do refino do +0 ao +15 no corpo, no inventário e no retrato",
-    1
+    "2026-12-21",
+    "lendas-do-oriente",
+    "Brilho do refino do +0 ao +15 no corpo, no inventário e no retrato"
    ],
    [
     "2026-12-20",
