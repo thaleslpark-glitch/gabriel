@@ -150,6 +150,11 @@ window.NOVIDADES=[
    [
     "2026-12-21",
     "lendas-do-oriente",
+    "Clima vivo: chuva com raios e respingos, neve em flocos com pegadas, folhas ao vento e vagalumes"
+   ],
+   [
+    "2026-12-21",
+    "lendas-do-oriente",
     "Lendas do Oriente, versão nova: voo com mergulho, nado com braçadas, nuvens passando, pôr do sol dourado e magias sem travar"
    ],
    [
