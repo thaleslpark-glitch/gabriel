@@ -95,6 +95,11 @@ window.NOVIDADES=[
   "nome": "Prancheta FC",
   "itens": [
    [
+    "2026-12-21",
+    "prancheta-fc",
+    "v26: carrinho 50% mais longe; desarme do técnico mais fácil; pedalada com a perna passando por cima da bola, que fica embaixo do corpo,…"
+   ],
+   [
     "2026-12-19",
     "prancheta-fc",
     "v25: goleiro prevê as bolas que vão para o gol e só voa quando não dá tempo de encaixar"

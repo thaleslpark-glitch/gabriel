@@ -2,6 +2,11 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"5a97839",
+"2026-12-21",
+"v26: carrinho 50% mais longe; desarme do técnico mais fácil; pedalada com a perna passando por cima da bola, que fica embaixo do corpo,…"
+],
+[
 "bb9387d",
 "2026-12-19",
 "v25: goleiro prevê toda bola que vai para o gol (passe, desvio, bola solta), se posiciona e encaixa, e só voa quando não dá tempo; cada…"
