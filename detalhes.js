@@ -40,6 +40,14 @@ window.DETALHES = {
     funciona: ['Os monstros passeiam, perseguem quem chega perto e voltam para casa se você foge. Os chefes avisam o golpe com círculos no chão.', 'A música e os efeitos são criados na hora pelo navegador, com um estilo por região. Não há arquivos de áudio.'],
     feito: ['JavaScript puro com Three.js (r128), dividido em arquivos numerados por assunto.', 'Personagens e animações da KayKit, de uso livre. A origem dos outros modelos 3D ainda está sendo conferida.', COM_CLAUDE + ' Esta versão começou em 13/12/2026 e junta dois projetos mais antigos.']
   },
+  'castelos-do-oriente': {
+    objetivo: 'Derrube o castelo inimigo antes que derrubem o seu.',
+    passos: ['Escolha a facção e a arena.', 'Pague as cartas com mana e ponha as tropas numa das três pistas (Q, W, E).', 'As tropas avançam e lutam sozinhas; feitiços ajudam na hora certa.'],
+    dicas: ['Combine cartas na mesma pista: tanque com curandeiro, tanque na frente dos atiradores, dois lanceiros juntos.', 'O progresso fica salvo no navegador.'],
+    funciona: ['O deck tem 10 cartas. As cartas sobem de nível com o uso, até o 10.', 'Cada arena tem céu e chão próprios.'],
+    feito: ['HTML e JavaScript em um arquivo só, desenhado em Canvas 2D.', 'Tropas, castelos, emblemas e paisagens desenhados no Blender e em código para esta versão.', COM_CLAUDE + ' Versão v53, de 20/12/2026.'],
+    git: 'jogar/castelos-do-oriente'
+  },
   'tita-2045': {
     objetivo: 'Destrua a base inimiga. Perde quem fica sem prédios e sem operários.',
     passos: ['Escolha Humanos ou Robôs, depois a dificuldade, e clique em Jogar.', 'Siga o tutorial: mande os operários coletar e faça mais deles.', 'Construa casas para ter mais gente, depois um quartel, e prepare a defesa.', 'O primeiro ataque pode vir depois de 12 minutos no Fácil, 9 no Normal e 7 no Difícil.'],

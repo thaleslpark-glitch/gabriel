@@ -182,5 +182,16 @@ window.NOVIDADES=[
     "Modo online: contas sem e-mail, jogo salvo na nuvem, outros jogadores e chat"
    ]
   ]
+ },
+ {
+  "id": "castelos",
+  "nome": "Castelos do Oriente",
+  "itens": [
+   [
+    "2026-12-20",
+    "castelos-do-oriente",
+    "Castelos do Oriente v53 entrou no site: tropas, castelos e arenas redesenhados"
+   ]
+  ]
  }
 ];

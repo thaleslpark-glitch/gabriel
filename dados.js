@@ -57,6 +57,14 @@ window.PROJETOS = [
     atencao: 'Está mudando quase todo dia. Progresso salvo pode se perder entre versões.'
   },
   {
+    id: 'castelos-do-oriente', cat: 'jogos', nome: 'Castelos do Oriente', estado: 'Em obra', capa: 0,
+    resumo: 'Cartas e três pistas: ponha tropas com mana e derrube o castelo inimigo.',
+    abrir: 'jogar/castelos-do-oriente/', busca: 'cartas pistas estrategia castelo',
+    precisa: 'Navegador. Mouse ou toque.',
+    manual: ['Clique em Abrir e espere: são uns 9 MB na primeira vez.'],
+    atencao: 'Versão v53, mudando com frequência.'
+  },
+  {
     id: 'tita-2045', cat: 'jogos', nome: 'Titã 2045', estado: 'Protótipo', capa: 1,
     resumo: 'Estratégia: colete recursos, erga a base e vença o computador.',
     abrir: 'jogar/tita-2045/', zip: 'tita-2045.zip', busca: 'estrategia rts',
