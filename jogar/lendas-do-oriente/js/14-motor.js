@@ -2326,12 +2326,13 @@ QL.boss.push({tipo:'kill',titulo:'Os Vermes das Areias',alvo:'verme_areia',n:5,l
   if(!list.length){S.sel=null;ftext(S.pos,'Nenhum alvo perto','#ccc');return;}const i=list.indexOf(S.sel);S.sel=list[(i+1)%list.length];}
   addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.offsetParent)return;const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(e.code==='Space')keys.space=true;if(k==='q'||k==='w'){e.preventDefault();potion(k==='q'?'hp':'mp');return;}
   if(k.startsWith('Arrow'))e.preventDefault();
+   if(k==='F1'){e.preventDefault();if(!S.dead)toggle('help');return;}
    if(k==='Escape'&&bigMap.classList.contains('on')){toggleMap();return;}if(k==='Escape'){if(pickOpen!=null)closePick();else if(openP)panel(openP,false);else if(S.sel&&!S.dead){S.sel=null;S.target=null;}else panel('pause');return;}if(S.dead&&k==='Enter'){revive();return;}
   if(S.dead||(e.repeat&&!SLOTK.includes(k)))return;
    const si=SLOTK.indexOf(k);if(si>=0){e.preventDefault();useSlot(si,'key');}
   if(k==='v')cycleTarget();if(k==='a')basicAttack();if(k==='e'){interactE();e.preventDefault();}if(k==='r'){useReturnScroll();e.preventDefault();}if(k==='z'){toggleSprint();e.preventDefault();}if(k==='x'){toggleFlight();e.preventDefault();}if(e.code==='Space'){if(!S.flight.active)startJump();e.preventDefault();}
   if(k==='t')setCam(camGoal>.5?0:1);
-  if(k==='c'||k==='l'){if(k==='l')markNewsSeen('l');toggle('char');}if(k==='i')toggle('inv');if(k==='s'||k==='k'){if(k==='k')markNewsSeen('k');toggle('skl');}if(k==='h'||k==='j'){if(k==='j')markNewsSeen('j');toggle('help');}if(k==='b'||k==='g'){markNewsSeen(k);toggle('bandos');}if(k==='m')toggleMap();if(k==='Tab'){E.toggleOverlay();e.preventDefault();}if(k==='p')toggle('echo');if(k==='u'&&window.RPG&&RPG.jogo)toggle('rpg');},sig);
+  if(k==='c'||k==='l'){if(k==='l')markNewsSeen('l');toggle('char');}if(k==='i')toggle('inv');if(k==='s'||k==='k'){if(k==='k')markNewsSeen('k');toggle('skl');}if(k==='h'||k==='j'){if(k==='j')markNewsSeen('j');toggle('help');}if(k==='b'||k==='g'){markNewsSeen(k);toggle('bandos');}if(k==='m')toggleMap();if(k==='Tab'){cycleTarget();e.preventDefault();}if(k==='p')toggle('echo');if(k==='u'&&window.RPG&&RPG.jogo)toggle('rpg');},sig);
   addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(e.code==='Space')keys.space=false;},sig);
  // ---- 12 atalhos ----
  const SLOT_OPTS=[{t:'a'},...sk.map((x,i)=>({t:'s',i})),{t:'p',k:'hp'},{t:'p',k:'mp'},null];

@@ -63,7 +63,7 @@ NU.pegadas=(dt,dentro)=>{const G=E.ONLINE_GAME;if(!G||!G.S||!G.scene)return;cons
  for(const q of PG){if(!q.vivo)continue;const u=(ag-q.t0)/9000;if(u>=1){q.vivo=0;q.me.visible=false;}else q.me.material.opacity=.8*(1-u*u);}
  const fr=E.clima?E.clima.freeze||0:0,voa=S.flight&&S.flight.active;if(dentro||voa||S.swim||fr<.3){pgUlt=null;return;}
  const p=S.pos;if(!pgUlt){pgUlt={x:p.x,z:p.z};return;}const dx=p.x-pgUlt.x,dz=p.z-pgUlt.z,d=Math.hypot(dx,dz);if(d>4){pgUlt={x:p.x,z:p.z};return;}if(d<.55)return;
- pgUlt={x:p.x,z:p.z};pgLado=-pgLado;const an=Math.atan2(dx,dz),ox=Math.cos(an)*.16*pgLado,oz=-Math.sin(an)*.16*pgLado;
+ pgUlt={x:p.x,z:p.z};{const ER=E.EDITOR&&E.EDITOR.road;if(ER&&ER.size&&ER.has(Math.round(p.x/4)+','+Math.round(p.z/4)))return;}pgLado=-pgLado;const an=Math.atan2(dx,dz),ox=Math.cos(an)*.16*pgLado,oz=-Math.sin(an)*.16*pgLado;
  if(!pgTex){const c=document.createElement('canvas');c.width=32;c.height=64;const x=c.getContext('2d');x.filter='blur(3px)';x.fillStyle='#fff';x.beginPath();x.ellipse(16,22,8,15,0,0,6.3);x.fill();x.beginPath();x.ellipse(16,50,6,8,0,0,6.3);x.fill();pgTex=new THREE.CanvasTexture(c);}
  let q=PG.find(o=>!o.vivo);if(!q){if(PG.length>=40)q=PG.reduce((a,b)=>a.t0<b.t0?a:b);else{const m=new THREE.MeshBasicMaterial({map:pgTex,color:0x34496e,transparent:true,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});q={me:new THREE.Mesh(new THREE.PlaneGeometry(.4,.68),m)};q.me.renderOrder=7;PG.push(q);}}
  if(q.me.parent!==G.scene)G.scene.add(q.me);const y=(S.groundY||0)+.07;q.me.position.set(p.x+ox,y,p.z+oz);q.me.rotation.set(-Math.PI/2,0,an+Math.PI,'YXZ');q.me.rotation.set(-Math.PI/2,0,0);q.me.rotateZ(an+Math.PI);q.vivo=1;q.t0=ag;q.me.visible=true;};
