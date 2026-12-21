@@ -108,6 +108,56 @@ window.NOVIDADES=[
    [
     "2026-12-21",
     "prancheta-fc",
+    "v28 (bloco 6): bicicleta ~1 por partida, eventos raros vivos, testes de comandos com semente fixa"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 7): frequência dos eventos medida em 81 partidas; bate-boca, agressão e peixinho acima de 1 a cada 4; testes de função com semente…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 8): posse mais definida — passe mais seguro, menos chute de longe sem espaço, mais chute dentro da área; sonda mede posse,…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 9): IA procura mais a área — chute de fora sem espaço mais raro, bônus para driblar e passar para dentro da área; sonda mede chute…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 10): atacante ataca o cruzamento — bola vai a um ponto da área no caminho do atacante, ele ganha vantagem no alto e prefere…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 11): jogo pelos lados — ponta conduz rente à linha, lateral faz a sobreposição, cruzamento antes do chute na ponta, qualquer…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 12): construção pelos lados — meia abre para o ponta, inversão quando o lado fecha, lateral dá amplitude, ponta colado na linha"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 13): estilos de time — novo estilo \"Pelo meio (tabelas)\", \"alas\" mais aberto; corrige bônus de passe inválido para estilo sem…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 14): estilo \"alas\" muda o posicionamento — os dois laterais sobem juntos, 2 jogadores atacam a área, cruza mais cedo"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
+    "v28 (bloco 15): aproveitamento do cruzamento no \"alas\" — atacante no primeiro pau, volante na sobra, cabeceio no canto; faixa do capitão…"
+   ],
+   [
+    "2026-12-21",
+    "prancheta-fc",
     "v27: carrinho certeiro rouba a posse (de frente e de lado), trombada forte vira passe ou bola alta; domínio puxa a bola para o pé ao chegar…"
    ],
    [
