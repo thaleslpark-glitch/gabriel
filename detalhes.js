@@ -106,9 +106,10 @@ window.DETALHES = {
     git: 'baixar/barra-thales.zip', soPacote: 1
   },
   'limpeza': {
-    passos: ['Ainda não dá para baixar. Na aba Início, "Fazer tudo seguro" cuida do básico, e "Voltar ao normal" fica no topo.'],
+    passos: ['Baixe o zip, extraia e abra o LimpezaMemoria.exe.', 'Na aba Painel, "Fazer tudo seguro" cuida do básico; "Voltar ao normal" fica no topo.', 'Na aba Desempenho, "Destravar" libera memória sem congelar o que você está usando.'],
+    dicas: ['Novidades da 1.0 (22/12/2026): oito abas (Desempenho primeiro), Destravar sem congelar as conversas do Claude, música com prioridade alta, finalizar árvore de processos, Modo Ableton, desinstalar com sobras e lixeira de 7 dias, limpeza com Analisar antes, vigia do disco e "Voltar ao normal".'],
     funciona: ['Congela programas pesados que estão parados, libera memória e limpa arquivos, mostrando o tamanho e perguntando antes.', 'As sobras de programas desinstalados ficam 7 dias numa lixeira própria e podem ser restauradas.'],
-    feito: ['C# para Windows, com 21 arquivos e cerca de 4.500 linhas. Começou em 16/12/2026 e chegou à versão 1.0 em 19/12/2026, com 99 testes automáticos.'],
+    feito: ['C# para Windows, com 23 arquivos e cerca de 4.900 linhas. Começou em 16/12/2026; a versão 1.0 saiu para download em 22/12/2026, com 126 testes automáticos.'],
     semGit: 'O código ainda não está no GitHub.'
   },
   'comparar-playlist': {

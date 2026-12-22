@@ -99,9 +99,13 @@ window.PROJETOS = [
     atencao: 'Foi feita para o PC do Thales: alguns botões chamam programas que não estão aqui e não vão responder.'
   },
   {
-    id: 'limpeza', cat: 'pc', nome: 'Limpeza 1.0', estado: 'Em obra', capa: 0,
-    resumo: 'Limpa disco e memória e desinstala programas. Ainda sem download.',
-    busca: 'ccleaner desinstalador disco'
+    id: 'limpeza', cat: 'pc', nome: 'Limpeza 1.0', estado: 'Pronto', capa: 0,
+    resumo: 'Limpa disco e memória, destrava o PC e desinstala programas com as sobras, no estilo CCleaner.',
+    zip: 'limpeza.zip', busca: 'ccleaner desinstalador disco memoria ram',
+    precisa: 'Windows 10 ou 11.',
+    manual: ['Extraia o zip para onde quiser.', 'Dê dois cliques em LimpezaMemoria.exe. Se o Windows avisar que protegeu o computador, clique em "Mais informações" e em "Executar assim mesmo".', 'Comece pela aba Painel: "Fazer tudo seguro" cuida do básico.'],
+    pedido: 'Depois de extrair, leia o LEIA-ME.txt e abra o LimpezaMemoria.exe.',
+    atencao: 'Ele sempre mostra a lista e pergunta antes de apagar ou fechar algo. "Voltar ao normal", no topo, desfaz as mudanças do dia.'
   },
   {
     id: 'comparar-playlist', cat: 'pc', nome: 'Comparar playlist', estado: 'Pronto', capa: 0,

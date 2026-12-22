@@ -47,6 +47,11 @@ window.NOVIDADES=[
   "nome": "Programas e extensões",
   "itens": [
    [
+    "2026-12-22",
+    "limpeza",
+    "Limpeza 1.0 para baixar: oito abas, Destravar sem congelar o que está em uso, música com prioridade, Modo Ableton, desinstalar com sobras e lixeira de 7 dias, limpeza com Analisar antes e Voltar ao normal"
+   ],
+   [
     "2026-12-20",
     "limpeza",
     "Limpeza: trabalha em segundo plano, sem abrir janela na frente, e a aba Limpar mostra o andamento e quanto liberou",
