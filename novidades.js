@@ -128,6 +128,11 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "estudio-gabriel",
+    "Estúdio do Gabriel 1.3: sons gravados de verdade (piano de cauda e bateria acústica, domínio público), kit Acústico gravado, escolha de peça gravada no piano roll e reverb de sala"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
     "Estúdio do Gabriel 1.2: piano roll como no Ableton (dois cliques no clipe MIDI), escolha de amostra para cada peça da bateria e mudança de tom e escala nas notas dos sintetizadores"
    ],
    [

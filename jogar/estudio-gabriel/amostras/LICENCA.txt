@@ -1,0 +1,73 @@
+Amostras gravadas do Estúdio do Gabriel
+=======================================
+
+Origem: VCSL - Versilian Community Sample Library, de Versilian Studios (Sam Gossner)
+Link: https://github.com/sgossner/VCSL
+Licença: CC0 1.0 Universal (domínio público) - https://creativecommons.org/publicdomain/zero/1.0/
+
+Os arquivos foram convertidos para MP3 mono 96 kbps, com o silêncio do começo e do fim cortado,
+duração limitada (piano 3 s, bateria até 1,2 s, pratos 3 s), volume normalizado e fade no fim.
+
+Arquivo do Estúdio  <-  arquivo original na VCSL
+piano/p22.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#0_vl3_rr1.wav
+piano/p34.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#1_vl3_rr1.wav
+piano/p46.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#2_vl3_rr1.wav
+piano/p58.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#3_vl3_rr1.wav
+piano/p70.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#4_vl3_rr1.wav
+piano/p82.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#5_vl3_rr1.wav
+piano/p94.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#6_vl3_rr1.wav
+piano/p24.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C1_vl3_rr1.wav
+piano/p36.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C2_vl3_rr1.wav
+piano/p48.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C3_vl3_rr1.wav
+piano/p60.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C4_vl3_rr1.wav
+piano/p72.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C5_vl3_rr1.wav
+piano/p84.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C6_vl3_rr1.wav
+piano/p96.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C7_vl3_rr1.wav
+piano/p26.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D1_vl3_rr1.wav
+piano/p38.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D2_vl3_rr1.wav
+piano/p50.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D3_vl3_rr1.wav
+piano/p62.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D4_vl3_rr1.wav
+piano/p74.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D5_vl3_rr1.wav
+piano/p86.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D6_vl3_rr1.wav
+piano/p28.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E1_vl3_rr1.wav
+piano/p40.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E2_vl3_rr1.wav
+piano/p52.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E3_vl3_rr1.wav
+piano/p64.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E4_vl3_rr1.wav
+piano/p76.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E5_vl3_rr1.wav
+piano/p88.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E6_vl3_rr1.wav
+piano/p30.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#1_vl3_rr1.wav
+piano/p42.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#2_vl3_rr1.wav
+piano/p54.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#3_vl3_rr1.wav
+piano/p66.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#4_vl3_rr1.wav
+piano/p78.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#5_vl3_rr1.wav
+piano/p90.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#6_vl3_rr1.wav
+piano/p32.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#1_vl3_rr1.wav
+piano/p44.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#2_vl3_rr1.wav
+piano/p56.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#3_vl3_rr1.wav
+piano/p68.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#4_vl3_rr1.wav
+piano/p80.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#5_vl3_rr1.wav
+piano/p92.mp3              <-  Chordophones/Zithers/Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#6_vl3_rr1.wav
+bateria/bumbo1.mp3         <-  Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav
+bateria/bumbo2.mp3         <-  Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr1_Sum.wav
+bateria/bumbo3.mp3         <-  Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_f.wav
+bateria/caixa1.mp3         <-  Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v7_rr1_Mid.wav
+bateria/caixa2.mp3         <-  Membranophones/Struck Membranophones/Snare Drum, Modern 2/Snare3M_HitSN_v4_rr1_Mid.wav
+bateria/caixa3.mp3         <-  Membranophones/Struck Membranophones/Snare Drum, Modern 3/Snare4_HitSN_v4_rr1_Mid.wav
+bateria/aro1.mp3           <-  Membranophones/Struck Membranophones/Snare Drum, Modern 3/Snare4_rimshot_v4_rr1_Mid.wav
+bateria/aro2.mp3           <-  Membranophones/Struck Membranophones/Snare Drum, Modern 3/Snare4_Xstick_v2_rr1_Mid.wav
+bateria/chimbal1.mp3       <-  Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v3_rr1_Mid.wav
+bateria/chimbal2.mp3       <-  Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr2_Mid.wav
+bateria/chimbalaberto1.mp3 <-  Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitO_rr1_Mid.wav
+bateria/chimbalaberto2.mp3 <-  Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitLoose_rr1_Mid.wav
+bateria/palma1.mp3         <-  Idiophones/Struck Idiophones/Claps/Clap_rr1.wav
+bateria/palma2.mp3         <-  Idiophones/Struck Idiophones/Claps/Clap_rr3.wav
+bateria/tom1.mp3           <-  Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v3_rr1_Mid.wav
+bateria/tom2.mp3           <-  Membranophones/Struck Membranophones/Tom 2/Stick/TomL_HitS_v3_rr1_Mid.wav
+bateria/tom3.mp3           <-  Membranophones/Struck Membranophones/Tom 2/Mallet/TomL_HitM_v3_rr1_Mid.wav
+bateria/prato1.mp3         <-  Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_hit_stick_f1.wav
+bateria/prato2.mp3         <-  Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_mf1.wav
+bateria/cowbell.mp3        <-  Idiophones/Struck Idiophones/Cowbells/Cowbell1_Normal_v3_rr1_Mid.wav
+bateria/shaker.mp3         <-  Idiophones/Struck Idiophones/Shaker, Small/Mid_Shaker_Slap_rr1.wav
+bateria/tamborim.mp3       <-  Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Hit_v2_rr1_Mid.wav
+
+Piano: Grand Piano, Steinway B, sem pedal, camada de dinâmica vl3 (média-forte), uma nota a cada 2 semitons de A#0 a C7 (pN.mp3 = nota MIDI N, C4 = 60).
