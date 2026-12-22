@@ -2,6 +2,11 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"45fc397",
+"2026-12-22",
+"v28 (bloco 20): lesão na hora (o lesionado não levanta até a maca) e câmera não sai do lance para a briga da torcida com o técnico jogando"
+],
+[
 "5010d97",
 "2026-12-22",
 "v28 (bloco 19): maca em etapas e duas macas, lateral virado para o alvo, goleiro abafa mais cedo, chute sempre e passe recebido no caminho…"

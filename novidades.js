@@ -17,6 +17,11 @@ window.NOVIDADES=[
   "nome": "Música e plugins",
   "itens": [
    [
+    "2026-12-22",
+    "estudio-gabriel",
+    "Estúdio do Gabriel 1.0: estúdio de música no navegador com Session, Arrangement e 11 estilos; arraste áudio e MIDI"
+   ],
+   [
     "2026-12-20",
     "",
     "SawBass 0.13: sintetizador de baixo com 6 sons novos; o mesmo trecho soa igual em todo play",
@@ -110,6 +115,11 @@ window.NOVIDADES=[
   "id": "prancheta",
   "nome": "Prancheta FC",
   "itens": [
+   [
+    "2026-12-22",
+    "prancheta-fc",
+    "v28 (bloco 20): lesão na hora (o lesionado não levanta até a maca) e câmera não sai do lance para a briga da torcida com o técnico jogando"
+   ],
    [
     "2026-12-22",
     "prancheta-fc",
