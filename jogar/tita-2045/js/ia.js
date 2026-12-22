@@ -1,5 +1,5 @@
 // Bot inimigo no estilo Age of Empires: economia com operários, casas, depósitos,
-// fazendas, avanço de eras, pesquisas, exército e ataques em ondas.
+// fazendas, prédios que liberam tropas, pesquisas, exército e ataques em ondas.
 'use strict';
 
 class IA {
@@ -40,13 +40,7 @@ class IA {
     this.rally = this.rally || this.pontoRally(base);
     const ops = this.ops();
 
-    // reserva para a próxima era
-    let reserva = {};
-    const prox = null; // sem avanço de eras: o nível sobe com os prédios do plano
-    if (prox && ops.length >= Math.min(this.alvoOp * 0.6 + T.era * 3, this.alvoOp)) {
-      const req = j.requisitoEra(this.time);
-      if (req.tem >= req.precisa && !j.avancando(this.time)) { if (j.pode(this.time, prox.custo) && hq) j.enfileirar(hq, { era: T.era + 1 }); else reserva = prox.custo; }
-    }
+    const reserva = {}; // sem avanço de eras: o nível sobe com os prédios do plano
 
     // operários
     for (const h of this.meus('hq')) if (h.pronto && h.fila.length < 2 && ops.length + this.fila('operario') < this.alvoOp) j.enfileirar(h, { chave: 'operario' });
@@ -218,7 +212,7 @@ class IA {
     for (const p of this.meus('fabrica')) {
       if (!p.pronto || p.fila.length >= 1) continue;
       p.rally = this.rally;
-      // 4ª era: metade das vezes faz a unidade única da facção
+      // com a Fábrica (nível 4): metade das vezes faz a unidade única da facção
       const unica = T.era >= 4 && Math.random() < 0.5 ? Object.keys(UNIDADES).find(k => UNIDADES[k].faccao === T.faccao) : null;
       if (unica) { if (this.sobra(UNIDADES[unica].custo, reserva)) j.enfileirar(p, { chave: unica }); continue; }
       const d = this.design();

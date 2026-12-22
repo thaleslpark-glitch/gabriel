@@ -12,12 +12,6 @@ const RECURSOS = {
 const TIPO_REC = { 1: 'ferro', 2: 'uranio', 3: 'silicio', 4: 'bio' };
 const LISTA_REC = ['bio', 'ferro', 'uranio', 'silicio'];
 
-const ERAS = [
-  { nome: 'Era da Colonização' },
-  { nome: 'Era da Expansão',   custo: { bio: 400 }, tempo: 50 },
-  { nome: 'Era Industrial',    custo: { bio: 650, uranio: 150, silicio: 150 }, tempo: 65 },
-  { nome: 'Era da Supremacia', custo: { bio: 850, uranio: 550, silicio: 300 }, tempo: 80 },
-];
 
 const FACCOES = {
   humanos: {
@@ -73,8 +67,6 @@ const ATALHO_PREDIO = { casa: 'Q', deposito: 'W', estufa: 'E', fazenda: 'R', qua
 // nível 2: Quartel · nível 3: Laboratório · nível 4: Fábrica. O que pede 'era: n' fica liberado nesse nível.
 const PREDIO_NIVEL = { 2: 'quartel', 3: 'laboratorio', 4: 'fabrica' };
 const NIVEL_DO_PREDIO = { quartel: 2, laboratorio: 3, fabrica: 4 };
-// (antigo) prédios que contavam para avançar de era
-const CONTA_ERA = ['deposito', 'estufa', 'quartel', 'atiradores', 'garagem', 'laboratorio', 'fabrica'];
 
 // Armas. tipo: corpo (curto alcance), perf (projétil leve), expl (explosivo), laser (ignora armadura).
 // bonus: dano extra contra uma classe.
@@ -92,7 +84,7 @@ const UNIDADES = {
   blindado:   { classe: 'cavalaria', hp: 85, arm: [2, 2], vel: 2.7, custo: { bio: 70, uranio: 90 }, tempo: 20, raio: 0.38, visao: 5, era: 3,
                 arma: { dano: 10, cad: 1.8, alcance: 1.1, tipo: 'corpo', bonus: { atirador: 6, veiculo: 6 } } },
   espiao:     { classe: 'infantaria', hp: 40, arm: [0, 0], vel: 2.4, custo: { bio: 50, uranio: 80 }, tempo: 15, raio: 0.25, visao: 10, era: 2, invisivel: true },
-  // unidades únicas da 4ª era (uma por facção, como as do AoE), feitas na Fábrica; visual: peças de veículo para o desenho
+  // unidades únicas (uma por facção, como as do AoE), liberadas pela Fábrica (nível 4), feitas na Fábrica; visual: peças de veículo para o desenho
   mecha:      { classe: 'veiculo', faccao: 'humanos', hp: 230, arm: [2, 3], vel: 1.7, custo: { ferro: 160, uranio: 130 }, tempo: 30, raio: 0.55, visao: 7, era: 4,
                 visual: { chassis: 'pesado', arma: 'metralhadora', modulo: 'blindagem' },
                 arma: { nome: 'Metralhadora dupla', dano: 11, cad: 1.2, alcance: 5.5, tipo: 'perf', vel: 0, bonus: { infantaria: 6, atirador: 6, operario: 4, cavalaria: 3 } } },
@@ -138,7 +130,7 @@ const MODULOS = {
   reparo:    { nome: 'Auto-reparo', custo: { uranio: 60 }, regen: 1.5, pesq: 'reparo' },
 };
 
-// Pesquisas por prédio e era.
+// Pesquisas por prédio e nível tecnológico (campo era: nível 1–4).
 const PESQUISAS = {
   // Centro de Comando
   carrinho:   { nome: 'Carga ampliada',     predio: 'hq',       era: 2, custo: { ferro: 75, uranio: 50 }, tempo: 25, desc: 'Operários levam +5 e andam 10% mais rápido.' },
