@@ -2,6 +2,16 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"1d245de",
+"2026-12-22",
+"v28 (bloco 21): conserta a sonda-v28h (faltava um ponto e vírgula)"
+],
+[
+"d572f0a",
+"2026-12-22",
+"v28 (bloco 21): goleiro anda com a bola na mão e repõe com A/D (chute de goleiro), S (mão rasteiro), C (mão alto) e X (larga e sai jogando);…"
+],
+[
 "45fc397",
 "2026-12-22",
 "v28 (bloco 20): lesão na hora (o lesionado não levanta até a maca) e câmera não sai do lance para a briga da torcida com o técnico jogando"

@@ -19,6 +19,11 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "estudio-gabriel",
+    "Estúdio do Gabriel 1.1: os plugins do Thales (SawBass, Key Rack, Squelchy Feels, Pulso Gate, Key BPM Meter, Roda Camelot, Espelho de Referência), 345 loops novos, menu do botão direito e pistas Bateria, Baixo, Melodia e Extra"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
     "Estúdio do Gabriel 1.0: estúdio de música no navegador com Session, Arrangement e 11 estilos; arraste áudio e MIDI"
    ],
    [
@@ -115,6 +120,16 @@ window.NOVIDADES=[
   "id": "prancheta",
   "nome": "Prancheta FC",
   "itens": [
+   [
+    "2026-12-22",
+    "prancheta-fc",
+    "v28 (bloco 21): goleiro anda com a bola na mão e repõe com A/D (chute de goleiro), S (mão rasteiro), C (mão alto) e X (larga e sai jogando);…"
+   ],
+   [
+    "2026-12-22",
+    "prancheta-fc",
+    "v28 (bloco 21): conserta a sonda-v28h (faltava um ponto e vírgula)"
+   ],
    [
     "2026-12-22",
     "prancheta-fc",
