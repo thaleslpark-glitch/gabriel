@@ -7,9 +7,9 @@ class IA {
     this.j = jogo; this.time = time; this.relogio = 0; this.ciclo = 0;
     const dif = jogo.dificuldade;
     this.alvoOp = { facil: 20, normal: 28, dificil: 36 }[dif];
-    this.proxAtaque = { facil: 720, normal: 540, dificil: 420 }[dif];
+    this.proxAtaque = { facil: 720, normal: 450, dificil: 420 }[dif];
     this.limiar = { facil: 8, normal: 10, dificil: 12 }[dif];
-    this.intervalo = { facil: 200, normal: 160, dificil: 120 }[dif];
+    this.intervalo = { facil: 200, normal: 130, dificil: 120 }[dif];
     this.plano = {
       1: ['estufa', 'deposito', 'quartel'],
       2: ['deposito', 'atiradores', 'garagem', 'laboratorio', 'torre', 'torre'],
@@ -42,7 +42,7 @@ class IA {
 
     // reserva para a próxima era
     let reserva = {};
-    const prox = ERAS[T.era];
+    const prox = null; // sem avanço de eras: o nível sobe com os prédios do plano
     if (prox && ops.length >= Math.min(this.alvoOp * 0.6 + T.era * 3, this.alvoOp)) {
       const req = j.requisitoEra(this.time);
       if (req.tem >= req.precisa && !j.avancando(this.time)) { if (j.pode(this.time, prox.custo) && hq) j.enfileirar(hq, { era: T.era + 1 }); else reserva = prox.custo; }
@@ -201,9 +201,12 @@ class IA {
     }
   }
 
+  // último ataque sofrido pela base DESTE time, se foi há menos de 'seg' segundos
+  ameaca(seg = 10) { const a = this.j.atacado && this.j.atacado[this.time]; return a && this.j.t - a.t < seg ? a : null; }
+
   produzir(reserva, nOps) {
     const j = this.j, T = j.times[this.time];
-    const ameacado = j.atacadoIa && j.t - j.atacadoIa.t < 10;
+    const ameacado = !!this.ameaca(10);
     if (nOps < 12 && !ameacado) return;
     const escolher = { quartel: () => T.era >= 2 && Math.random() < 0.45 ? 'bazuqueiro' : 'soldado', atiradores: () => 'atirador',
       garagem: () => T.era >= 3 && Math.random() < 0.6 ? 'blindado' : 'batedor' };
@@ -215,6 +218,9 @@ class IA {
     for (const p of this.meus('fabrica')) {
       if (!p.pronto || p.fila.length >= 1) continue;
       p.rally = this.rally;
+      // 4ª era: metade das vezes faz a unidade única da facção
+      const unica = T.era >= 4 && Math.random() < 0.5 ? Object.keys(UNIDADES).find(k => UNIDADES[k].faccao === T.faccao) : null;
+      if (unica) { if (this.sobra(UNIDADES[unica].custo, reserva)) j.enfileirar(p, { chave: unica }); continue; }
       const d = this.design();
       if (this.sobra(j.statsUnidade(this.time, 'veiculo', d).custo, reserva)) j.enfileirar(p, { chave: 'veiculo', design: d });
     }
@@ -234,18 +240,22 @@ class IA {
   exercito(base) {
     const j = this.j;
     const exercito = j.unidades.filter(u => u.time === this.time && u.arma && u.classe !== 'operario');
-    const at = j.atacadoIa;
-    if (at && j.t - at.t < 5 && Math.hypot(at.x - base.x, at.y - base.y) < 26) {
+    const at = this.ameaca(5);
+    if (at && Math.hypot(at.x - base.x, at.y - base.y) < 26) {
       const def = exercito.filter(u => !u.ordens.length || u.ordens[0].tipo !== 'atacarMover' || Math.hypot(u.x - base.x, u.y - base.y) < 26);
       j.ordenar(def.filter(u => !u.alvo), { tipo: 'atacarMover', x: at.x, y: at.y });
     }
-    if (j.t > this.proxAtaque && exercito.length >= this.limiar) {
+    // fim de jogo: depois de 25 min o bot para de juntar exércitos enormes e pressiona sempre, para a partida não empacar
+    const tarde = j.t > 1200, muitoTarde = j.t > 1380, fim = j.t > 1560, limiar = fim ? 6 : muitoTarde ? Math.min(this.limiar, 18) : tarde ? Math.min(this.limiar, 14) : this.limiar;
+    if (j.t > this.proxAtaque && exercito.length >= limiar) {
       const alvo = this.alvoAtaque(base);
       if (alvo) {
         j.ordenar(exercito, { tipo: 'atacarMover', x: alvo.x, y: alvo.y });
         this.ataque = { unidades: exercito, t: j.t };
-        this.proxAtaque = j.t + this.intervalo;
-        this.limiar = Math.min(40, this.limiar + 3);
+        // aviso ao jogador (como o radar do AoE): a onda saiu, com o tamanho e para onde vai
+        if (this.time === 1) { j.evento(0, `Radar: ${exercito.length} inimigos a caminho da base!`, alvo, true); j.som && j.som('alerta', alvo, true); }
+        this.proxAtaque = j.t + (fim ? 35 : muitoTarde ? 55 : tarde ? Math.min(70, this.intervalo) : this.intervalo);
+        this.limiar = Math.min(28, this.limiar + 3);
       }
     } else {
       const longe = exercito.filter(u => !u.ordens.length && Math.hypot(u.x - this.rally.x, u.y - this.rally.y) > 7 && Math.hypot(u.x - base.x, u.y - base.y) < 30);
@@ -254,7 +264,15 @@ class IA {
     if (this.ataque) {
       const vivos = this.ataque.unidades.filter(u => u.hp > 0);
       if (!vivos.length) this.ataque = null;
-      else if (vivos.every(u => !u.ordens.length)) {
+      else {
+        // reforços: quem ficou no ponto de encontro vai atrás da onda em grupos de 4, em vez de a onda se desmanchar sozinha
+        const naOnda = new Set(vivos), parados = exercito.filter(u => !naOnda.has(u) && !u.ordens.length && Math.hypot(u.x - this.rally.x, u.y - this.rally.y) < 9);
+        if (parados.length >= 4 && !(at && Math.hypot(at.x - base.x, at.y - base.y) < 26)) {
+          const cx = vivos.reduce((s, u) => s + u.x, 0) / vivos.length, cy = vivos.reduce((s, u) => s + u.y, 0) / vivos.length;
+          j.ordenar(parados, { tipo: 'atacarMover', x: cx, y: cy }); parados.forEach(u => this.ataque.unidades.push(u));
+        }
+      }
+      if (vivos.length && vivos.every(u => !u.ordens.length)) {
         const alvo = this.alvoAtaque(vivos[0]);
         if (alvo) j.ordenar(vivos, { tipo: 'atacarMover', x: alvo.x, y: alvo.y }); else this.ataque = null;
       }
@@ -265,7 +283,9 @@ class IA {
     const j = this.j;
     const alvos = j.predios.filter(p => p.time !== this.time && p.chave !== 'muralha');
     if (!alvos.length) { const u = j.unidades.find(x => x.time !== this.time); return u ? { x: u.x, y: u.y } : null; }
-    alvos.sort((a, b) => Math.hypot(a.x - ref.x, a.y - ref.y) - Math.hypot(b.x - ref.x, b.y - ref.y));
+    // torres pesam como se estivessem 12 casas mais longe: a onda mira a economia e a produção, não a torre da frente
+    const custo = (p) => Math.hypot(p.x - ref.x, p.y - ref.y) + (p.chave === 'torre' ? 12 : 0);
+    alvos.sort((a, b) => custo(a) - custo(b));
     return { x: alvos[0].x, y: alvos[0].y };
   }
 

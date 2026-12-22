@@ -2,6 +2,16 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"d6f7499",
+"2026-12-21",
+"v28 (bloco 17, só medição): sonda nova mede a bola sem dono (bola dividida e pingue-pongue entre jogadores)"
+],
+[
+"a7ee17b",
+"2026-12-21",
+"v28 (bloco 16): jogador sem a bola para de ir e voltar — quem pressiona e quem cobre mantêm o papel; passes certos 73%"
+],
+[
 "e718fa6",
 "2026-12-21",
 "v28 (bloco 15): aproveitamento do cruzamento no \"alas\" — atacante no primeiro pau, volante na sobra, cabeceio no canto; faixa do capitão…"

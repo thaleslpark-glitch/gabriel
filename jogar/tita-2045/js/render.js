@@ -18,10 +18,25 @@ class Render {
     c.width = m.L * TILE; c.height = m.A * TILE;
     const g = c.getContext('2d'), R = rng(77);
     // chão de Titã: poeira alaranjada com manchas
+    // 1 pixel por casa, ampliado com suavização: o chão vira um degradê contínuo, sem o xadrez das casas
+    const pq = document.createElement('canvas'); pq.width = m.L; pq.height = m.A; const gp = pq.getContext('2d');
     for (let y = 0; y < m.A; y++) for (let x = 0; x < m.L; x++) {
       const t = m.tom[m.i(x, y)], v = Math.sin(x * 0.21) * Math.cos(y * 0.17) * 8;
-      g.fillStyle = `rgb(${120 + t * 14 + v | 0},${92 + t * 10 + v | 0},${66 + t * 8 | 0})`;
-      g.fillRect(x * TILE, y * TILE, TILE, TILE);
+      gp.fillStyle = `rgb(${120 + t * 14 + v | 0},${92 + t * 10 + v | 0},${66 + t * 8 | 0})`;
+      gp.fillRect(x, y, 1, 1);
+    }
+    g.imageSmoothingEnabled = true; g.drawImage(pq, 0, 0, m.L, m.A, -TILE / 2, -TILE / 2, c.width + TILE, c.height + TILE);
+    for (let k = 0; k < 18; k++) { // placas de gelo de metano (Titã é gelado)
+      const x = R() * c.width, y = R() * c.height, r = 30 + R() * 70;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(200,215,225,.22)'); gr.addColorStop(1, 'rgba(200,215,225,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * 0.7, R() * 3, 0, 7); g.fill();
+    }
+    g.lineCap = 'round';
+    for (let k = 0; k < 70; k++) { // rachaduras
+      let x = R() * c.width, y = R() * c.height, an = R() * 7;
+      g.strokeStyle = 'rgba(55,35,22,.4)'; g.lineWidth = 1 + R(); g.beginPath(); g.moveTo(x, y);
+      for (let p = 0; p < 6 + R() * 8; p++) { an += (R() - 0.5) * 1.1; x += Math.cos(an) * 9; y += Math.sin(an) * 9; g.lineTo(x, y); }
+      g.stroke();
     }
     for (let k = 0; k < 2600; k++) { // pedrinhas e crateras
       const x = R() * c.width, y = R() * c.height, r = R() * 2.5 + 0.5;
@@ -30,21 +45,23 @@ class Render {
     }
     for (let k = 0; k < 40; k++) {
       const x = R() * c.width, y = R() * c.height, r = 10 + R() * 30;
-      g.strokeStyle = 'rgba(70,45,28,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
-      g.fillStyle = 'rgba(80,55,35,.18)'; g.beginPath(); g.arc(x + 2, y + 2, r * 0.85, 0, 7); g.fill();
+      // cratera com luz do mesmo lado dos sprites (sol vindo de cima à esquerda): borda clara em cima, sombra embaixo
+      g.fillStyle = 'rgba(70,48,30,.25)'; g.beginPath(); g.ellipse(x, y, r * 0.85, r * 0.7, 0, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(225,190,140,.28)'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+      g.strokeStyle = 'rgba(45,28,18,.35)'; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, Math.PI * 0.05, Math.PI * 0.95); g.stroke();
     }
     // rochas
     for (let y = 0; y < m.A; y++) for (let x = 0; x < m.L; x++) {
       if (!m.rocha[m.i(x, y)]) continue;
       const px = x * TILE, py = y * TILE;
-      g.fillStyle = '#3e3430'; g.fillRect(px - 2, py - 2, TILE + 4, TILE + 4);
+      g.fillStyle = 'rgba(35,25,20,.45)'; g.beginPath(); g.ellipse(px + 19, py + 20, 19 + R() * 4, 15 + R() * 4, R(), 0, 7); g.fill();   // sombra irregular, sem quadrado
     }
     for (let y = 0; y < m.A; y++) for (let x = 0; x < m.L; x++) {
       if (!m.rocha[m.i(x, y)]) continue;
       const px = x * TILE + 16, py = y * TILE + 16;
-      for (let s = 0; s < 3; s++) {
-        const ox = (R() - 0.5) * 18, oy = (R() - 0.5) * 18, r = 8 + R() * 9;
-        g.fillStyle = ['#5a4b44', '#4b3f3a', '#665650'][s];
+      for (let s = 0; s < 4; s++) {
+        const ox = (R() - 0.5) * 20, oy = (R() - 0.5) * 20, r = 7 + R() * 9;
+        g.fillStyle = ['#5a4b44', '#4b3f3a', '#665650', '#54463f'][s];
         g.beginPath();
         for (let a = 0; a < 7; a++) { const an = a / 7 * Math.PI * 2, rr = r * (0.75 + R() * 0.4); g.lineTo(px + ox + Math.cos(an) * rr, py + oy + Math.sin(an) * rr); }
         g.fill();
@@ -90,6 +107,7 @@ class Render {
     // sucatas
     for (const s of j.sucatas) {
       if (!naTela(s.x, s.y) || !me.expl[m.i(Math.round(s.x), Math.round(s.y))]) continue;
+      if (s.predio && s.tam) { this.ruina(s); continue; }
       ctx.save(); ctx.translate(P(s.x), P(s.y)); ctx.rotate(s.ang);
       ctx.globalAlpha = Math.min(1, s.t / 10);
       const r = (s.raio || 0.5) * TILE;
@@ -99,17 +117,18 @@ class Render {
       ctx.restore();
     }
     // prédios
-    for (const fase of [0, 1]) for (const p of j.predios) {
-      if ((p.chave === 'fazenda') !== (fase === 0) || !naTela(p.x, p.y, 4)) continue;
-      if (p.time !== 0 && !this.explorado(p)) continue;
-      this.predio(p, ui.selecao.includes(p));
+    // fazendas (chatas) primeiro; o resto, prédios e unidades juntos, de trás para a frente (quem está mais ao sul cobre quem está atrás)
+    const cena = [];
+    for (const p of j.predios) {
+      if (!naTela(p.x, p.y, 4) || (p.time !== 0 && !this.explorado(p))) continue;
+      if (p.chave === 'fazenda') this.predio(p, ui.selecao.includes(p)); else cena.push({ e: p, y: p.ty + p.tam - 0.5 });
     }
-    // unidades
     for (const u of j.unidades) {
-      if (!naTela(u.x, u.y)) continue;
-      if (u.time !== 0 && !j.visivelPara(0, u)) continue;
-      this.unidade(u, ui.selecao.includes(u));
+      if (!naTela(u.x, u.y) || (u.time !== 0 && !j.visivelPara(0, u))) continue;
+      cena.push({ e: u, y: u.y });
     }
+    cena.sort((a, b) => a.y - b.y);
+    for (const { e } of cena) if (e.tipo === 'p') this.predio(e, ui.selecao.includes(e)); else this.unidade(e, ui.selecao.includes(e));
     // projéteis
     for (const p of j.projeteis) {
       if (p.time !== 0 && !me.vis[m.i(Math.round(p.x), Math.round(p.y))]) continue;
@@ -134,9 +153,18 @@ class Render {
         ctx.beginPath(); ctx.moveTo(P(e.x), P(e.y)); ctx.lineTo(P(e.x2), P(e.y2)); ctx.stroke(); ctx.globalAlpha = 1;
         if (e.tipo === 'laser') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.globalAlpha = 1 - k; ctx.stroke(); ctx.globalAlpha = 1; }
       } else if (e.tipo === 'texto') {
-        ctx.fillStyle = e.cor; ctx.globalAlpha = 1 - k; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
-        ctx.fillText(e.txt, P(e.x), P(e.y) - k * 20); ctx.globalAlpha = 1;
+        const yy = P(e.y) - 22 * (1 - Math.pow(1 - k, 2)), esc = k < 0.15 ? 0.7 + 2 * k : 1;
+        ctx.globalAlpha = k < 0.7 ? 1 : (1 - k) / 0.3; ctx.font = `bold ${Math.round(14 * esc)}px Arial`; ctx.textAlign = 'center';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(e.txt, P(e.x), yy);
+        ctx.fillStyle = e.cor; ctx.fillText(e.txt, P(e.x), yy); ctx.globalAlpha = 1;
       } else if (e.tipo === 'queda') {
+        const q = e.chave && this.quadro(e.fac + '/' + e.chave, ((Math.round(e.ang / (Math.PI / 4)) % 8) + 8) % 8);
+        if (q) { // sprite tomba para o lado e desbota
+          const cai = Math.min(1, k * 3);
+          ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.4) / 0.6); ctx.translate(P(e.x), P(e.y) + 4);
+          ctx.fillStyle = 'rgba(90,40,30,.5)'; ctx.beginPath(); ctx.ellipse(0, 0, 4 + cai * 5, 3 + cai * 2, 0, 0, 7); ctx.fill();
+          ctx.rotate(cai * 1.35); this.desenharQuadro(q, 0, -4, 0.5); ctx.restore(); continue;
+        }
         ctx.globalAlpha = 1 - k; ctx.fillStyle = '#5a2a22'; ctx.beginPath(); ctx.ellipse(P(e.x), P(e.y), 7, 4, 0.5, 0, 7); ctx.fill();
         ctx.fillStyle = '#333'; ctx.fillRect(P(e.x) - 6, P(e.y) - 1, 12, 3); ctx.globalAlpha = 1;
       } else if (e.tipo === 'golpe') {
@@ -267,6 +295,7 @@ class Render {
       if (!fantasma) { if (!p.pronto) { ctx.fillStyle = '#ffd24a'; ctx.fillRect(x + 2, y + w - 4, (w - 4) * p.progresso, 2); } if (sel) { ctx.strokeStyle = '#7dff8a'; ctx.strokeRect(x, y, w, w); } if (sel || p.hp < p.hpMax) this.barra(x + 2, y - 6, w - 4, p.hp / p.hpMax); }
       return;
     }
+    if (!this.spritePredio(p, fac, x, y, w)) {
     // sombra
     ctx.fillStyle = 'rgba(0,0,0,.3)'; this.forma(fac, x + 5, y + 6, w - 4, w - 4); ctx.fill();
     // base
@@ -342,6 +371,7 @@ class Render {
         break;
       }
     }
+    }
     ctx.restore();
     if (fantasma) return;
     if (!p.pronto) { // andaime
@@ -362,6 +392,89 @@ class Render {
     ctx.fillStyle = f > 0.6 ? '#4cff5a' : f > 0.3 ? '#ffd23a' : '#ff4a3a'; ctx.fillRect(x, y, w * f, 3);
   }
 
+  // ----- sprites 3D (ferramentas/blender → sprites/atlas.png + atlas.js). Sem atlas, cai no desenho por código. -----
+  quadro(chave, dir) {
+    if (!window.ATLAS || !ATLAS[chave]) return null;
+    if (!Render.img) { Render.img = new Image(); Render.img.onload = () => Render.pronto = true; Render.img.src = 'sprites/atlas.png'; }
+    if (!Render.pronto) return null;
+    const q = ATLAS[chave].q; return q[dir % q.length] || q[0];
+  }
+  desenharQuadro(q, x, y, esc) { this.ctx.drawImage(Render.img, q[0], q[1], q[2], q[3], x - q[4] * esc, y - q[5] * esc, q[2] * esc, q[3] * esc); }
+  spriteUnidade(u, fac, movendo) {
+    const dir = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, ESC = 0.5;
+    const balanco = movendo && u.classe !== 'veiculo' ? Math.abs(Math.sin(this.j.t * 12 + u.id)) * 1.5 : 0;
+    if (u.chave === 'veiculo' || (u.design && UNIDADES[u.chave] && UNIDADES[u.chave].visual && !this.quadro(fac + '/' + u.chave, 0))) {
+      const q = this.quadro(fac + '/chassi_' + u.design.chassis, dir(u.ang)), t = this.quadro(fac + '/torre_' + u.design.arma, dir(u.angTorre));
+      if (!q || !t) return false;
+      const ctx = this.ctx, tt = this.j.t;
+      if (movendo) for (let k = 0; k < 3; k++) { // poeira atrás do veículo
+        const a = (tt * 2.2 + k / 3 + u.id * 0.17) % 1, d = 12 + a * 14;
+        ctx.fillStyle = `rgba(200,170,130,${0.55 * (1 - a)})`; ctx.beginPath(); ctx.arc(-Math.cos(u.ang) * d, -Math.sin(u.ang) * d * 0.77 + 3, 3 + a * 5, 0, 7); ctx.fill();
+      }
+      this.desenharQuadro(q, 0, 0, ESC);
+      const topo = { leve: 0.46, medio: 0.6, pesado: 0.76 }[u.design.chassis] * Math.cos(50 * Math.PI / 180) * 36 * ESC;
+      this.desenharQuadro(t, 0, -topo, ESC);
+      if (u.hp < u.hpMax * 0.4) for (let k = 0; k < 3; k++) { // fumaça de avaria
+        const a = (tt * 0.8 + k / 3 + u.id * 0.31) % 1;
+        ctx.fillStyle = `rgba(30,27,26,${0.85 * (1 - a * 0.8)})`; ctx.beginPath(); ctx.arc(Math.sin(k * 2.1 + u.id) * 4 + a * 6, -topo - 4 - a * 26, 4 + a * 9, 0, 7); ctx.fill();
+      }
+      return true;
+    }
+    const q = this.quadro(fac + '/' + u.chave, dir(u.ang)) || (UNIDADES[u.chave] && UNIDADES[u.chave].faccao ? this.quadro(UNIDADES[u.chave].faccao + '/' + u.chave, dir(u.ang)) : null);
+    if (!q) return false;
+    const tiro = this.j.t - u.ultimoTiro, recuo = tiro < 0.12 ? (1 - tiro / 0.12) * 1.5 : 0;
+    this.desenharQuadro(q, -Math.cos(u.ang) * recuo, -balanco - Math.sin(u.ang) * recuo * 0.77, ESC);
+    if (tiro < 0.07 && u.chave !== 'operario') { // brilho na ponta da arma
+      const d = u.chave === 'atirador' ? 15 : u.chave === 'bazuqueiro' ? 12 : 10, fx = Math.cos(u.ang) * d, fy = Math.sin(u.ang) * d * 0.77 - 11, ctx = this.ctx;
+      ctx.fillStyle = u.chave === 'bazuqueiro' ? 'rgba(255,150,60,.9)' : 'rgba(255,235,150,.95)'; ctx.beginPath(); ctx.arc(fx, fy, u.chave === 'bazuqueiro' ? 4 : 2.5, 0, 7); ctx.fill();
+    }
+    if (u.chave === 'operario' && u.carga > 0) { this.ctx.fillStyle = RECURSOS[u.cargaRec].cor; this.ctx.fillRect(-3, -16, 6, 5); }
+    return true;
+  }
+  spritePredio(p, fac, x, y, w) {
+    const q = this.quadro(fac + '/' + p.chave, 0);
+    if (!q) return false;
+    const cx = x + w / 2, cy = y + w / 2, ctx = this.ctx;
+    if (p.pronto) { this.desenharQuadro(q, cx, cy, 0.5); return true; }
+    // em construção: o prédio "sobe" de baixo para cima dentro de um andaime
+    const f = Math.max(0.08, p.progresso || 0), esc = 0.5, alto = q[3] * esc, topo = cy - q[5] * esc;
+    ctx.save(); ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 3, y + 5, w - 4, w - 4);
+    ctx.beginPath(); ctx.rect(x - 20, topo + alto * (1 - f), w + 40, alto * f + 2); ctx.clip();
+    this.desenharQuadro(q, cx, cy, esc); ctx.restore();
+    // postes e tábuas do andaime
+    const h = Math.max(10, Math.min(alto * 0.35, w * 0.6)), ys = y + w - 2;
+    ctx.save(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1.5;
+    for (const px of [x + 3, x + w - 3]) for (const py of [y + 4, ys]) { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - h); ctx.stroke(); }
+    ctx.strokeStyle = '#8a6a32'; ctx.lineWidth = 2;
+    for (let k = 1; k <= 3; k++) { const yy = ys - h * k / 3; ctx.beginPath(); ctx.moveTo(x + 3, yy); ctx.lineTo(x + w - 3, yy); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(201,162,74,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 3, ys); ctx.lineTo(x + w - 3, ys - h); ctx.stroke();
+    // poeira de obra
+    const t = this.j.t;
+    for (let k = 0; k < 3; k++) { const a = (t * 0.7 + k / 3 + p.id * 0.13) % 1; ctx.fillStyle = `rgba(190,170,140,${0.35 * (1 - a)})`; ctx.beginPath(); ctx.arc(x + w * (0.25 + 0.25 * k), ys - a * 18, 3 + a * 6, 0, 7); ctx.fill(); }
+    ctx.restore();
+    return true;
+  }
+  // escombros de prédio destruído: blocos espalhados, pedaços de parede e fumaça nos primeiros segundos
+  ruina(s) {
+    const ctx = this.ctx, w = s.tam * TILE, x = P(s.x) - w / 2, y = P(s.y) - w / 2;
+    let sem = s.semente * 9301 + 49297; const rnd = () => (sem = (sem * 9301 + 49297) % 233280) / 233280;
+    const parede = s.fac === 'robos' ? ['#3c3842', '#57525e'] : ['#7d776c', '#a39b8a'];
+    ctx.save(); ctx.globalAlpha = Math.min(1, s.t / 10);
+    ctx.fillStyle = 'rgba(20,15,12,.55)'; ctx.beginPath(); ctx.ellipse(x + w / 2, y + w / 2, w * 0.55, w * 0.45, 0, 0, 7); ctx.fill();
+    for (let k = 0; k < s.tam * 7; k++) {
+      const bx = x + rnd() * w, by = y + rnd() * w, bw = 3 + rnd() * 7, bh = 3 + rnd() * 5;
+      ctx.fillStyle = parede[k % 2]; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(bx, by + bh - 1.5, bw, 1.5);
+    }
+    for (let k = 0; k < 2; k++) { // pedaços de parede ainda de pé
+      const bx = x + w * (0.2 + 0.5 * k) + rnd() * 6, by = y + w * (0.3 + 0.3 * rnd());
+      ctx.fillStyle = parede[1]; ctx.beginPath(); ctx.moveTo(bx, by + 8); ctx.lineTo(bx, by - 6 - rnd() * 6); ctx.lineTo(bx + 5, by - 2); ctx.lineTo(bx + 10, by - 9); ctx.lineTo(bx + 12, by + 8); ctx.closePath(); ctx.fill();
+    }
+    if (s.t > 55) { const v = (s.t - 55) / 35, t = this.j.t; // fumaça
+      for (let k = 0; k < 4; k++) { const a = (t * 0.4 + k / 4) % 1; ctx.fillStyle = `rgba(60,55,50,${0.45 * v * (1 - a)})`; ctx.beginPath(); ctx.arc(x + w * (0.3 + 0.15 * k), y + w * 0.5 - a * 40, 5 + a * 12, 0, 7); ctx.fill(); } }
+    ctx.restore();
+  }
+
   unidade(u, sel) {
     const ctx = this.ctx, j = this.j, fac = j.times[u.time].faccao, F = FACCOES[fac], x = P(u.x), y = P(u.y), r = u.raio * TILE;
     if (sel) { ctx.strokeStyle = '#7dff8a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y + 2, r + 4, (r + 4) * 0.8, 0, 0, 7); ctx.stroke(); }
@@ -369,7 +482,7 @@ class Render {
     if (u.invisivel) ctx.globalAlpha = u.time === 0 ? 0.55 : 0.8;
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(3, 4, r, r * 0.8, 0, 0, 7); ctx.fill();
     const movendo = u.caminho.length > 0;
-    if (u.classe !== 'veiculo' && u.classe !== 'cavalaria') {
+    if (this.spriteUnidade(u, fac, movendo)) { /* sprite 3D do Blender */ } else if (u.classe !== 'veiculo' && u.classe !== 'cavalaria') {
       ctx.rotate(u.ang);
       const passo = movendo ? Math.sin(j.t * 14 + u.id) * 3 : 0;
       ctx.fillStyle = '#222'; ctx.fillRect(-3 + passo, -5, 5, 3); ctx.fillRect(-3 - passo, 2, 5, 3);

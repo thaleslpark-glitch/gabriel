@@ -306,5 +306,16 @@ window.NOVIDADES=[
     "Castelos do Oriente v53 entrou no site: tropas, castelos e arenas redesenhados"
    ]
   ]
+ },
+ {
+  "id": "tita",
+  "nome": "Titã 2045",
+  "itens": [
+   [
+    "2026-12-22",
+    "tita-2045",
+    "--nome"
+   ]
+  ]
  }
 ];

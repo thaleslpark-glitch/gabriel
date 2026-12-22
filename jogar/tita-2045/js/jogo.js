@@ -11,7 +11,10 @@ class Jogo {
     this.ents = new Map(); this.unidades = []; this.predios = [];
     this.sucatas = []; this.projeteis = []; this.efeitos = []; this.eventos = [];
     this.fim = null;
-    const fj = op.faccao || 'humanos', fi = fj === 'humanos' ? 'robos' : 'humanos';
+    if (op.trocarBases) this.mapa.bases.reverse(); // só para testes: separa vantagem do lado do mapa da vantagem do time
+    // inimigo: escolhido no menu, ou sorteado entre as outras facções (nunca a mesma: a cor do time é a da facção)
+    const fj = op.faccao || 'humanos', outras = Object.keys(FACCOES).filter(f => f !== fj);
+    const fi = op.inimigo && op.inimigo !== fj && FACCOES[op.inimigo] ? op.inimigo : outras[(op.semente || 0) % outras.length];
     this.dificuldade = op.dificuldade || 'normal';
     const bonusIa = { facil: 0.8, normal: 1, dificil: 1.25 }[this.dificuldade];
     const n = this.mapa.L * this.mapa.A;
@@ -21,8 +24,9 @@ class Jogo {
     this.revelarTudo = false;
     this.mapa.bases.forEach((b, t) => {
       const hq = this.criarPredio(t, 'hq', b.x - 1, b.y - 1, true);
-      for (let k = 0; k < 3; k++) this.criarUnidade(t, 'operario', null, hq.x - 1 + k, hq.y + 2.3);
-      this.criarUnidade(t, 'batedor', null, hq.x + 2.4, hq.y - 2.2);
+      const s = t === 0 ? 1 : -1; // time 1 fica no canto oposto: posições espelhadas
+      for (let k = 0; k < 3; k++) this.criarUnidade(t, 'operario', null, hq.x + s * (-1 + k), hq.y + s * 2.3);
+      this.criarUnidade(t, 'batedor', null, hq.x + s * 2.4, hq.y - s * 2.2);
     });
     this.atualizarPop();
     this.atualizarVisao();
@@ -36,12 +40,12 @@ class Jogo {
   // ---------- criação ----------
   criarPredio(time, chave, tx, ty, pronto) {
     const d = PREDIOS[chave], id = this.proxId++, T = this.times[time];
-    const hpMax = Math.round(d.hp * (T.pesq.muralhas ? 1.3 : 1));
+    const hpMax = Math.round(d.hp * (CONFIG.vidaPredios || 1) * (T.pesq.muralhas ? 1.3 : 1));
     const p = { id, tipo: 'p', classe: 'predio', time, chave, tam: d.tam, tx, ty, x: tx + d.tam / 2 - 0.5, y: ty + d.tam / 2 - 0.5,
       hpMax, hp: pronto ? hpMax : 1, arm: d.arm.slice(), visao: d.visao, raio: 0,
       pronto: !!pronto, progresso: pronto ? 1 : 0, fila: [], prod: null, rally: null, cd: 0, alvo: null, ultimoDano: -99, cont: 0, nAnt: 1 };
     if (d.arma) p.arma = { ...d.arma, bonus: {} };
-    if (chave === 'fazenda') p.comida = d.comida + (T.pesq.adubo ? 150 : 0);
+    if (chave === 'fazenda') p.comida = Math.round(d.comida * (FACCOES[T.faccao].bonus.comidaFazenda || 1)) + (T.pesq.adubo ? 150 : 0);
     const m = this.mapa;
     for (let y = ty; y < ty + d.tam; y++) for (let x = tx; x < tx + d.tam; x++) { if (d.passavel) m.faz[m.i(x, y)] = id; else m.ocup[m.i(x, y)] = id; }
     if (!d.passavel) for (const u of this.unidades) if (u.x > tx - 0.6 && u.x < tx + d.tam - 0.4 && u.y > ty - 0.6 && u.y < ty + d.tam - 0.4) {
@@ -62,9 +66,13 @@ class Jogo {
     } else {
       const d = UNIDADES[chave];
       s = { classe: d.classe, hpMax: d.hp, vel: d.vel, arm: d.arm.slice(), raio: d.raio, visao: d.visao, custo: { ...d.custo }, tempo: d.tempo,
-        regen: 0, invisivel: !!d.invisivel, arma: d.arma ? { ...d.arma, bonus: { ...(d.arma.bonus || {}) } } : null };
+        regen: d.regen || 0, invisivel: !!d.invisivel, arma: d.arma ? { ...d.arma, bonus: { ...(d.arma.bonus || {}) } } : null };
       if (chave === 'operario') { if (P.tear) s.hpMax += 15; if (P.carrinho) s.vel *= 1.1; }
     }
+    const B = FACCOES[T.faccao].bonus; // bônus da facção, como as civilizações do AoE
+    if (B.vidaInfantaria && (s.classe === 'infantaria' || s.classe === 'atirador')) s.hpMax = Math.round(s.hpMax * B.vidaInfantaria);
+    if (B.velocidade) s.vel *= B.velocidade;
+    if (B.regen && s.classe !== 'operario') s.regen = (s.regen || 0) + B.regen; // Aliens: carne que se refaz
     if (s.classe !== 'operario') {
       if (s.arma && s.classe !== 'veiculo') s.arma.dano += (P.armas1 ? 1 : 0) + (P.armas2 ? 2 : 0);
       if (s.classe !== 'veiculo') { if (P.blindagem1) { s.arm[0]++; s.arm[1]++; } if (P.blindagem2) { s.arm[0]++; s.arm[1] += 2; } }
@@ -74,7 +82,7 @@ class Jogo {
 
   criarUnidade(time, chave, design, x, y) {
     const id = this.proxId++, s = this.statsUnidade(time, chave, design);
-    const u = { ...s, id, tipo: 'u', time, chave, design: design ? { ...design } : null, x, y, hp: s.hpMax,
+    const u = { ...s, id, tipo: 'u', time, chave, design: design ? { ...design } : (UNIDADES[chave] && UNIDADES[chave].visual ? { ...UNIDADES[chave].visual } : null), x, y, hp: s.hpMax,
       ang: time ? Math.PI * 1.25 : Math.PI * 0.25, ordens: [], caminho: [], cd: Math.random() * 0.5, alvo: null, guarda: null,
       recuo: false, carga: 0, cargaRec: null, col: null, ultimoDano: -99, ultimoTiro: -99, travado: 0, ultimaPos: { x, y }, pensar: Math.random() * 0.3 };
     u.angTorre = u.ang;
@@ -151,11 +159,15 @@ class Jogo {
   ritmo(u, rec) {
     const P = this.times[u.time].pesq;
     let r = RECURSOS[rec].ritmo;
+    if (rec === 'bio' && FACCOES[this.times[u.time].faccao].bonus.ritmoBio) r *= FACCOES[this.times[u.time].faccao].bonus.ritmoBio;
     if (rec === 'bio' && P.colheita) r *= 1.2;
     if (rec === 'ferro' && P.brocas) r *= 1.2;
     if ((rec === 'uranio' || rec === 'silicio') && P.refino) r *= 1.15;
+    if ((rec === 'ferro' || rec === 'silicio') && FACCOES[this.times[u.time].faccao].bonus.ritmoMinerio) r *= FACCOES[this.times[u.time].faccao].bonus.ritmoMinerio;
     return r * this.times[u.time].mult;
   }
+  // texto do que falta para liberar o nível n (o prédio-chave)
+  requerNivel(time, n) { return 'Requer ' + FACCOES[this.times[time].faccao].predios[PREDIO_NIVEL[n]]; }
   requisitoEra(time) {
     const T = this.times[time];
     const tipos = CONTA_ERA.filter(c => PREDIOS[c].era === T.era);
@@ -211,7 +223,7 @@ class Jogo {
       const s = this.statsUnidade(p.time, 'veiculo', d); custo = s.custo; tempo = s.tempo;
     } else {
       const d = UNIDADES[item.chave];
-      if (T.era < d.era || (item.chave === 'espiao' && !T.pesq.espionagem)) return false;
+      if (T.era < d.era || (item.chave === 'espiao' && !T.pesq.espionagem) || (d.faccao && d.faccao !== T.faccao)) return false;
       custo = d.custo; tempo = d.tempo;
     }
     if (!this.pagar(p.time, custo)) return false;
@@ -226,13 +238,32 @@ class Jogo {
   }
 
   ordenar(us, ordem, enfileirar) {
-    const n = us.length;
+    const n = us.length, vaga = new Map();
+    if (ordem.formacao && n > 1) {
+      // formação (só nas ordens do jogador; o bot mantém o agrupamento antigo, já balanceado nas simulações): linhas de frente voltadas para o destino; quem aguenta pancada na frente, quem atira de longe atrás.
+      // Dentro de cada linha, a vaga vai para quem já está daquele lado (ninguém cruza o caminho do outro).
+      const mx = us.reduce((s, u) => s + u.x, 0) / n, my = us.reduce((s, u) => s + u.y, 0) / n;
+      let dx = ordem.x - mx, dy = ordem.y - my; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      const px = -dy, py = dx, lado = Math.max(2, Math.ceil(Math.sqrt(n * 1.6))), esp = 0.95;
+      const alc = u => !u.arma ? 0.5 : (u.arma.alcance || 1);
+      const ord = us.slice().sort((a, b) => alc(a) - alc(b));
+      const linhas = Math.ceil(n / lado);
+      for (let r = 0; r < linhas; r++) {
+        const fila = ord.slice(r * lado, (r + 1) * lado).sort((a, b) => (a.x * px + a.y * py) - (b.x * px + b.y * py));
+        fila.forEach((u, c) => {
+          const lat = (c - (fila.length - 1) / 2) * esp, prof = ((linhas - 1) / 2 - r) * esp;
+          vaga.set(u, { x: ordem.x + px * lat + dx * prof, y: ordem.y + py * lat + dy * prof });
+        });
+      }
+    }
     us.forEach((u, k) => {
       let o = { ...ordem };
-      if ((o.tipo === 'mover' || o.tipo === 'atacarMover' || o.tipo === 'patrulha') && n > 1) {
+      if (vaga.has(u)) { const v = vaga.get(u); o.x = v.x; o.y = v.y; }
+      else if ((o.tipo === 'mover' || o.tipo === 'atacarMover' || o.tipo === 'patrulha') && n > 1) {
         const lado = Math.ceil(Math.sqrt(n)), cx = k % lado, cy = Math.floor(k / lado);
         o.x += (cx - (lado - 1) / 2) * 0.9; o.y += (cy - (lado - 1) / 2) * 0.9;
       }
+      delete o.formacao;
       if ((o.tipo === 'coletar' || o.tipo === 'construir' || o.tipo === 'reparar') && u.chave !== 'operario') {
         const alvo = o.predio || o.fazenda || o; o = { tipo: 'mover', x: alvo.x ?? u.x, y: alvo.y ?? u.y };
       }
@@ -283,10 +314,11 @@ class Jogo {
           if (it.era) {
             T.era = it.era;
             this.evento(p.time, `Avançamos para a ${ERAS[it.era - 1].nome}!`, p);
-            this.som && this.som('era', p);
+            this.som && this.som('era', p, true);
           } else if (it.pesquisa) {
             T.pesq[it.pesquisa] = true; this.aplicarPesquisas(p.time);
             this.evento(p.time, `Pesquisa concluída: ${PESQUISAS[it.pesquisa].nome}`, p);
+            this.som && this.som('pesquisa', p, true);
           } else {
             const u = this.spawn(p, it.chave, it.design);
             this.irParaRally(u, p);
@@ -313,10 +345,12 @@ class Jogo {
   }
 
   spawn(p, chave, design) {
-    const alvo = p.rally || { x: p.x, y: p.ty + p.tam };
+    const alvo = p.rally || { x: p.x, y: p.time === 0 ? p.ty + p.tam : p.ty - 1 };
     const ang = Math.atan2(alvo.y - p.y, alvo.x - p.x), raio = p.tam / 2 + 0.6;
     const l = this.mapa.livrePerto(p.x + Math.cos(ang) * raio, p.y + Math.sin(ang) * raio, 8) || { x: p.x, y: p.y + p.tam };
-    return this.criarUnidade(p.time, chave, design, l.x, l.y);
+    const u = this.criarUnidade(p.time, chave, design, l.x, l.y);
+    this.som && this.som('nova', u);
+    return u;
   }
 
   procurarAlvo(e, raio) {
@@ -470,7 +504,7 @@ class Jogo {
       // precisa ter um lado livre para o operário ficar
       if (!m.livre(tx + 1, ty) && !m.livre(tx - 1, ty) && !m.livre(tx, ty + 1) && !m.livre(tx, ty - 1)) continue;
       const d = Math.hypot(tx - x, ty - y);
-      if (d < md && d <= raio) { md = d; melhor = { x: tx, y: ty }; }
+      if (d <= raio && d + m.desempate(tx, ty) < md) { md = d + m.desempate(tx, ty); melhor = { x: tx, y: ty }; }
     }
     return melhor;
   }
@@ -528,7 +562,7 @@ class Jogo {
       if (this.distEnt(u, dep) <= 1.05) {
         const T = this.times[u.time], r = u.cargaRec || o.rec;
         T.rec[r] += u.carga; T.coletado[r] += u.carga;
-        if (u.time === 0 && u.carga >= 1) this.efeitos.push({ tipo: 'texto', x: u.x, y: u.y - 0.5, txt: `+${Math.round(u.carga)}`, cor: RECURSOS[r].cor, t: 0, max: 1 });
+        if (u.time === 0 && u.carga >= 1) this.efeitos.push({ tipo: 'texto', x: u.x, y: u.y - 0.5, txt: `+${Math.round(u.carga)} ${RECURSOS[r].icone}`, cor: RECURSOS[r].cor, t: 0, max: 1.4 });
         u.carga = 0; c.estado = 'ir'; u.caminho = [];
         if (o.fazenda === null) this.proxOrdem(u);
       } else {
@@ -569,6 +603,8 @@ class Jogo {
 
   concluir(p) {
     p.pronto = true; p.progresso = 1; p.hp = Math.max(p.hp, p.hpMax * 0.98);
+    const nv = NIVEL_DO_PREDIO[p.chave], Tn = this.times[p.time];
+    if (nv && Tn.era < nv) { Tn.era = nv; this.evento(p.time, `${FACCOES[Tn.faccao].predios[p.chave]} pronto: novas tropas e pesquisas liberadas!`, p); }
     if (p.chave !== 'muralha') this.evento(p.time, `${this.nomePredio(p)} pronto`, p);
     this.som && this.som('pronto', p);
   }
@@ -640,7 +676,8 @@ class Jogo {
     if (de && de.hp > 0) {
       if (alvo.tipo === 'u' && alvo.arma && alvo.classe !== 'operario' && !alvo.ordens.length && !alvo.alvo) alvo.alvo = de;
       if (alvo.time === 0 && (!this.ultimoAviso || this.t - this.ultimoAviso > 12)) { this.ultimoAviso = this.t; this.evento(0, alvo.tipo === 'p' ? 'Nossa base está sob ataque!' : 'Unidades sob ataque!', alvo, true); this.som && this.som('alerta', alvo, true); }
-      if (alvo.time === 1) this.atacadoIa = { x: de.x, y: de.y, t: this.t, alvo };
+      const hqA = this.times[alvo.time].ia && this.hqDe(alvo.time), naBase = alvo.tipo === 'p' || (hqA && Math.hypot(alvo.x - hqA.x, alvo.y - hqA.y) < 26);
+      if (this.times[alvo.time].ia && naBase) { this.atacado = this.atacado || []; this.atacado[alvo.time] = { x: de.x, y: de.y, t: this.t, alvo }; } // registro por time
     }
     if (alvo.hp <= 0) this.morrer(alvo);
   }
@@ -651,7 +688,7 @@ class Jogo {
     if (e.tipo === 'u') {
       this.largarFazenda(e);
       this.unidades = this.unidades.filter(u => u !== e);
-      this.efeitos.push({ tipo: e.classe === 'veiculo' ? 'explosao' : 'queda', x: e.x, y: e.y, r: e.classe === 'veiculo' ? 1 : 0.4, t: 0, max: e.classe === 'veiculo' ? 0.6 : 1.5 });
+      this.efeitos.push({ tipo: e.classe === 'veiculo' ? 'explosao' : 'queda', x: e.x, y: e.y, r: e.classe === 'veiculo' ? 1 : 0.4, t: 0, max: e.classe === 'veiculo' ? 0.6 : 1.5, chave: e.chave, fac: this.times[e.time].faccao, ang: e.ang });
       if (e.classe === 'veiculo') this.sucatas.push({ x: e.x, y: e.y, ang: e.ang, t: 90, raio: e.raio });
       this.som && this.som('morte', e);
     } else {
@@ -661,7 +698,7 @@ class Jogo {
       if (!silencioso) {
         const n = Math.min(5, e.tam * 2);
         for (let k = 0; k < n; k++) this.efeitos.push({ tipo: 'explosao', x: e.tx + Math.random() * e.tam - 0.5, y: e.ty + Math.random() * e.tam - 0.5, r: 0.6 + Math.random() * e.tam * 0.4, t: -k * 0.12, max: 0.8 });
-        if (e.tam > 1) this.sucatas.push({ x: e.x, y: e.y, ang: 0, t: 90, raio: e.tam * 0.4, predio: true });
+        if (e.tam > 1) this.sucatas.push({ x: e.x, y: e.y, ang: 0, t: 90, raio: e.tam * 0.4, predio: true, tam: e.tam, fac: this.times[e.time].faccao, semente: e.id });
         this.som && this.som('predio', e);
         if (e.time === 0 && e.chave !== 'muralha') this.evento(0, `${this.nomePredio(e)} destruído`, e, true);
       }

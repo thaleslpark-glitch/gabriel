@@ -35,12 +35,11 @@ class Mapa {
     const espelho = (x, y) => [L - 1 - x, A - 1 - y];
     const perto = (x, y, d) => bases.some(b => Math.hypot(b.x - x, b.y - y) < d);
     const pinta = (cx, cy, r, f, irregular = 0.9) => {
-      for (const [px, py] of [[cx, cy], espelho(cx, cy)]) {
-        for (let y = Math.floor(py - r - 2); y <= py + r + 2; y++) for (let x = Math.floor(px - r - 2); x <= px + r + 2; x++) {
-          if (!this.dentro(x, y) || x < 1 || y < 1 || x > L - 2 || y > A - 2) continue;
-          const d = Math.hypot(x - px, y - py) + (R() - 0.5) * irregular;
-          if (d < r) f(this.i(x, y), x, y);
-        }
+      // cada casa sorteada vale também para a casa espelhada: os dois lados do mapa ficam idênticos (antes o ruído era sorteado de novo no espelho)
+      for (let y = Math.floor(cy - r - 2); y <= cy + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) {
+        if (!this.dentro(x, y) || x < 1 || y < 1 || x > L - 2 || y > A - 2) continue;
+        const d = Math.hypot(x - cx, y - cy) + (R() - 0.5) * irregular;
+        if (d < r) { f(this.i(x, y), x, y); const [ex, ey] = espelho(x, y); f(this.i(ex, ey), ex, ey); }
       }
     };
     const rec = (tipo) => (k) => { if (this.rocha[k]) return; this.recTipo[k] = RECURSOS[TIPO_REC[tipo]].tile; this.recQtd[k] = RECURSOS[TIPO_REC[tipo]].porTile; };
@@ -105,6 +104,9 @@ class Mapa {
   }
 
   // tile livre mais próximo de (x,y)
+  // desempate igual para os dois lados do mapa: entre casas à mesma distância, vence a mais perto do centro
+  // (antes vencia sempre a de cima à esquerda, o que espelhado favorece um dos lados)
+  desempate(x, y) { return Math.hypot(x - (this.L - 1) / 2, y - (this.A - 1) / 2) * 1e-4; }
   livrePerto(x, y, max = 12) {
     x = Math.round(x); y = Math.round(y);
     if (this.livre(x, y)) return { x, y };
@@ -112,7 +114,7 @@ class Mapa {
       let melhor = null, md = 1e9;
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        if (this.livre(x + dx, y + dy)) { const d = dx * dx + dy * dy; if (d < md) { md = d; melhor = { x: x + dx, y: y + dy }; } }
+        if (this.livre(x + dx, y + dy)) { const d = dx * dx + dy * dy + this.desempate(x + dx, y + dy); if (d < md) { md = d; melhor = { x: x + dx, y: y + dy }; } }
       }
       if (melhor) return melhor;
     }

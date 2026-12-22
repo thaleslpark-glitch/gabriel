@@ -11,13 +11,43 @@ const UI = {
 let J, R, BOT;
 
 // ---------- menu ----------
-const escolha = { faccao: 'humanos', dificuldade: 'normal' };
-for (const [id, campo] of [['escFac', 'faccao'], ['escDif', 'dificuldade']]) {
+const escolha = { faccao: 'humanos', dificuldade: 'normal', inimigo: 'aleatorio' };
+for (const [id, campo] of [['escFac', 'faccao'], ['escDif', 'dificuldade'], ['escIni', 'inimigo']]) {
   $(id).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     [...$(id).children].forEach(c => c.classList.toggle('sel', c === b)); escolha[campo] = b.dataset.v;
   });
 }
+// fundo vivo do menu: partida bot contra bot passando devagar atrás da caixa
+let DEMO = null;
+function fundoMenu() {
+  const cvF = $('fundo'); if (!cvF || new URLSearchParams(location.search).get('auto')) return;
+  try {
+    const j = new Jogo({ faccao: 'humanos', dificuldade: 'dificil', semente: 1 + (Date.now() % 997) });
+    j.som = null; j.times[0].ia = true; j.revelarTudo = true;
+    const bots = [new IA(j, 0), new IA(j, 1)]; bots.forEach(b => b.proxAtaque = 240);
+    const r = new Render(j, cvF, document.createElement('canvas'));
+    const vazio = { selecao: [], construindo: null, caixa: null, mouseMundo: null };
+    DEMO = { parar: false };
+    const d = DEMO; let ult = performance.now(), ang = 0;
+    const quadro = (agora) => {
+      if (d.parar) return;
+      const dt = Math.min(0.1, (agora - ult) / 1000); ult = agora;
+      if (cvF.width !== cvF.clientWidth) { cvF.width = cvF.clientWidth; cvF.height = cvF.clientHeight; }
+      const n = j.t < 150 ? 8 : Math.max(1, Math.round(dt * 30)); // começo acelerado para a base aparecer logo
+      for (let k = 0; k < n; k++) { j.passo(1 / 30); bots[0].passo(1 / 30); bots[1].passo(1 / 30); }
+      ang += dt * 0.03;
+      // vai e volta entre as duas bases, passando pelo meio do mapa onde acontecem as batalhas
+      const b0 = j.mapa.bases[0], b1 = j.mapa.bases[1], k = 0.5 - 0.5 * Math.cos(ang * 2), lado = Math.sin(ang * 3) * 6;
+      r.cam.z = 0.9; r.centrar(b0.x + (b1.x - b0.x) * k + lado, b0.y + (b1.y - b0.y) * k - lado);
+      r.desenhar(vazio);
+      if (j.fim) { d.parar = true; DEMO = null; setTimeout(fundoMenu, 500); return; }
+      requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+  } catch (e) { console.warn('fundo do menu', e); }
+}
+fundoMenu();
 $('jogar').onclick = () => iniciar(escolha);
 $('bSair').onclick = () => location.reload();
 $('bPausa').onclick = () => alternarPausa();
@@ -25,15 +55,21 @@ $('bSom').onclick = () => { UI.somLigado = !UI.somLigado; $('bSom').textContent 
 $('bOcioso').onclick = () => proximoOcioso();
 
 function iniciar(op) {
+  if (DEMO) { DEMO.parar = true; DEMO = null; }
   $('menu').style.display = 'none'; $('tela').style.display = 'flex';
   const q = new URLSearchParams(location.search);
-  J = new Jogo({ faccao: op.faccao, dificuldade: op.dificuldade, semente: +q.get('semente') || (Date.now() % 100000) });
+  J = new Jogo({ faccao: op.faccao, inimigo: op.inimigo, dificuldade: op.dificuldade, semente: +q.get('semente') || (Date.now() % 100000) });
   R = new Render(J, $('cv'), $('mini'));
   BOT = new IA(J, 1);
   J.som = tocarSom;
   window.jogo = J; window.bot = BOT; window.ui = UI; window.render = R;
   redimensionar();
   const hq = J.hqDe(0); R.centrar(hq.x, hq.y + 1);
+  // câmera de apresentação: abre de longe e aproxima da base em ~2,5 s, com o nome da facção
+  UI.intro = { t: 0, x: hq.x, y: hq.y + 1 };
+  const ap = document.createElement('div'); ap.id = 'apresenta';
+  ap.innerHTML = `<b style="color:${FACCOES[op.faccao].cor}">${FACCOES[op.faccao].nome}</b><span>Titã, 2045</span>`;
+  $('meio').appendChild(ap);
   UI.selecao = [];
   requestAnimationFrame(laco);
 }
@@ -49,8 +85,18 @@ function laco(agora) {
     acum += dt * UI.velocidade;
     let n = 0;
     while (acum >= PASSO && n++ < 20) { J.passo(PASSO); BOT.passo(PASSO); acum -= PASSO; }
+    // histórico para o gráfico do fim (a cada 20 s de jogo)
+    if (!UI.hist) UI.hist = [];
+    if (!UI.hist.length || J.t - UI.hist[UI.hist.length - 1].t >= 20) UI.hist.push({ t: J.t,
+      mil: [0, 1].map(t => J.unidades.filter(u => u.time === t && u.chave !== 'operario').length),
+      col: [0, 1].map(t => LISTA_REC.reduce((s, r) => s + J.times[t].coletado[r], 0)) });
   }
-  rolarCamera(dt);
+  if (UI.intro) {
+    const it = UI.intro; it.t += dt; const k = Math.min(1, it.t / 2.5), e = 1 - Math.pow(1 - k, 3);
+    R.cam.z = 0.55 + 0.45 * e; R.centrar(it.x, it.y);
+    const ap = $('apresenta'); if (ap) ap.style.opacity = it.t < 2.5 ? 1 : Math.max(0, 1 - (it.t - 2.5) / 1.2);
+    if (it.t > 3.7) { UI.intro = null; if (ap) ap.remove(); }
+  } else rolarCamera(dt);
   UI.selecao = UI.selecao.filter(e => e.hp > 0 && J.ents.has(e.id) && (e.time === 0 || J.visivelPara(0, e)));
   R.desenhar(UI);
   atualizarHud();
@@ -76,7 +122,7 @@ function ociosos() { return J.unidades.filter(u => u.time === 0 && u.chave === '
 function proximoOcioso() {
   const l = ociosos(); if (!l.length) return;
   UI.idxOcioso = (UI.idxOcioso + 1) % l.length;
-  const u = l[UI.idxOcioso]; UI.selecao = [u]; R.centrar(u.x, u.y); somUi('sel');
+  const u = l[UI.idxOcioso]; UI.selecao = [u]; R.centrar(u.x, u.y); somSelecao(u);
 }
 
 // ---------- entrada ----------
@@ -214,14 +260,14 @@ function cliqueSelecao(w, shift, duplo) {
   if (shift && e.tipo === 'u' && e.time === 0) {
     UI.selecao = UI.selecao.includes(e) ? UI.selecao.filter(s => s !== e) : UI.selecao.filter(s => s.tipo === 'u' && s.time === 0).concat(e);
   } else UI.selecao = [e];
-  if (e.time === 0) somUi('sel');
+  if (e.time === 0) somSelecao(e);
 }
 function selecionarCaixa(b, shift) {
   const a = R.telaParaMundo(Math.min(b.x0, b.x1), Math.min(b.y0, b.y1)), z = R.telaParaMundo(Math.max(b.x0, b.x1), Math.max(b.y0, b.y1));
   let us = J.unidades.filter(u => u.time === 0 && u.x >= a.x - 0.3 && u.x <= z.x + 0.3 && u.y >= a.y - 0.3 && u.y <= z.y + 0.3);
   if (us.some(u => u.chave !== 'operario')) us = us.filter(u => u.chave !== 'operario'); // tropas têm prioridade, como no AoE
   UI.selecao = shift ? [...new Set(UI.selecao.filter(s => s.tipo === 'u').concat(us))] : us;
-  if (us.length) somUi('sel');
+  if (us.length) somSelecao(us[0]);
 }
 
 function marcarOrdem(w, cor) { J.efeitos.push({ tipo: 'ordem', x: w.x, y: w.y, cor, t: 0, max: 0.5 }); }
@@ -255,14 +301,14 @@ function comandoDireito(w, shift, doMini) {
     } else if (rec) J.ordenar(ops, { tipo: 'coletar', rec: rec.rec, x: rec.x, y: rec.y }, shift);
     else J.ordenar(ops, { tipo: 'mover', x: w.x, y: w.y }, shift);
   }
-  if (resto.length) J.ordenar(resto, { tipo: 'mover', x: w.x, y: w.y }, shift);
+  if (resto.length) J.ordenar(resto, { tipo: 'mover', x: w.x, y: w.y, formacao: true }, shift);
   marcarOrdem(w, '#7dff8a'); somUi('ok');
 }
 
 function comandoModo(w, shift) {
   const minhas = minhasUnidades();
-  if (UI.modo === 'atacar') J.ordenar(minhas, { tipo: 'atacarMover', x: w.x, y: w.y }, shift);
-  if (UI.modo === 'patrulha') J.ordenar(minhas, { tipo: 'patrulha', x: w.x, y: w.y }, shift);
+  if (UI.modo === 'atacar') J.ordenar(minhas, { tipo: 'atacarMover', x: w.x, y: w.y, formacao: true }, shift);
+  if (UI.modo === 'patrulha') J.ordenar(minhas, { tipo: 'patrulha', x: w.x, y: w.y, formacao: true }, shift);
   marcarOrdem(w, UI.modo === 'atacar' ? '#ff5a4a' : '#5ac8ff'); somUi('ok');
   if (!shift) cancelarModo();
 }
@@ -284,8 +330,14 @@ function atualizarHud() {
   $('rUranio').textContent = Math.floor(T.rec.uranio); $('rSilicio').textContent = Math.floor(T.rec.silicio);
   const pop = $('rPop'); pop.textContent = `${T.pop}/${T.popMax}`; pop.className = T.pop >= T.popMax ? 'cheio' : '';
   const n = ociosos().length; $('nOcioso').textContent = n; $('bOcioso').classList.toggle('tem', n > 0);
+  // ocioso há mais de 6 s ou população travada com fila esperando: pisca para chamar atenção (estilo AoE)
+  UI.tOcioso = n > 0 ? (UI.tOcioso || 0) + 1 / 60 : 0;
+  $('bOcioso').classList.toggle('alarme', UI.tOcioso > 6); $('bOcioso').classList.toggle('pisca', UI.tOcioso > 6);
+  const travado = J.predios.some(p => p.time === 0 && p.esperandoCasa);
+  pop.classList.toggle('pisca', travado); pop.title = travado ? 'População cheia: construa Habitações' : '';
+  atualizarObjetivo(T);
   const av = J.predios.find(p => p.time === 0 && p.fila[0] && p.fila[0].era);
-  $('hEra').textContent = ERAS[T.era - 1].nome + (av ? ` → avançando ${Math.floor(100 * (av.prod ? av.prod.t : 0) / av.fila[0].tempo)}%` : '');
+  $('hEra').textContent = FACCOES[T.faccao].nome + ' · tecnologia ' + T.era + '/4';
   const s = Math.floor(J.t); $('hTempo').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${UI.velocidade !== 1 ? ` ×${UI.velocidade}` : ''}`;
   $('eventos').innerHTML = J.eventos.filter(e => J.t - e.t < 8).map(e => `<div class="${e.alerta ? 'alerta' : ''}" style="opacity:${Math.min(1, 8 - (J.t - e.t))}">${e.txt}</div>`).join('');
   painelInfo();
@@ -295,11 +347,49 @@ function atualizarHud() {
     const venceu = J.fim.vencedor === 0;
     $('fimTit').textContent = venceu ? 'Vitória!' : 'Derrota';
     $('fimTit').style.color = venceu ? '#6dff7a' : '#ff5a4a';
-    $('fimTxt').textContent = `Tempo ${$('hTempo').textContent} · ${ERAS[T.era - 1].nome} · coletado: ${LISTA_REC.map(r => RECURSOS[r].icone + Math.round(T.coletado[r])).join(' ')}`;
+    desenharGraficoFim();
+    $('fimTxt').textContent = `Tempo ${$('hTempo').textContent} · coletado: ${LISTA_REC.map(r => RECURSOS[r].icone + Math.round(T.coletado[r])).join(' ')}`;
   }
 }
 
+// objetivo na barra de cima: o que falta para a próxima era
+function atualizarObjetivo(T) {
+  // sem eras: o objetivo aponta o próximo prédio-chave que libera tropas novas
+  const el = $('hObj'), F = FACCOES[T.faccao], n = T.era + 1;
+  const txt = PREDIO_NIVEL[n] ? `Libere mais tropas: construa ${F.predios[PREDIO_NIVEL[n]]}` : 'Arsenal completo: destrua a base inimiga';
+  if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = txt; }
+}
+
+// gráfico da tela de fim, como o do AoE: exército e total coletado dos dois lados ao longo da partida
+function desenharGraficoFim() {
+  const cv2 = $('fimGraf'), g = cv2.getContext('2d'), H = UI.hist || [];
+  if (H.length < 2) { cv2.style.display = 'none'; return; }
+  const W = cv2.width, A = cv2.height, cores = J.times.map(T => FACCOES[T.faccao].cor), tMax = H[H.length - 1].t;
+  g.clearRect(0, 0, W, A); g.font = '11px Arial';
+  const painel = (y0, h, titulo, val) => {
+    const max = Math.max(1, ...H.flatMap(val));
+    g.strokeStyle = '#3a2e24'; g.strokeRect(30, y0, W - 40, h);
+    g.fillStyle = '#c9b8a0'; g.fillText(titulo + ' (máx. ' + Math.round(max) + ')', 34, y0 + 12);
+    for (const t of [0, 1]) {
+      g.strokeStyle = cores[t]; g.lineWidth = 2; g.beginPath();
+      H.forEach((p, i) => { const x = 30 + (W - 40) * p.t / tMax, y = y0 + h - (h - 16) * val(p)[t] / max; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke();
+    }
+  };
+  painel(4, 100, 'Exército', p => p.mil);
+  painel(112, 100, 'Total coletado', p => p.col);
+  g.fillStyle = '#c9b8a0'; for (let m = 0; m <= tMax / 60; m += 5) g.fillText(m + 'm', 30 + (W - 40) * m * 60 / tMax - 6, A - 4);
+  J.times.forEach((T, i) => { g.fillStyle = cores[i]; g.fillText((i === 0 ? 'Você: ' : 'Bot: ') + FACCOES[T.faccao].nome, W - 120, 22 + i * 14); });
+}
+
 // ----- painel de comandos (direita) -----
+// miniatura do sprite 3D no botão (se o atlas existir): unidade de frente (direção 2), prédio na vista única
+function icone(fac, chave, tam = 24, classe = 'ico') {
+  const a = window.ATLAS && (ATLAS[fac + '/' + chave] || (UNIDADES[chave] && UNIDADES[chave].faccao && ATLAS[UNIDADES[chave].faccao + '/' + chave]));
+  if (!a) return '';
+  const q = a.q[2] || a.q[0], s = Math.min(tam / q[2], tam * 0.92 / q[3]);
+  return `<span class="${classe}" style="width:${(q[2] * s).toFixed(1)}px;height:${(q[3] * s).toFixed(1)}px;background-size:${(2048 * s).toFixed(1)}px auto;background-position:-${(q[0] * s).toFixed(1)}px -${(q[1] * s).toFixed(1)}px"></span>`;
+}
 function botao(tecla, titulo, custo, extra, dica, desab, travado) {
   return `<button class="bt${travado ? ' travado' : ''}" data-tecla="${tecla || ''}" ${extra} ${desab ? 'disabled' : ''} title="${dica || ''}">${titulo}${tecla ? `<span class="tec">${tecla}</span>` : ''}<small>${custo || ''}</small></button>`;
 }
@@ -317,8 +407,8 @@ function painelComandos() {
     h = '<h4>Construir</h4>';
     for (const c of ORDEM_PREDIOS) {
       const d = PREDIOS[c], era = J.eraPredio(c), okEra = T.era >= era, okReq = (d.req || []).every(r => J.temPredio(0, r));
-      const motivo = !okEra ? `Requer ${ERAS[era - 1].nome}` : !okReq ? 'Requer ' + d.req.map(r => F.predios[r]).join(', ') : '';
-      h += botao(ATALHO_PREDIO[c], F.predios[c], textoCusto(d.custo), `data-construir="${c}"`, motivo || (d.pop ? `+${d.pop} de população` : ''), !okEra || !okReq || !J.pode(0, d.custo), !okEra);
+      const motivo = !okEra ? J.requerNivel(0, era) : !okReq ? 'Requer ' + d.req.map(r => F.predios[r]).join(', ') : '';
+      h += botao(ATALHO_PREDIO[c], icone(T.faccao, c) + F.predios[c], textoCusto(d.custo), `data-construir="${c}"`, motivo || (d.pop ? `+${d.pop} de população` : ''), !okEra || !okReq || !J.pode(0, d.custo), !okEra);
     }
     h += botao('', 'Parar', '', 'data-acao="parar"');
   } else if (tropas.length || ops.length) {
@@ -327,12 +417,12 @@ function painelComandos() {
     const d = PREDIOS[p.chave], teclas = 'QWERTASDFGZXCV'; let i = 0;
     h = `<h4>${J.nomePredio(p)}</h4>`;
     if (d.produz) for (const c of d.produz) {
-      if (c === 'veiculo') continue;
+      if (c === 'veiculo' || (UNIDADES[c].faccao && UNIDADES[c].faccao !== T.faccao)) continue;
       const u = UNIDADES[c], okEra = T.era >= u.era, okPq = c !== 'espiao' || T.pesq.espionagem;
-      h += botao(teclas[i++], F.unidades[c], textoCusto(u.custo), `data-prod="${c}"`, !okEra ? `Requer ${ERAS[u.era - 1].nome}` : !okPq ? 'Requer pesquisa: Camuflagem óptica' : '', !okEra || !okPq || !J.pode(0, u.custo), !okEra);
+      h += botao(teclas[i++], icone(T.faccao, c) + F.unidades[c], textoCusto(u.custo), `data-prod="${c}"`, !okEra ? J.requerNivel(0, u.era) : !okPq ? 'Requer pesquisa: Camuflagem óptica' : (PAPEIS[c] || ''), !okEra || !okPq || !J.pode(0, u.custo), !okEra);
     }
     if (p.chave === 'fabrica') h += botao(teclas[i++], 'Produzir veículo', textoCusto(J.statsUnidade(0, 'veiculo', UI.design).custo), 'data-acao="veiculo"', 'Monte o veículo no painel do meio', !J.pode(0, J.statsUnidade(0, 'veiculo', UI.design).custo));
-    if (p.chave === 'hq' && ERAS[T.era]) {
+    if (false) { // sem avanço de eras
       const r = J.requisitoEra(0), prox = ERAS[T.era];
       const falta = r.tem < r.precisa ? `Precisa de ${r.precisa} destes prédios prontos: ${r.tipos.map(c => F.predios[c]).join(', ')}` : '';
       h += botao(teclas[i++], `Avançar: ${prox.nome}`, textoCusto(prox.custo), 'data-era="1"', falta || `${prox.tempo}s`, !!falta || J.avancando(0) || !J.pode(0, prox.custo));
@@ -340,7 +430,7 @@ function painelComandos() {
     for (const [k, pq] of Object.entries(PESQUISAS)) {
       if (pq.predio !== p.chave || T.pesq[k] || J.pesquisando(0, k)) continue;
       const okEra = T.era >= pq.era, okReq = !pq.req || T.pesq[pq.req];
-      h += botao(teclas[i++], pq.nome, textoCusto(pq.custo), `data-pesq="${k}"`, pq.desc + (!okEra ? ` · Requer ${ERAS[pq.era - 1].nome}` : '') + (!okReq ? ` · Requer ${PESQUISAS[pq.req].nome}` : ''), !okEra || !okReq || !J.pode(0, pq.custo), !okEra);
+      h += botao(teclas[i++], pq.nome, textoCusto(pq.custo), `data-pesq="${k}"`, pq.desc + (!okEra ? ' · ' + J.requerNivel(0, pq.era) : '') + (!okReq ? ` · Requer ${PESQUISAS[pq.req].nome}` : ''), !okEra || !okReq || !J.pode(0, pq.custo), !okEra);
     }
     h += botao('', 'Excluir', 'Del', 'data-acao="excluir"');
   } else h = '<h4>Comandos</h4><div class="mu" style="grid-column:1/-1">Selecione operários para construir. Aperte <kbd>.</kbd> para achar um operário ocioso e <kbd>H</kbd> para o Centro de Comando.</div>';
@@ -388,9 +478,9 @@ function textoTarefa(u) {
 
 function montarInfo() {
   const sel = UI.selecao, T = J.times[0], F = FACCOES[T.faccao];
-  if (!sel.length) return `<div class="titulo">${F.nome} — ${ERAS[T.era - 1].nome}</div><div class="mu">
-    Comece como no Age of Empires: faça operários no ${F.predios.hq} (tecla H, depois Q), mande coletar biomassa 🍄 e ferro ⛓️,
-    construa ${F.predios.casa}s antes de travar a população e avance de era. Arraste para selecionar; clique direito dá as ordens.</div>`;
+  if (!sel.length) return `<div class="titulo">${F.nome}</div><div class="mu">
+    Comece fazendo operários no ${F.predios.hq} (tecla H, depois Q), mande coletar biomassa 🍄 e ferro ⛓️,
+    construa ${F.predios.casa}s antes de travar a população e levante um ${F.predios.quartel} para treinar tropas. Arraste para selecionar; clique direito dá as ordens.</div>`;
   if (sel.length > 1) {
     const cont = {};
     for (const s of sel) { const n = s.tipo === 'p' ? J.nomePredio(s) : J.nomeUnidade(s); cont[n] = (cont[n] || 0) + 1; }
@@ -400,19 +490,20 @@ function montarInfo() {
   const dono = s.time === 0 ? '' : ` <span style="color:${FACCOES[J.times[s.time].faccao].cor}">(inimigo)</span>`;
   const arm = (a) => `<span>Armadura <b>${a[0]}/${a[1]}</b></span>`;
   if (s.tipo === 'u') {
-    let h = `<div class="titulo">${J.nomeUnidade(s)}${dono}</div><div class="stats"><span>Vida <b data-hp="${s.id}"></b></span>${arm(s.arm)}<span>Velocidade <b>${s.vel.toFixed(1)}</b></span><span>Visão <b>${s.visao}</b></span>`;
+    let h = icone(J.times[s.time].faccao, s.chave === 'veiculo' ? 'chassi_' + s.design.chassis : s.chave, 84, 'retrato') + `<div class="titulo">${J.nomeUnidade(s)}${dono}</div><div class="stats"><span>Vida <b data-hp="${s.id}"></b></span>${arm(s.arm)}<span>Velocidade <b>${s.vel.toFixed(1)}</b></span><span>Visão <b>${s.visao}</b></span>`;
     if (s.arma) {
       const bon = Object.entries(s.arma.bonus || {}).map(([c, v]) => `+${v} vs ${c}`).join(', ');
       h += `<span>Ataque <b>${s.arma.dano}</b>${bon ? ` (${bon})` : ''}</span><span>Alcance <b>${s.arma.alcance}</b></span>`;
     }
     h += '</div>';
+    if (PAPEIS[s.chave]) h += `<div class="mu" style="margin-top:4px">${PAPEIS[s.chave]}</div>`;
     if (s.chave === 'veiculo') h += `<div class="mu" style="margin-top:4px">Arma ${s.arma.nome} · módulo ${MODULOS[s.design.modulo].nome}</div>`;
     if (s.time === 0) h += `<div style="margin-top:6px">${textoTarefa(s)}${s.chave === 'operario' ? ` · carga: <b data-carga></b>` : ''}</div>`;
     if (s.invisivel) h += `<div class="mu" style="margin-top:4px">Invisível ao inimigo, a não ser bem de perto ou junto a torres.</div>`;
     return h;
   }
   const d = PREDIOS[s.chave];
-  let h = `<div class="titulo">${J.nomePredio(s)}${dono}</div><div class="stats"><span>Vida <b data-hp="${s.id}"></b></span>${arm(s.arm)}`;
+  let h = icone(J.times[s.time].faccao, s.chave, 84, 'retrato') + `<div class="titulo">${J.nomePredio(s)}${dono}</div><div class="stats"><span>Vida <b data-hp="${s.id}"></b></span>${arm(s.arm)}`;
   if (d.pop) h += `<span>População <b>+${d.pop}</b></span>`;
   if (s.arma) h += `<span>Ataque <b>${s.arma.dano}</b></span><span>Alcance <b>${s.arma.alcance}</b></span>`;
   if (s.chave === 'fazenda' && s.pronto) h += `<span>Biomassa restante <b data-comida></b></span>`;
@@ -455,11 +546,17 @@ const TUTO = [
   { txt: () => 'Arraste para selecionar os operários e dê <b>clique direito</b> nos fungos 🍄 para coletar biomassa.', ok: () => J.unidades.some(u => u.time === 0 && u.ordens[0] && u.ordens[0].tipo === 'coletar') },
   { txt: () => `Com operários selecionados, aperte <b>Q</b> para construir uma ${FACCOES[J.times[0].faccao].predios.casa} (+5 de população).`, ok: () => J.predios.some(p => p.time === 0 && p.chave === 'casa') },
   { txt: () => 'Mande alguns operários ao ferro ⛓️ (as agulhas marrons). Aperte <b>.</b> para achar quem está parado.', ok: () => J.unidades.some(u => u.time === 0 && u.ordens[0] && u.ordens[0].rec === 'ferro') },
-  { txt: () => `Construa um Depósito (<b>W</b>) perto do ferro e uma Estufa (<b>E</b>). Com 2 prédios, avance de era no ${FACCOES[J.times[0].faccao].predios.hq}.`, ok: () => J.times[0].era >= 2 || J.avancando(0) },
+  { txt: () => `Construa um Depósito (<b>W</b>) perto do ferro e uma Estufa (<b>E</b>). Depois um ${FACCOES[J.times[0].faccao].predios.quartel} (<b>T</b>) para treinar soldados.`, ok: () => J.times[0].era >= 2 },
 ];
 function tutorial() {
   const el = $('tuto'), T = J.times[0];
   while (UI.tuto < TUTO.length && TUTO[UI.tuto].ok()) UI.tuto++;
+  // dicas de momento, uma vez cada: população cheia e primeira onda inimiga
+  if (!UI.vistas) UI.vistas = {};
+  const extra = (k, cond, txt) => { if (!UI.vistas[k] && cond) { UI.vistas[k] = 1; UI.dicaExtra = { txt, ate: J.t + 10 }; } };
+  extra('pop', J.predios.some(p => p.time === 0 && p.esperandoCasa), `População cheia! Selecione operários e aperte <b>Q</b> para construir ${FACCOES[T.faccao].predios.casa}s.`);
+  extra('onda', J.eventos.some(e => e.txt.startsWith('Radar')), 'Ataque chegando! Aperte <b>Espaço</b> para ver onde, selecione suas tropas e dê clique direito nos inimigos.');
+  if (UI.dicaExtra && J.t < UI.dicaExtra.ate) { if (el.dataset.i !== 'x' + UI.dicaExtra.ate) { el.dataset.i = 'x' + UI.dicaExtra.ate; el.innerHTML = '⚠️ ' + UI.dicaExtra.txt; } el.style.opacity = '1'; return; }
   const vis = !J.fim && J.t < 600 && UI.tuto < TUTO.length;
   if (!vis) { if (el.style.opacity !== '0') el.style.opacity = '0'; return; }
   if (el.dataset.i !== String(UI.tuto)) { el.dataset.i = UI.tuto; el.innerHTML = '💡 ' + TUTO[UI.tuto].txt(); }
@@ -502,7 +599,17 @@ function tocarSom(tipo, e, sempre) {
   else if (tipo === 'predio') ruido(1.2, 0.16, 250);
   else if (tipo === 'pronto' && e.time === 0) bip(520, 0.12, 'triangle', 0.05, 1.5);
   else if (tipo === 'era' && e.time === 0) { bip(392, 0.25, 'triangle', 0.06); setTimeout(() => bip(523, 0.25, 'triangle', 0.06), 220); setTimeout(() => bip(659, 0.4, 'triangle', 0.06), 440); }
+  else if (tipo === 'pesquisa' && e.time === 0) { bip(523, 0.1, 'sine', 0.05); setTimeout(() => bip(784, 0.1, 'sine', 0.05), 100); setTimeout(() => bip(1047, 0.25, 'sine', 0.05), 200); }
+  else if (tipo === 'nova' && e.time === 0) { if (e.chave === 'operario') { bip(660, 0.07, 'triangle', 0.05, 1.2); setTimeout(() => bip(880, 0.09, 'triangle', 0.05, 1.2), 90); } else { bip(196, 0.18, 'sawtooth', 0.04, 1.1); setTimeout(() => bip(294, 0.22, 'sawtooth', 0.04), 150); } }
   else if (tipo === 'alerta') { bip(700, 0.15, 'square', 0.04); setTimeout(() => bip(700, 0.15, 'square', 0.04), 220); }
+}
+// "voz" curta sintetizada ao selecionar, como a resposta das unidades no AoE: operário agudo, tropa grave; robôs com timbre quadrado
+function somSelecao(e) {
+  if (!UI.somLigado || !e) return;
+  const robo = J.times[e.time].faccao === 'robos', onda = robo ? 'square' : 'triangle', vol = robo ? 0.025 : 0.045;
+  const base = e.tipo === 'p' ? 330 : e.chave === 'operario' ? 520 : e.classe === 'veiculo' || e.chave === 'veiculo' ? 150 : 240;
+  const notas = e.tipo === 'p' ? [1] : [1, 1.26, 0.94].slice(0, 2 + (Math.random() < 0.5 ? 1 : 0));
+  notas.forEach((n, i) => setTimeout(() => bip(base * n * (0.97 + Math.random() * 0.06), 0.06 + Math.random() * 0.03, onda, vol, 1.08), i * 75));
 }
 function somUi(t) {
   if (t === 'sel') bip(880, 0.05, 'sine', 0.03);
