@@ -2,6 +2,11 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"29b537f",
+"2026-12-22",
+"v28 (bloco 18): passe no caminho de quem corre, recebedor vai na bola e condução mais colada no pé (pedido do Thales)"
+],
+[
 "d6f7499",
 "2026-12-21",
 "v28 (bloco 17, só medição): sonda nova mede a bola sem dono (bola dividida e pingue-pongue entre jogadores)"

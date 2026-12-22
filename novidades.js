@@ -113,6 +113,11 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "prancheta-fc",
+    "v28 (bloco 18): passe no caminho de quem corre, recebedor vai na bola e condução mais colada no pé (pedido do Thales)"
+   ],
+   [
+    "2026-12-22",
+    "prancheta-fc",
     "Jogadores sem a bola param de ir e voltar: quem pressiona e quem cobre mantêm o papel, passes certos sobem para 73% e o jogo ganha mais chutes"
    ],
    [
