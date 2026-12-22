@@ -8,7 +8,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- celular: app instalável e toque (celular.js, sw.js). Manter estas linhas ao trocar a versão do jogo. -->
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#24121a">
+<link rel="apple-touch-icon" href="icones/castelos-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Castelos">
+<script src="celular.js" defer></script>
 <title>Castelos do Oriente v53.1</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Lilita+One&family=Bungee&family=Luckiest+Guy&family=Shrikhand&family=Potta+One&family=Fredoka:wght@500;700&family=Cinzel+Decorative:wght@700&family=Chewy&family=Bowlby+One&display=swap">
 <style>
@@ -6394,6 +6398,7 @@ carecas demais · deformações · montarias cortadas · texto cortado · elemen
 [2026-11-17] [ChatGPT] v27: cabeças afinadas (crânio do Colosso −60%, máscara mantida), símbolo africano trocado pela máscara dourada, contornos de personagens reduzidos pela metade exceto olhos/bocas, pernas do leopardo conectadas e Agojie montada mais colorida, joias adicionadas a unidades de maior custo.
 [2026-11-17] [ChatGPT] v28: emblema árabe de burqa com olhos visíveis; corrigido erro de inicialização por referência à montaria antes de MOBILE_SPEC.
 [2026-11-17] [ChatGPT] v29: corrigida falha de renderização causada pelo proxy de contorno; atribuição de espessura agora usa o contexto canvas original.
+[2026-12-22] [Claude] versão de celular: app instalável, funciona sem internet, arrastar carta com o dedo, botão voltar e menus que cabem na tela. Tudo em celular.js e sw.js, ligados por 4 linhas no <head> (não tirar ao trocar de versão); regras e arte iguais.
 [2026-12-20] [Claude] v53.1: vitória na Batalha rápida também conta para o castelo atual do Arcade (3 vitórias = próximo castelo).
 [2026-12-20] [Claude] v53: rework visual completo. Tropas 3D fofas e cabeçudas (estilo Ragnarok) feitas no Blender, 56 tropas com 12 quadros e cor do time por máscara (fúria = olho inteiro vermelho); tela inicial pintada; cartas, deck e loja novos; 14 arenas com paisagem pintada, muros entre pistas com material próprio, céu animado; 14 castelos do Blender com rachaduras pela vida; emblemas das 4 facções do Blender; efeitos de golpe, faíscas e poeira; desempenho: lava em canvas à parte, expressões 3D sem cópias, fundo da partida montado no menu. Regras, dano, vida, mana, IA, cartas e salvamento iguais à v52. Testes: ensaio Node (partidas e telas, 0 erros) e navegador embutido (15 arenas, 820×560 e 1600×900). Pendente: medir quadros por segundo numa partida inteira no navegador.
 </script>
