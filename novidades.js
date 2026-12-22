@@ -19,6 +19,16 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "estudio-gabriel",
+    "Estúdio do Gabriel 1.3: sons gravados de verdade (piano de cauda e bateria acústica, domínio público), kit Acústico gravado, escolha de peça gravada no piano roll e reverb de sala"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
+    "Estúdio do Gabriel 1.2: piano roll como no Ableton (dois cliques no clipe MIDI), escolha de amostra para cada peça da bateria e mudança de tom e escala nas notas dos sintetizadores"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
     "Estúdio do Gabriel 1.1: os plugins do Thales (SawBass, Key Rack, Squelchy Feels, Pulso Gate, Key BPM Meter, Roda Camelot, Espelho de Referência), 345 loops novos, menu do botão direito e pistas Bateria, Baixo, Melodia e Extra"
    ],
    [
@@ -124,16 +134,6 @@ window.NOVIDADES=[
     "2026-12-22",
     "prancheta-fc",
     "v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
-   ],
-   [
-    "2026-12-22",
-    "estudio-gabriel",
-    "Estúdio do Gabriel 1.3: sons gravados de verdade (piano de cauda e bateria acústica, domínio público), kit Acústico gravado, escolha de peça gravada no piano roll e reverb de sala"
-   ],
-   [
-    "2026-12-22",
-    "estudio-gabriel",
-    "Estúdio do Gabriel 1.2: piano roll como no Ableton (dois cliques no clipe MIDI), escolha de amostra para cada peça da bateria e mudança de tom e escala nas notas dos sintetizadores"
    ],
    [
     "2026-12-22",
@@ -369,7 +369,7 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "tita-2045",
-    "--nome"
+    "Titã 2045: três facções para escolher, tecnologia que avança pelos prédios e unidades com visual novo"
    ]
   ]
  }
