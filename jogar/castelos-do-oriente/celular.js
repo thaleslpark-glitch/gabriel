@@ -24,12 +24,15 @@ html.cel #hand .card.cel-indo{opacity:.3}
 #cel-nova{top:max(8px,env(safe-area-inset-top))}
 #cel-deite{top:26%;display:none;width:min(300px,84vw);z-index:9}
 #cel-tela{min-width:48px;min-height:40px;border:2px solid #b8862e;border-radius:20px;background:#24121ae0;color:#fff4dc;font-size:19px;line-height:1}
+html.cel #deck #coll .citem .indeck::after{content:none!important}
 @media (orientation:portrait){
   html.cel.cel-jogo #cel-deite{display:block}
   html.cel .hpv48 .hpP{display:none}
   html.cel #bar{gap:4px;padding-left:4px;padding-right:4px}
   html.cel #manaBox{width:66px}html.cel #orb{width:54px;height:54px;font-size:26px}
   html.cel #next{width:62px;overflow:hidden}
+  html.cel #deck .back{flex:none;min-width:0;padding-left:12px!important;padding-right:12px!important;white-space:nowrap}
+  html.cel #deck .plv .pxp{display:none}
 }
 @media (orientation:landscape) and (max-height:500px){
   html.cel #modal .box{padding:12px 18px!important}
@@ -46,6 +49,19 @@ html.cel #hand .card.cel-indo{opacity:.3}
   html.cel #menu .arc53{min-height:62px;padding:5px 16px!important}
   html.cel #menu .par53 button,html.cel #menu .tres53 button{min-height:44px;padding:4px 6px!important}
   html.cel #menu .fim53 button{min-height:44px;padding-top:2px!important;padding-bottom:2px!important}
+  html.cel #deck .ph.dh{padding-top:4px;padding-bottom:4px}
+  html.cel #deck .dstage{padding:6px}
+  html.cel #deck #pedestals{--cw:min(calc((52vw - 40px)/5),calc((100dvh - 118px)*5/14));grid-template-columns:repeat(5,var(--cw))!important;gap:6px 5px!important;width:auto!important;max-width:none!important;margin:0 auto!important}
+  html.cel #deck .ped,html.cel #deck .ped .fig{width:var(--cw)!important}
+  html.cel #deck .ped .fig{height:calc(var(--cw)*1.4)!important}
+  html.cel #deck #pedestals{align-content:center}html.cel #deck .ped{align-self:start}
+  html.cel #deck .ped .pname{transform:translateY(-4px);font-size:clamp(10px,1.45vw,13px)}
+  html.cel #deck .ctitle{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:4px 10px;margin:0;align-items:center}
+  html.cel #deck .ctitle>b,html.cel #dFound{display:none}
+  html.cel #dAvg{grid-area:2/1/3/3;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.cel #deck .dtools{grid-area:1/2;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+  html.cel #deck .dtools .tbtn{white-space:nowrap;padding-left:clamp(6px,1.6vw,14px)!important;padding-right:clamp(6px,1.6vw,14px)!important;font-size:clamp(12px,1.75vw,15px)!important}
+  html.cel #coll{padding-top:6px}
 }`;
   document.head.append(css);
   if (toque) document.documentElement.classList.add('cel');
