@@ -123,6 +123,16 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "prancheta-fc",
+    "v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
+    "Estúdio do Gabriel 1.2: piano roll como no Ableton (dois cliques no clipe MIDI), escolha de amostra para cada peça da bateria e mudança de tom e escala nas notas dos sintetizadores"
+   ],
+   [
+    "2026-12-22",
+    "prancheta-fc",
     "v28 (bloco 21): goleiro anda com a bola na mão e repõe com A/D (chute de goleiro), S (mão rasteiro), C (mão alto) e X (larga e sai jogando);…"
    ],
    [

@@ -2,6 +2,11 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"c7707ff",
+"2026-12-22",
+"v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
+],
+[
 "1d245de",
 "2026-12-22",
 "v28 (bloco 21): conserta a sonda-v28h (faltava um ponto e vírgula)"
