@@ -336,7 +336,6 @@ function atualizarHud() {
   const travado = J.predios.some(p => p.time === 0 && p.esperandoCasa);
   pop.classList.toggle('pisca', travado); pop.title = travado ? 'População cheia: construa Habitações' : '';
   atualizarObjetivo(T);
-  const av = J.predios.find(p => p.time === 0 && p.fila[0] && p.fila[0].era);
   $('hEra').textContent = FACCOES[T.faccao].nome + ' · tecnologia ' + T.era + '/4';
   const s = Math.floor(J.t); $('hTempo').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${UI.velocidade !== 1 ? ` ×${UI.velocidade}` : ''}`;
   $('eventos').innerHTML = J.eventos.filter(e => J.t - e.t < 8).map(e => `<div class="${e.alerta ? 'alerta' : ''}" style="opacity:${Math.min(1, 8 - (J.t - e.t))}">${e.txt}</div>`).join('');
@@ -352,7 +351,7 @@ function atualizarHud() {
   }
 }
 
-// objetivo na barra de cima: o que falta para a próxima era
+// objetivo na barra de cima: o próximo prédio que libera tropas
 function atualizarObjetivo(T) {
   // sem eras: o objetivo aponta o próximo prédio-chave que libera tropas novas
   const el = $('hObj'), F = FACCOES[T.faccao], n = T.era + 1;
@@ -399,7 +398,7 @@ function painelComandos() {
   const ops = meusOperarios(), tropas = minhasUnidades().filter(u => u.chave !== 'operario');
   const p = sel.length === 1 && sel[0].tipo === 'p' && sel[0].time === 0 ? sel[0] : null;
   const recs = LISTA_REC.map(r => Math.floor(T.rec[r] / 5)).join(',');
-  const ass = sel.map(s => s.id).join(',') + '|' + recs + '|' + T.era + '|' + Object.keys(T.pesq).length + '|' + (p ? p.pronto + ':' + p.fila.length : '') + '|' + UI.construindo + '|' + J.predios.filter(x => x.time === 0 && x.pronto).length + '|' + J.avancando(0);
+  const ass = sel.map(s => s.id).join(',') + '|' + recs + '|' + T.era + '|' + Object.keys(T.pesq).length + '|' + (p ? p.pronto + ':' + p.fila.length : '') + '|' + UI.construindo + '|' + J.predios.filter(x => x.time === 0 && x.pronto).length;
   if (ass === UI.assCmd) return;
   UI.assCmd = ass;
   let h = '';
@@ -422,11 +421,6 @@ function painelComandos() {
       h += botao(teclas[i++], icone(T.faccao, c) + F.unidades[c], textoCusto(u.custo), `data-prod="${c}"`, !okEra ? J.requerNivel(0, u.era) : !okPq ? 'Requer pesquisa: Camuflagem óptica' : (PAPEIS[c] || ''), !okEra || !okPq || !J.pode(0, u.custo), !okEra);
     }
     if (p.chave === 'fabrica') h += botao(teclas[i++], 'Produzir veículo', textoCusto(J.statsUnidade(0, 'veiculo', UI.design).custo), 'data-acao="veiculo"', 'Monte o veículo no painel do meio', !J.pode(0, J.statsUnidade(0, 'veiculo', UI.design).custo));
-    if (false) { // sem avanço de eras
-      const r = J.requisitoEra(0), prox = ERAS[T.era];
-      const falta = r.tem < r.precisa ? `Precisa de ${r.precisa} destes prédios prontos: ${r.tipos.map(c => F.predios[c]).join(', ')}` : '';
-      h += botao(teclas[i++], `Avançar: ${prox.nome}`, textoCusto(prox.custo), 'data-era="1"', falta || `${prox.tempo}s`, !!falta || J.avancando(0) || !J.pode(0, prox.custo));
-    }
     for (const [k, pq] of Object.entries(PESQUISAS)) {
       if (pq.predio !== p.chave || T.pesq[k] || J.pesquisando(0, k)) continue;
       const okEra = T.era >= pq.era, okReq = !pq.req || T.pesq[pq.req];
@@ -438,7 +432,6 @@ function painelComandos() {
   el.querySelectorAll('[data-construir]').forEach(b => b.onclick = () => { UI.construindo = b.dataset.construir; UI.modo = null; dica(`${F.predios[UI.construindo]}: clique no mapa${UI.construindo === 'muralha' ? ' e arraste' : ''} (Shift coloca vários, botão direito cancela)`); });
   el.querySelectorAll('[data-prod]').forEach(b => b.onclick = () => { if (J.enfileirar(p, { chave: b.dataset.prod })) somUi('ok'); else somUi('erro'); });
   el.querySelectorAll('[data-pesq]').forEach(b => b.onclick = () => { if (J.enfileirar(p, { pesquisa: b.dataset.pesq })) somUi('ok'); });
-  el.querySelectorAll('[data-era]').forEach(b => b.onclick = () => { if (J.enfileirar(p, { era: T.era + 1 })) somUi('ok'); });
   el.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => {
     const a = b.dataset.acao, minhas = minhasUnidades();
     if (a === 'parar') minhas.forEach(u => { J.largarFazenda(u); u.ordens = []; u.caminho = []; u.alvo = null; u.col = null; u.guarda = { x: u.x, y: u.y }; });
@@ -453,7 +446,7 @@ function painelComandos() {
 function painelInfo() {
   const sel = UI.selecao, T = J.times[0], el = $('info');
   const p = sel.length === 1 && sel[0].tipo === 'p' ? sel[0] : null;
-  const ass = sel.map(s => s.id + ':' + (s.ordens ? (s.ordens[0] || {}).tipo : '')).join(',') + '|' + (p ? p.fila.map(f => f.chave || f.pesquisa || f.era).join(',') + p.pronto + p.esperandoCasa : '') + '|' + Object.keys(T.pesq).join(',') + '|' + JSON.stringify(UI.design) + '|' + T.era;
+  const ass = sel.map(s => s.id + ':' + (s.ordens ? (s.ordens[0] || {}).tipo : '')).join(',') + '|' + (p ? p.fila.map(f => f.chave || f.pesquisa).join(',') + p.pronto + p.esperandoCasa : '') + '|' + Object.keys(T.pesq).join(',') + '|' + JSON.stringify(UI.design) + '|' + T.era;
   if (ass !== UI.assinatura) { UI.assinatura = ass; el.innerHTML = montarInfo(); ligarInfo(); }
   for (const s of sel) { const h = el.querySelector(`[data-hp="${s.id}"]`); if (h) h.textContent = `${Math.ceil(s.hp)}/${s.hpMax}`; }
   if (p && p.fila.length) { const pr = el.querySelector('.fila .it .prog'); if (pr) pr.style.width = (100 * (p.prod ? p.prod.t : 0) / p.fila[0].tempo) + '%'; }
@@ -464,7 +457,6 @@ function painelInfo() {
 
 function nomeItem(f) {
   const F = FACCOES[J.times[0].faccao];
-  if (f.era) return ERAS[f.era - 1].nome;
   if (f.pesquisa) return PESQUISAS[f.pesquisa].nome;
   if (f.chave === 'veiculo') return F.chassis[f.design.chassis];
   return F.unidades[f.chave];
@@ -598,7 +590,7 @@ function tocarSom(tipo, e, sempre) {
   else if (tipo === 'morte') ruido(0.3, 0.07, 500);
   else if (tipo === 'predio') ruido(1.2, 0.16, 250);
   else if (tipo === 'pronto' && e.time === 0) bip(520, 0.12, 'triangle', 0.05, 1.5);
-  else if (tipo === 'era' && e.time === 0) { bip(392, 0.25, 'triangle', 0.06); setTimeout(() => bip(523, 0.25, 'triangle', 0.06), 220); setTimeout(() => bip(659, 0.4, 'triangle', 0.06), 440); }
+  else if (tipo === 'nivel' && e.time === 0) { bip(392, 0.25, 'triangle', 0.06); setTimeout(() => bip(523, 0.25, 'triangle', 0.06), 220); setTimeout(() => bip(659, 0.4, 'triangle', 0.06), 440); }
   else if (tipo === 'pesquisa' && e.time === 0) { bip(523, 0.1, 'sine', 0.05); setTimeout(() => bip(784, 0.1, 'sine', 0.05), 100); setTimeout(() => bip(1047, 0.25, 'sine', 0.05), 200); }
   else if (tipo === 'nova' && e.time === 0) { if (e.chave === 'operario') { bip(660, 0.07, 'triangle', 0.05, 1.2); setTimeout(() => bip(880, 0.09, 'triangle', 0.05, 1.2), 90); } else { bip(196, 0.18, 'sawtooth', 0.04, 1.1); setTimeout(() => bip(294, 0.22, 'sawtooth', 0.04), 150); } }
   else if (tipo === 'alerta') { bip(700, 0.15, 'square', 0.04); setTimeout(() => bip(700, 0.15, 'square', 0.04), 220); }

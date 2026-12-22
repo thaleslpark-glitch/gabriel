@@ -2,6 +2,16 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"06050e7",
+"2026-12-22",
+"Novo gráfico PC Ultra: grama, luz, sombras e uniformes mais bonitos, feito com o Opus 5.6"
+],
+[
+"c7707ff",
+"2026-12-22",
+"v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
+],
+[
 "1d245de",
 "2026-12-22",
 "v28 (bloco 21): conserta a sonda-v28h (faltava um ponto e vírgula)"
@@ -285,6 +295,16 @@ window.VERSOES={
 ]
 ],
 "contato-hostil-jogo": [
+[
+"ee3652b",
+"2026-12-22",
+"Aviso de \"Faltam 30 segundos\" bem visível na tela (auditoria do Opus 5.6)"
+],
+[
+"c05f743",
+"2026-12-22",
+"Missões com relógio de 2 a 4 min, MOBA mais rápido, mísseis do helicóptero de longe e matriz que não cai mais sozinha (auditoria do Opus 5.6)"
+],
 [
 "81c17c2",
 "2026-12-20",
@@ -589,6 +609,11 @@ window.VERSOES={
 ]
 ],
 "apostas-inteligentes": [
+[
+"bead143",
+"2026-12-22",
+"Gerais: só chamada direta à API de odds, sem proxy de terceiros"
+],
 [
 "40436e6",
 "2026-12-19",

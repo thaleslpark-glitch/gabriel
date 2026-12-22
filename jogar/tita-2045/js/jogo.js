@@ -1,5 +1,5 @@
 // Núcleo do jogo (regras do Age of Empires, tema Outlive): recursos, operários,
-// construção, população, eras, produção, pesquisas, combate e visão.
+// construção, população, nível tecnológico, produção, pesquisas, combate e visão.
 'use strict';
 
 const somarCusto = (...cs) => { const r = {}; for (const c of cs) for (const k in c) r[k] = (r[k] || 0) + c[k]; return r; };
@@ -168,13 +168,6 @@ class Jogo {
   }
   // texto do que falta para liberar o nível n (o prédio-chave)
   requerNivel(time, n) { return 'Requer ' + FACCOES[this.times[time].faccao].predios[PREDIO_NIVEL[n]]; }
-  requisitoEra(time) {
-    const T = this.times[time];
-    const tipos = CONTA_ERA.filter(c => PREDIOS[c].era === T.era);
-    const tem = tipos.filter(c => this.temPredio(time, c)).length;
-    return { precisa: Math.min(2, tipos.length), tem, tipos };
-  }
-  avancando(time) { return this.predios.some(p => p.time === time && p.fila.some(f => f.era)); }
   pesquisando(time, chave) { return this.predios.some(p => p.time === time && p.fila.some(f => f.pesquisa === chave)); }
   atualizarPop() {
     for (const T of this.times) { T.pop = 0; T.popMax = 0; }
@@ -207,11 +200,7 @@ class Jogo {
     const T = this.times[p.time];
     if (!p.pronto || p.fila.length >= 15) return false;
     let custo, tempo;
-    if (item.era) {
-      if (item.era !== T.era + 1 || this.avancando(p.time) || p.chave !== 'hq') return false;
-      const r = this.requisitoEra(p.time); if (r.tem < r.precisa) return false;
-      custo = ERAS[item.era - 1].custo; tempo = ERAS[item.era - 1].tempo;
-    } else if (item.pesquisa) {
+    if (item.pesquisa) {
       const pq = PESQUISAS[item.pesquisa];
       if (T.pesq[item.pesquisa] || this.pesquisando(p.time, item.pesquisa) || T.era < pq.era || pq.predio !== p.chave) return false;
       if (pq.req && !T.pesq[pq.req]) return false;
@@ -311,11 +300,7 @@ class Jogo {
         p.prod.t += v;
         if (p.prod.t >= it.tempo) {
           p.fila.shift(); p.prod = null;
-          if (it.era) {
-            T.era = it.era;
-            this.evento(p.time, `Avançamos para a ${ERAS[it.era - 1].nome}!`, p);
-            this.som && this.som('era', p, true);
-          } else if (it.pesquisa) {
+          if (it.pesquisa) {
             T.pesq[it.pesquisa] = true; this.aplicarPesquisas(p.time);
             this.evento(p.time, `Pesquisa concluída: ${PESQUISAS[it.pesquisa].nome}`, p);
             this.som && this.som('pesquisa', p, true);
@@ -604,7 +589,7 @@ class Jogo {
   concluir(p) {
     p.pronto = true; p.progresso = 1; p.hp = Math.max(p.hp, p.hpMax * 0.98);
     const nv = NIVEL_DO_PREDIO[p.chave], Tn = this.times[p.time];
-    if (nv && Tn.era < nv) { Tn.era = nv; this.evento(p.time, `${FACCOES[Tn.faccao].predios[p.chave]} pronto: novas tropas e pesquisas liberadas!`, p); }
+    if (nv && Tn.era < nv) { Tn.era = nv; this.evento(p.time, `${FACCOES[Tn.faccao].predios[p.chave]} pronto: novas tropas e pesquisas liberadas!`, p); this.som && this.som('nivel', p, true); }
     if (p.chave !== 'muralha') this.evento(p.time, `${this.nomePredio(p)} pronto`, p);
     this.som && this.som('pronto', p);
   }

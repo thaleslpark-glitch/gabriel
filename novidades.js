@@ -19,6 +19,16 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "estudio-gabriel",
+    "Estúdio do Gabriel 1.3: sons gravados de verdade (piano de cauda e bateria acústica, domínio público), kit Acústico gravado, escolha de peça gravada no piano roll e reverb de sala"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
+    "Estúdio do Gabriel 1.2: piano roll como no Ableton (dois cliques no clipe MIDI), escolha de amostra para cada peça da bateria e mudança de tom e escala nas notas dos sintetizadores"
+   ],
+   [
+    "2026-12-22",
+    "estudio-gabriel",
     "Estúdio do Gabriel 1.1: os plugins do Thales (SawBass, Key Rack, Squelchy Feels, Pulso Gate, Key BPM Meter, Roda Camelot, Espelho de Referência), 345 loops novos, menu do botão direito e pistas Bateria, Baixo, Melodia e Extra"
    ],
    [
@@ -58,6 +68,11 @@ window.NOVIDADES=[
   "itens": [
    [
     "2026-12-22",
+    "site-do-gabriel",
+    "Site do Gabriel: visual novo com quatro personagens originais, um mundo para cada humor, esferas que filtram os projetos e capas desenhadas (feito com o Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
     "limpeza",
     "Limpeza 1.0 para baixar: oito abas, Destravar sem congelar o que está em uso, música com prioridade, Modo Ableton, desinstalar com sobras e lixeira de 7 dias, limpeza com Analisar antes e Voltar ao normal"
    ],
@@ -90,6 +105,16 @@ window.NOVIDADES=[
   "nome": "Contato Hostil",
   "itens": [
    [
+    "2026-12-22",
+    "contato-hostil",
+    "Contato Hostil: transporte com mais tempo, missões 20 a 22 com ondas mais bem distribuídas, bônus por trocar de veículo e matriz que não cai mais sozinha (auditoria do Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
+    "contato-hostil",
+    "Aviso de \"Faltam 30 segundos\" bem visível na tela (auditoria do Opus 5.6)"
+   ],
+   [
     "2026-12-20",
     "contato-hostil",
     "Contato Hostil: ícone de Exército corrigido no Windows 10, tela mais limpa (aviso de rearme e rótulos) e operários contornando os prédios"
@@ -120,6 +145,16 @@ window.NOVIDADES=[
   "id": "prancheta",
   "nome": "Prancheta FC",
   "itens": [
+   [
+    "2026-12-22",
+    "prancheta-fc",
+    "Prancheta FC: novo gráfico PC Ultra, com grama, luz, sombras e uniformes mais bonitos, e maqueiros que carregam a maca melhor em todos os gráficos (feito com o Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
+    "prancheta-fc",
+    "v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
+   ],
    [
     "2026-12-22",
     "prancheta-fc",
@@ -273,6 +308,11 @@ window.NOVIDADES=[
   "nome": "Apostas",
   "itens": [
    [
+    "2026-12-22",
+    "apostas-gerais",
+    "Apostas Gerais: sua chave vai direto para a API de odds, sem passar por serviço de terceiros (auditoria do Opus 5.6)"
+   ],
+   [
     "2026-12-19",
     "apostas-focadas",
     "Apostas Focadas: 5 apostas prontas na tela inicial e custo em créditos"
@@ -354,7 +394,12 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "tita-2045",
-    "--nome"
+    "Titã 2045: ajuda corrigida, agora explica que a tecnologia avança pelos prédios (auditoria do Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
+    "tita-2045",
+    "Titã 2045: três facções para escolher, tecnologia que avança pelos prédios e unidades com visual novo"
    ]
   ]
  }
