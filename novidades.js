@@ -148,6 +148,11 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "prancheta-fc",
+    "Prancheta FC: novo gráfico PC Ultra, com grama, luz, sombras e uniformes mais bonitos, e maqueiros que carregam a maca melhor em todos os gráficos (feito com o Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
+    "prancheta-fc",
     "v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
    ],
    [

@@ -2,6 +2,11 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"06050e7",
+"2026-12-22",
+"Novo gráfico PC Ultra: grama, luz, sombras e uniformes mais bonitos, feito com o Opus 5.6"
+],
+[
 "c7707ff",
 "2026-12-22",
 "v28 (bloco 22): maqueiros com corpo de jogador e roupa de médico, rede que amortece, bola que sai é buscada, replay do lance com câmera…"
