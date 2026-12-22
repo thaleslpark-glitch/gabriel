@@ -198,18 +198,16 @@ function filtrar() {
 }
 // Corte de anime: uma faixa na cor do humor atravessa a tela e a página troca por trás dela.
 const parado = matchMedia('(prefers-reduced-motion: reduce)');
-let pronto = false;
+let pronto = false, troca;
 function corte(clima, fn) {
   if (!pronto || parado.matches) return fn();
   const d = document.createElement('div');
   d.className = 'corte'; if (clima) d.dataset.clima = clima;
-  d.addEventListener('animationend', () => d.remove());
+  document.querySelectorAll('.corte').forEach(x => x.remove());
+  clearTimeout(troca); // cliques seguidos: só o último vale
   document.body.append(d);
-  setTimeout(fn, 230);
-}
-function painel() {
-  document.querySelectorAll('.golpe').forEach(a => a.insertAdjacentHTML('afterbegin', window.ARTE.cena(a.dataset.humor)));
-  document.querySelectorAll('[data-figuras]').forEach(d => { d.innerHTML = d.dataset.figuras.split(' ').map(f => `<div>${window.ARTE.cena(f)}</div>`).join(''); });
+  troca = setTimeout(fn, 230);
+  setTimeout(() => d.remove(), 620);
 }
 function montar() {
   const sem = window.PROJETOS.filter(p => !window.HUMORES.some(h => h.ids.includes(p.id)));
@@ -332,4 +330,4 @@ document.addEventListener('change', e => {
 });
 $('#busca').addEventListener('input', filtrar);
 addEventListener('hashchange', aba);
-painel(); novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); montarNotas(); aba(); pronto = true;
+novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); montarNotas(); aba(); pronto = true;

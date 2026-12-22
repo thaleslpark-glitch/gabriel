@@ -114,4 +114,7 @@
       <g class="eq">${PREDIOS.map((v, i) => `<rect x="${i * 50 + 4}" y="${480 - v}" width="42" height="${v}" fill="${i % 3 ? '#3b2289' : '#5a2fc2'}"/>`).join('')}</g><path d="${luzes}" fill="#35e0e6" opacity=".75"/>`
   };
   window.ARTE = { cena: id => `<svg class="cena" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${MUNDO[id]()}<g class="fig"><g transform="translate(200 0)">${FIG[id](T[id])}</g></g></svg>` };
+  // Este arquivo vem logo depois do topo no HTML: os painéis aparecem antes de o resto carregar.
+  document.querySelectorAll('.golpe').forEach(a => a.insertAdjacentHTML('afterbegin', window.ARTE.cena(a.dataset.humor)));
+  document.querySelectorAll('[data-figuras]').forEach(d => { d.innerHTML = d.dataset.figuras.split(' ').map(f => `<div>${window.ARTE.cena(f)}</div>`).join(''); });
 })();
