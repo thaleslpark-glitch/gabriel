@@ -291,6 +291,16 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"ee3652b",
+"2026-12-22",
+"Aviso de \"Faltam 30 segundos\" bem visível na tela (auditoria do Opus 5.6)"
+],
+[
+"c05f743",
+"2026-12-22",
+"Missões com relógio de 2 a 4 min, MOBA mais rápido, mísseis do helicóptero de longe e matriz que não cai mais sozinha (auditoria do Opus 5.6)"
+],
+[
 "81c17c2",
 "2026-12-20",
 "Ícone de Exército no Windows 10, aviso de rearme só quando falta algo, rótulos sem sobreposição e operários contornando prédios (v=20261220d)"
@@ -594,6 +604,11 @@ window.VERSOES={
 ]
 ],
 "apostas-inteligentes": [
+[
+"bead143",
+"2026-12-22",
+"Gerais: só chamada direta à API de odds, sem proxy de terceiros"
+],
 [
 "40436e6",
 "2026-12-19",

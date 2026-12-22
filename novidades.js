@@ -68,6 +68,11 @@ window.NOVIDADES=[
   "itens": [
    [
     "2026-12-22",
+    "site-do-gabriel",
+    "Site do Gabriel: visual novo com quatro personagens originais, um mundo para cada humor, esferas que filtram os projetos e capas desenhadas (feito com o Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
     "limpeza",
     "Limpeza 1.0 para baixar: oito abas, Destravar sem congelar o que está em uso, música com prioridade, Modo Ableton, desinstalar com sobras e lixeira de 7 dias, limpeza com Analisar antes e Voltar ao normal"
    ],
@@ -99,6 +104,16 @@ window.NOVIDADES=[
   "id": "contato",
   "nome": "Contato Hostil",
   "itens": [
+   [
+    "2026-12-22",
+    "contato-hostil",
+    "Contato Hostil: transporte com mais tempo, missões 20 a 22 com ondas mais bem distribuídas, bônus por trocar de veículo e matriz que não cai mais sozinha (auditoria do Opus 5.6)"
+   ],
+   [
+    "2026-12-22",
+    "contato-hostil",
+    "Aviso de \"Faltam 30 segundos\" bem visível na tela (auditoria do Opus 5.6)"
+   ],
    [
     "2026-12-20",
     "contato-hostil",
@@ -288,6 +303,11 @@ window.NOVIDADES=[
   "nome": "Apostas",
   "itens": [
    [
+    "2026-12-22",
+    "apostas-gerais",
+    "Apostas Gerais: sua chave vai direto para a API de odds, sem passar por serviço de terceiros (auditoria do Opus 5.6)"
+   ],
+   [
     "2026-12-19",
     "apostas-focadas",
     "Apostas Focadas: 5 apostas prontas na tela inicial e custo em créditos"
@@ -366,6 +386,11 @@ window.NOVIDADES=[
   "id": "tita",
   "nome": "Titã 2045",
   "itens": [
+   [
+    "2026-12-22",
+    "tita-2045",
+    "Titã 2045: ajuda corrigida, agora explica que a tecnologia avança pelos prédios (auditoria do Opus 5.6)"
+   ],
    [
     "2026-12-22",
     "tita-2045",
