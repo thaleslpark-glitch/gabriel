@@ -66,7 +66,7 @@ window.DETALHES = {
   'frente-de-batalha': {
     objetivo: 'Construa quartéis que geram tropas e derrube o castelo inimigo antes que derrubem o seu.',
     passos: ['Escolha Fácil, Normal ou Difícil. Você começa com 150 de ouro e ganha 3 por segundo.', 'Arraste uma carta até a grade azul, ou toque na carta e depois na casa.', 'As tropas saem, andam e lutam sozinhas.', 'Toque numa construção para melhorar ou vender.'],
-    dicas: ['Compre o Tesouro cedo: ele dá mais 1 de ouro por segundo.', 'Arqueiro vence Grifo, Mago vence Golem, Grifo vence Mago e Clérigo, Golem derruba construções.', 'Funciona com mouse ou toque. Não tem som e não salva.'],
+    dicas: ['Compre o Tesouro cedo: ele dá mais 1 de ouro por segundo.', 'Arqueiro vence Grifo, Mago vence Golem, Grifo vence Mago e Clérigo, Golem derruba construções.', 'Funciona com mouse ou toque. Não tem som. No site, a partida fica salva no aparelho e dá para instalar na tela inicial.'],
     funciona: ['O computador olha suas tropas e prefere construir o que combate o que você tem.', 'No Difícil ele ganha 30% mais ouro e decide mais rápido. No Fácil, ganha 25% menos.'],
     feito: ['HTML e JavaScript em um arquivo só, sem bibliotecas.', 'Inspirado em Castle Fight.', COM_CLAUDE + ' Feito em 15/12/2026.'],
     git: 'jogar/frente-de-batalha'
