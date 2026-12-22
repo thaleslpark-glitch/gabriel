@@ -106,6 +106,11 @@ window.NOVIDADES=[
   "nome": "Prancheta FC",
   "itens": [
    [
+    "2026-12-22",
+    "prancheta-fc",
+    "Jogadores sem a bola param de ir e voltar: quem pressiona e quem cobre mantêm o papel, passes certos sobem para 73% e o jogo ganha mais chutes"
+   ],
+   [
     "2026-12-21",
     "prancheta-fc",
     "v28 (bloco 6): bicicleta ~1 por partida, eventos raros vivos, testes de comandos com semente fixa"
