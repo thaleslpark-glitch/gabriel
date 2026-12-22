@@ -113,6 +113,11 @@ window.NOVIDADES=[
    [
     "2026-12-22",
     "prancheta-fc",
+    "v28 (bloco 19): maca em etapas e duas macas, lateral virado para o alvo, goleiro abafa mais cedo, chute sempre e passe recebido no caminho…"
+   ],
+   [
+    "2026-12-22",
+    "prancheta-fc",
     "v28 (bloco 18): passe no caminho de quem corre, recebedor vai na bola e condução mais colada no pé (pedido do Thales)"
    ],
    [
