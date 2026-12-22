@@ -35,6 +35,11 @@ code{font-family:Consolas,monospace;font-size:.92em;background:#e9e1fb;padding:.
 .golpe span{font-size:.92rem;line-height:1.35}
 .golpe::before{content:"";height:.5rem;margin:-.8rem -.9rem .4rem;background:var(--c)}
 .g-jogar{--c:var(--laranja)}.g-ag{--c:var(--ciano)}.g-ki{--c:var(--magenta)}
+.humores{grid-template-columns:repeat(4,minmax(0,1fr));max-width:60rem;margin-top:.5rem}
+.g-apostar{--c:var(--magenta)}.g-estudar{--c:var(--ciano)}.g-musica{--c:var(--verde)}
+.golpe[aria-current=true]{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--tinta),0 0 0 4px var(--c)}
+.humor-t{font-family:var(--titulo);font-size:1.1rem;margin:1.2rem 0 0;color:var(--amarelo)}
+@media (max-width:900px){.humores{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .golpe:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--tinta),0 0 0 4px var(--c)}
 .placar{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}
 .placar div{background:#140f2ecc;border:2px solid var(--ciano);padding:.3rem .8rem;display:flex;gap:.5rem;align-items:baseline}

@@ -129,7 +129,7 @@ function novidades() {
     <div class="frentes">${F.map(f => `<div class="frente"><h3>${esc(f.nome)}</h3><ul>${f.itens.slice(0, NOVAS).map(item).join('')}</ul>${f.itens.length > NOVAS ? `<details><summary>Ver mais ${f.itens.length - NOVAS}</summary><ul>${f.itens.slice(NOVAS).map(item).join('')}</ul></details>` : ''}</div>`).join('')}</div>`;
 }
 
-let cat = 'tudo';
+let cat = 'tudo', humor = null;
 // Cartas de categoria: desenho original (sem esferas de anime nenhum).
 const ICON_CAT = {
   apostas: '<rect x="8" y="8" width="32" height="32" rx="6"/><circle cx="17" cy="17" r="2.5"/><circle cx="31" cy="31" r="2.5"/><circle cx="24" cy="24" r="2.5"/>',
@@ -181,23 +181,28 @@ function ki() {
 function filtrar() {
   const termos = limpo($('#busca').value).split(/\s+/).filter(Boolean);
   let n = 0;
-  for (const c of window.CATEGORIAS) {
+  for (const h of window.HUMORES) {
     let nesta = 0;
-    for (const p of window.PROJETOS.filter(p => p.cat === c.id)) {
-      const texto = limpo([p.nome, p.resumo, c.nome, p.estado, p.busca || ''].join(' '));
-      const ok = (cat === 'tudo' || cat === c.id) && termos.every(t => texto.includes(t));
+    for (const p of window.PROJETOS.filter(p => h.ids.includes(p.id))) {
+      const c = window.CATEGORIAS.find(c => c.id === p.cat) || {};
+      const texto = limpo([p.nome, p.resumo, c.nome, h.nome, p.estado, p.busca || ''].join(' '));
+      const ok = (cat === 'tudo' || cat === p.cat) && (!humor || humor === h.id) && termos.every(t => texto.includes(t));
       $('#p-' + p.id).hidden = !ok;
       if (ok) nesta++;
     }
-    $('#c-' + c.id).hidden = !nesta;
+    $('#h-' + h.id).hidden = !nesta;
     n += nesta;
   }
-  $('#novidades').hidden = cat !== 'tudo' || termos.length > 0;
+  document.querySelectorAll('[data-humor]').forEach(a => a.setAttribute('aria-current', a.dataset.humor === humor));
+  $('#ki').hidden = !!humor && humor !== 'apostar';
+  $('#novidades').hidden = cat !== 'tudo' || termos.length > 0 || !!humor;
   $('#conta').innerHTML = n ? `${n} ${n === 1 ? 'projeto' : 'projetos'}` : 'Nada encontrado. <button type="button" id="limpar">Ver tudo</button>';
 }
 function montar() {
-  $('#lista').innerHTML = window.CATEGORIAS.map(c => `<section id="c-${c.id}"><h2><span>${c.nome}</span></h2><p class="sobre">${c.texto}</p>
-    <div class="grade">${window.PROJETOS.filter(p => p.cat === c.id).map(projeto).join('')}</div></section>`).join('');
+  const sem = window.PROJETOS.filter(p => !window.HUMORES.some(h => h.ids.includes(p.id)));
+  if (sem.length) window.HUMORES[2].ids.push(...sem.map(p => p.id));
+  $('#lista').innerHTML = window.HUMORES.map(h => `<section id="h-${h.id}"><h2><span>${h.nome}</span></h2><p class="sobre">${h.texto}</p>
+    <div class="grade">${window.PROJETOS.filter(p => h.ids.includes(p.id)).map(projeto).join('')}</div></section>`).join('');
   pintas(); filtrar();
 }
 
@@ -242,10 +247,11 @@ function aba() {
   for (const x of ABAS) $('#' + x).hidden = $('#topo-' + x).hidden = x !== qual;
   document.querySelectorAll('[data-aba]').forEach(a => a.dataset.aba === qual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.title = { projetos: 'Arena do Gabriel', antigravity: 'Dicas de Antigravity', aprender: 'Aprender do zero' }[qual] + (qual === 'projetos' ? ' | Projetos do Thales' : ' | Arena do Gabriel');
-  const c = window.CATEGORIAS.find(c => c.id === h);
-  if (c) { cat = c.id; $('#busca').value = ''; pintas(); filtrar(); }
+  const c = window.CATEGORIAS.find(c => c.id === h), hu = h.startsWith('quero-') ? h.slice(6) : null;
+  if (c) { cat = c.id; humor = null; $('#busca').value = ''; pintas(); filtrar(); }
+  if (hu && window.HUMORES.some(x => x.id === hu)) { humor = hu; cat = 'tudo'; $('#busca').value = ''; pintas(); filtrar(); }
   if (h.startsWith('p-')) abrirFicha(h.slice(2));
-  const alvo = c ? document.getElementById('c-' + c.id) : /^(g-|p-|ag-|ki$)/.test(h) ? document.getElementById(h) : null;
+  const alvo = c || hu ? document.getElementById('pintas') : /^(g-|p-|ag-|ki$)/.test(h) ? document.getElementById(h) : null;
   if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ behavior: 'smooth' }));
   else requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
 }
@@ -262,12 +268,14 @@ async function copiar(b) {
   avisar('Pedido copiado. Cole no Antigravity com Ctrl+V.');
 }
 document.addEventListener('click', e => {
+  const hb = e.target.closest('[data-humor]');
+  if (hb && hb.dataset.humor === humor) { e.preventDefault(); humor = null; history.replaceState(null, '', '#inicio'); filtrar(); return; }
   const c = e.target.closest('[data-cat]'), b = e.target.closest('[data-pedido]');
   if (c) { cat = c.dataset.cat; document.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', x === c)); filtrar(); }
   else if (b) copiar(b);
   else if (e.target.closest('[data-ficha]')) abrirFicha(e.target.closest('[data-ficha]').dataset.ficha);
   else if (e.target.closest('[data-fechar]') || e.target.id === 'ficha') $('#ficha').close();
-  else if (e.target.id === 'limpar') { cat = 'tudo'; $('#busca').value = ''; pintas(); filtrar(); $('#busca').focus(); }
+  else if (e.target.id === 'limpar') { cat = 'tudo'; humor = null; $('#busca').value = ''; pintas(); filtrar(); $('#busca').focus(); }
 });
 document.addEventListener('input', e => { if (e.target.dataset.odd) ki(); });
 document.addEventListener('change', e => {

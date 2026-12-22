@@ -9,6 +9,14 @@ window.CATEGORIAS = [
   { id: 'skills', nome: 'Agentes e skills de IA', curto: 'IA', texto: 'Agentes trabalham sozinhos pelo WhatsApp; skills ensinam uma IA a fazer um trabalho.' }
 ];
 
+// Os 4 humores do topo: cada projeto entra em um deles.
+window.HUMORES = [
+  { id: 'apostar', nome: 'Quero apostar', texto: 'Chances, odds e palpites no papel. Só para maiores de 18.', ids: ['apostas-focadas', 'apostas-inteligentes', 'apostas-gerais'] },
+  { id: 'jogar', nome: 'Quero jogar', texto: 'Futebol, RPG, estratégia e cartas. Abrem no navegador.', ids: ['prancheta-fc', 'contato-hostil', 'lendas-do-oriente', 'castelos-do-oriente', 'tita-2045', 'frente-de-batalha'] },
+  { id: 'estudar', nome: 'Quero estudar', texto: 'IA, skills, o PC em dia e ferramentas de trabalho. Veja também o Aprender do zero.', ids: ['crazy-agent', 'skill-conferir', 'pc-saude', 'barra-thales', 'limpeza', 'turbo-chrome', 'calccorrida'] },
+  { id: 'musica', nome: 'Quero criar música', texto: 'Ableton, BPM e tom, playlists, visualizer e IA para som.', ids: ['foco-arranjo', 'tudo-em-um', 'alien-studio', 'comparar-playlist', 'montar-playlists', 'skill-dsp', 'skill-espectro'] }
+];
+
 window.PROJETOS = [
   {
     id: 'apostas-focadas', cat: 'apostas', nome: 'Apostas Focadas', estado: 'Em teste', capa: 1,
