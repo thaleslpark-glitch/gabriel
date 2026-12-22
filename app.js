@@ -77,73 +77,65 @@ function instalacao(p) {
 function ficha(p) {
   const d = detalhe(p), g = github(p, d);
   return `<div class="ficha-topo"><h2 id="ficha-nome">${esc(p.nome)}</h2><button type="button" data-fechar aria-label="Fechar">✕</button></div>
+  <div class="ficha-capa">${window.CAPA(p).replace(' loading="lazy"', '')}</div>
   <div class="ficha-corpo"><p class="resumo">${esc(p.resumo)}</p><div class="acoes">${botoes(p)}</div>
     ${d.passos ? `<h3>${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}</h3>${lista(d.passos)}` : ''}
     ${(d.teclas || []).map(([titulo, linhas]) => `<details class="atalhos"${d.teclas.length < 2 ? ' open' : ''}><summary>${d.teclas.length > 1 || titulo !== 'Atalhos' ? 'Teclas: ' + esc(titulo.toLowerCase()) : 'Teclas'}</summary><dl class="teclas">${linhas.map(([k, f]) => `<div><dt>${tecla(k)}</dt><dd>${esc(f)}</dd></div>`).join('')}</dl></details>`).join('')}
     ${instalacao(p)}
     ${d.dicas ? `<h3>Bom saber</h3>${lista(d.dicas, 'ul')}` : ''}
-    <h3>Por dentro</h3><p>${esc(d.funciona[0])}</p><p>${esc(d.feito[0])} ${g ? `<a href="${g}" target="_blank" rel="noopener">Ver no GitHub</a>` : esc(d.semGit || '')}</p>
+    ${d.funciona || d.feito || g ? '<h3>Por dentro</h3>' : ''}${d.funciona ? `<p>${esc(d.funciona[0])}</p>` : ''}<p>${d.feito ? esc(d.feito[0]) : ''} ${g ? `<a href="${g}" target="_blank" rel="noopener">Ver no GitHub</a>` : esc(d.semGit || '')}</p>
     ${versoes(p)}</div>`;
 }
 function abrirFicha(id) {
   const p = window.PROJETOS.find(x => x.id === id), f = $('#ficha');
   if (!p) return;
+  f.dataset.clima = climaDe(id);
   f.innerHTML = ficha(p);
   if (!f.open) f.showModal();
   f.scrollTop = 0;
 }
 
 /* ---------- projetos ---------- */
-// Desenho da capa de quem não tem foto de tela.
-const ICONES = {
-  'contato-hostil': '<path d="M8 28q16-9 32 0-4 8-16 8T8 28z"/><path d="M15 25q1-11 9-11t9 11"/><path d="M16 31h.1M24 33h.1M32 31h.1"/>',
-  'pc-saude': '<path d="M24 40S7 30 7 18q0-8 8-8 6 0 9 6 3-6 9-6 8 0 8 8 0 12-17 22z"/><path d="M9 24h8l4-8 5 14 4-6h9"/>',
-  'barra-thales': '<rect x="6" y="10" width="36" height="28" rx="3"/><path d="M6 18h36M11 14h3M18 14h3M25 14h3M24 34V24M20 28l4-4 4 4"/>',
-  'limpeza': '<path d="M34 6L24 22M16 22h16l4 18H10z"/><path d="M18 40l2-9M25 40v-9M31 40l-2-9"/>',
-  'comparar-playlist': '<path d="M18 34V12l20-4v22"/><circle cx="13" cy="34" r="5"/><circle cx="33" cy="30" r="5"/>',
-  'foco-arranjo': '<path d="M6 14V6h8M34 6h8v8M42 34v8h-8M14 42H6v-8"/><path d="M13 18h14M19 24h16M13 30h10"/>',
-  'tudo-em-um': '<path d="M24 5l17 9v20l-17 9-17-9V14z"/><path d="M7 14l17 9 17-9M24 23v20"/>',
-  'montar-playlists': '<path d="M6 12h24M6 22h24M6 32h14"/><path d="M30 38V24l11-3v13"/><circle cx="26" cy="38" r="4"/><circle cx="37" cy="34" r="4"/>',
-  'turbo-chrome': '<path d="M27 4L10 27h12l-3 17 19-24H25z"/>',
-  'calccorrida': '<path d="M6 34v-9l5-3 5-10h16l5 10 5 3v9z"/><circle cx="14" cy="35" r="4"/><circle cx="34" cy="35" r="4"/><path d="M13 22h22"/>',
-  'crazy-agent': '<rect x="10" y="14" width="28" height="22" rx="5"/><path d="M24 14V8M20 6h8M17 24h.1M31 24h.1M19 31h10M6 22v8M42 22v8"/>',
-  'skill-conferir': '<rect x="9" y="6" width="30" height="36" rx="3"/><path d="M15 16l3 3 5-6M27 16h7M15 29l3 3 5-6M27 30h7"/>',
-  'skill-dsp': '<path d="M4 24q5-20 10 0t10 0 10 0 10 0"/><path d="M8 40h32M14 37v6M30 37v6"/>',
-  'skill-espectro': '<path d="M7 40V28M14 40V16M21 40V8M28 40V20M35 40V12M42 40V30"/>'
-};
+const climaDe = id => (window.HUMORES.find(h => h.ids.includes(id)) || window.HUMORES[2]).id;
 function projeto(p) {
   return `<article id="p-${p.id}">
-    ${p.capa ? `<img src="capas/${p.id}.webp" width="640" height="360" alt="" loading="lazy">` : `<div class="semcapa" aria-hidden="true"><svg viewBox="0 0 48 48">${ICONES[p.id] || ''}</svg></div>`}
+    <div class="moldura">${window.CAPA(p)}</div>
     <div class="corpo"><h3>${esc(p.nome)}</h3>${barraPoder(p)}
     <p>${esc(p.resumo)}</p><div class="acoes">${botoes(p)}<button type="button" data-ficha="${p.id}" aria-label="${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}: ${esc(p.nome)}">${p.cat === 'jogos' ? 'Como jogar' : 'Como usar'}</button></div></div></article>`;
 }
 
 /* ---------- novidades por frente ---------- */
-const NOVAS = 3; // quantas aparecem antes de "ver mais"
+const NOVAS = 1; // quantas aparecem antes de "ver mais"
+// O que vem antes dos dois pontos vira o título da nota.
+function destacar(t) {
+  const i = t.indexOf(': ');
+  return i > 0 && i < 60 ? `<b>${esc(t.slice(0, i))}<i>:</i></b> <span class="resto">${esc(t.slice(i + 2))}</span>` : `<span class="resto">${esc(t)}</span>`;
+}
 function novidades() {
   const F = (window.NOVIDADES || []).filter(f => f.itens.length).map(f => ({ ...f, itens: [...f.itens].sort((a, b) => b[0].localeCompare(a[0])) }));
   if (!F.length) return;
   F.sort((a, b) => b.itens[0][0].localeCompare(a.itens[0][0]));
-  const item = ([data, id, texto, sem]) => `<li><time datetime="${data}">${dataBr(data).slice(0, 5)}</time><span>${window.PROJETOS.some(p => p.id === id) ? `<button type="button" data-ficha="${esc(id)}">${esc(texto)}</button>` : esc(texto)}${sem ? ' <small>Ainda sem download aqui</small>' : ''}</span></li>`;
-  $('#novidades').innerHTML = `<h2 id="nov-t"><span>Novidades</span></h2><p class="sobre">O que saiu de novo em cada frente. Última: ${dataBr(F[0].itens[0][0])}.</p>
+  const item = ([data, id, texto, sem]) => `<li><time datetime="${data}">${dataBr(data).slice(0, 5)}</time><span>${window.PROJETOS.some(p => p.id === id) ? `<button type="button" data-ficha="${esc(id)}">${destacar(texto)}</button>` : destacar(texto)}${sem ? ' <small>Ainda sem download aqui</small>' : ''}</span></li>`;
+  $('#novidades').innerHTML = `<h2 id="nov-t">Novidades</h2><p class="sobre">O que saiu de novo em cada frente. Última: ${dataBr(F[0].itens[0][0])}.</p>
     <div class="frentes">${F.map(f => `<div class="frente"><h3>${esc(f.nome)}</h3><ul>${f.itens.slice(0, NOVAS).map(item).join('')}</ul>${f.itens.length > NOVAS ? `<details><summary>Ver mais ${f.itens.length - NOVAS}</summary><ul>${f.itens.slice(NOVAS).map(item).join('')}</ul></details>` : ''}</div>`).join('')}</div>`;
 }
 
 let cat = 'tudo', humor = null;
-// Cartas de categoria: desenho original (sem esferas de anime nenhum).
+// As 7 esferas de vidro são o filtro de categorias (desenho original: vidro com o símbolo da categoria dentro).
 const ICON_CAT = {
   apostas: '<rect x="8" y="8" width="32" height="32" rx="6"/><circle cx="17" cy="17" r="2.5"/><circle cx="31" cy="31" r="2.5"/><circle cx="24" cy="24" r="2.5"/>',
   jogos: '<path d="M10 18h28a6 6 0 0 1 6 7l-2 9a5 5 0 0 1-9 2l-3-4H18l-3 4a5 5 0 0 1-9-2l-2-9a6 6 0 0 1 6-7z"/><path d="M15 22v8M11 26h8M31 24h.1M35 28h.1"/>',
   pc: '<rect x="6" y="8" width="36" height="24" rx="3"/><path d="M18 40h12M24 32v8"/>',
+  web: '<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6q-16 18 0 36M24 6q16 18 0 36"/>',
   kits: '<path d="M10 10h10a4 4 0 0 1 8 0h10v10a4 4 0 0 1 0 8v10H28a4 4 0 0 0-8 0H10V28a4 4 0 0 0 0-8z"/>',
   celular: '<rect x="14" y="4" width="20" height="40" rx="4"/><path d="M22 38h4"/>',
   skills: '<path d="M12 6h20l6 6v30H12z"/><path d="M17 18h14M17 25h14M17 32h9"/>',
   tudo: '<path d="M24 4l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/>'
 };
 function pintas() {
-  const total = id => window.PROJETOS.filter(p => id === 'tudo' || p.cat === id).length;
+  const total = id => window.PROJETOS.filter(p => (id === 'tudo' || p.cat === id) && (!humor || climaDe(p.id) === humor)).length;
   $('#pintas').innerHTML = [{ id: 'tudo', nome: 'Todas' }, ...window.CATEGORIAS]
-    .map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === cat}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON_CAT[c.id] || ICON_CAT.tudo}</svg><b>${c.curto || c.nome}</b><span>${total(c.id)} ${total(c.id) === 1 ? 'projeto' : 'projetos'}</span></button>`).join('');
+    .map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === cat}"${total(c.id) ? '' : ' disabled'}><span class="vidro" aria-hidden="true"><svg viewBox="0 0 48 48">${ICON_CAT[c.id] || ICON_CAT.tudo}</svg></span><b>${c.curto || c.nome}</b><small>${total(c.id)}<span class="so-leitor"> ${total(c.id) === 1 ? 'projeto' : 'projetos'}</span></small></button>`).join('');
 }
 // Placar de "poder" do site, calculado dos próprios dados.
 function placar() {
@@ -159,7 +151,7 @@ const barraPoder = p => { const n = PODER[p.estado] || 3; return `<span class="p
 
 /* ---------- medidor de ki (odds) ---------- */
 function montarKi() {
-  $('#ki').innerHTML = `<h2 id="ki-t"><span>Medidor de ki</span></h2>
+  $('#ki').innerHTML = `<h2 id="ki-t">Medidor de ki</h2>
   <p class="sobre">Cole as odds de um jogo (casa, empate, fora). O medidor mostra a chance que cada odd representa e quanto a casa leva no meio. Só para estudo, maiores de 18.</p>
   <div class="ki-painel">
     <div class="ki-campos">${['Casa', 'Empate', 'Fora'].map((t, i) => `<label>${t}<input type="text" inputmode="decimal" data-odd="${i}" value="${['2,10', '3,30', '3,60'][i]}" autocomplete="off"></label>`).join('')}</div>
@@ -182,26 +174,47 @@ function filtrar() {
   const termos = limpo($('#busca').value).split(/\s+/).filter(Boolean);
   let n = 0;
   for (const h of window.HUMORES) {
-    let nesta = 0;
+    let nesta = 0; const vistos = [];
     for (const p of window.PROJETOS.filter(p => h.ids.includes(p.id))) {
       const c = window.CATEGORIAS.find(c => c.id === p.cat) || {};
       const texto = limpo([p.nome, p.resumo, c.nome, h.nome, p.estado, p.busca || ''].join(' '));
       const ok = (cat === 'tudo' || cat === p.cat) && (!humor || humor === h.id) && termos.every(t => texto.includes(t));
-      $('#p-' + p.id).hidden = !ok;
-      if (ok) nesta++;
+      const el = $('#p-' + p.id);
+      el.hidden = !ok; el.className = '';
+      if (ok) { nesta++; vistos.push(el); }
     }
+    // O primeiro cartão cresce o bastante para a grade de 3 (ou 2) colunas fechar sem buraco.
+    if (nesta > 2) vistos[0].className = 'destaque ' + ['alto', 'faixa', 'largo'][nesta % 3] + (nesta % 2 ? ' impar' : '');
     $('#h-' + h.id).hidden = !nesta;
     n += nesta;
   }
   document.querySelectorAll('[data-humor]').forEach(a => a.setAttribute('aria-current', a.dataset.humor === humor));
+  if (humor) document.body.dataset.clima = humor; else delete document.body.dataset.clima;
+  $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--topo').trim();
   $('#ki').hidden = !!humor && humor !== 'apostar';
   $('#novidades').hidden = cat !== 'tudo' || termos.length > 0 || !!humor;
-  $('#conta').innerHTML = n ? `${n} ${n === 1 ? 'projeto' : 'projetos'}` : 'Nada encontrado. <button type="button" id="limpar">Ver tudo</button>';
+  const filtrado = cat !== 'tudo' || humor || termos.length;
+  $('#conta').innerHTML = (n ? `${n} ${n === 1 ? 'projeto' : 'projetos'}` : 'Nada encontrado.') + (filtrado ? ' <button type="button" id="limpar">Ver tudo</button>' : '');
+}
+// Corte de anime: uma faixa na cor do humor atravessa a tela e a página troca por trás dela.
+const parado = matchMedia('(prefers-reduced-motion: reduce)');
+let pronto = false;
+function corte(clima, fn) {
+  if (!pronto || parado.matches) return fn();
+  const d = document.createElement('div');
+  d.className = 'corte'; if (clima) d.dataset.clima = clima;
+  d.addEventListener('animationend', () => d.remove());
+  document.body.append(d);
+  setTimeout(fn, 230);
+}
+function painel() {
+  document.querySelectorAll('.golpe').forEach(a => a.insertAdjacentHTML('afterbegin', window.ARTE.cena(a.dataset.humor)));
+  document.querySelectorAll('[data-figuras]').forEach(d => { d.innerHTML = d.dataset.figuras.split(' ').map(f => `<div>${window.ARTE.cena(f)}</div>`).join(''); });
 }
 function montar() {
   const sem = window.PROJETOS.filter(p => !window.HUMORES.some(h => h.ids.includes(p.id)));
   if (sem.length) window.HUMORES[2].ids.push(...sem.map(p => p.id));
-  $('#lista').innerHTML = window.HUMORES.map(h => `<section id="h-${h.id}"><h2><span>${h.nome}</span></h2><p class="sobre">${h.texto}</p>
+  $('#lista').innerHTML = window.HUMORES.map(h => `<section id="h-${h.id}" data-clima="${h.id}"><h2>${h.nome}</h2><p class="sobre">${h.texto}</p>
     <div class="grade">${window.PROJETOS.filter(p => h.ids.includes(p.id)).map(projeto).join('')}</div></section>`).join('');
   pintas(); filtrar();
 }
@@ -237,24 +250,30 @@ function todasNotas() {
   for (const g of M.values()) g.itens.sort((a, b) => b.data.localeCompare(a.data));
   return [...M.values()].sort((a, b) => (b.itens[0]?.data || '').localeCompare(a.itens[0]?.data || ''));
 }
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 function montarNotas() {
   const G = todasNotas();
-  $('#notas').innerHTML = `<div class="notas-topo"><label for="notaSel">Programa</label><select id="notaSel"><option value="tudo">Todos, do mais novo</option>${G.map(g => `<option value="${g.id}">${esc(g.nome)} (${g.itens.length})</option>`).join('')}</select></div><div class="notas-chips">${G.slice(0, 12).map(g => `<button type="button" data-nota="${g.id}">${esc(g.nome)}</button>`).join('')}</div><ol id="notaLista" class="notas-lista"></ol>`;
+  const total = G.reduce((s, g) => s + g.itens.length, 0);
+  $('#notas').innerHTML = `<div class="notas-lado"><div class="notas-topo"><label for="notaSel">Programa</label><select id="notaSel"><option value="tudo">Todos, do mais novo</option>${G.map(g => `<option value="${g.id}">${esc(g.nome)} (${g.itens.length})</option>`).join('')}</select></div>
+    <div class="notas-chips" role="group" aria-label="Programas">${[{ id: 'tudo', nome: 'Todos', n: total }, ...G.map(g => ({ id: g.id, nome: g.nome, n: g.itens.length }))].map(g => `<button type="button" data-nota="${g.id}">${esc(g.nome)}<small>${g.n}</small></button>`).join('')}</div></div>
+    <div id="notaLista" class="notas-lista" aria-live="polite"></div>`;
   notas();
 }
 function notas() {
   const G = todasNotas(), v = $('#notaSel').value, L = v === 'tudo' ? G.flatMap(g => g.itens.map(i => ({ ...i, nome: g.nome }))).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 80) : (G.find(g => g.id === v)?.itens || []).map(i => ({ ...i, nome: '' }));
   document.querySelectorAll('[data-nota]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nota === v));
-  $('#notaLista').innerHTML = L.map(i => `<li><time datetime="${i.data}">${dataBr(i.data)}</time>${i.nome ? `<b>${esc(i.nome)}</b>` : ''}<span>${esc(i.txt)}</span>${i.sha ? `<a href="${DONO}${i.repo}/commit/${i.sha}" target="_blank" rel="noopener">ver mudança</a>` : ''}</li>`).join('') || '<li>Sem notas ainda.</li>';
+  const dias = new Map();
+  for (const i of L) { if (!dias.has(i.data)) dias.set(i.data, new Map()); const d = dias.get(i.data); if (!d.has(i.nome)) d.set(i.nome, []); d.get(i.nome).push(i); }
+  $('#notaLista').innerHTML = [...dias].map(([data, progs]) => `<section class="dia"><h2><time datetime="${data}"><b>${data.slice(8)}</b> ${MESES[data.slice(5, 7) - 1]} <span>${data.slice(0, 4)}</span></time></h2><div>${[...progs].map(([nome, itens]) => `<div class="prog">${nome ? `<h3>${esc(nome)}</h3>` : ''}<ul>${itens.map(i => `<li>${destacar(i.txt)}${i.sha ? ` <a href="${DONO}${i.repo}/commit/${i.sha}" target="_blank" rel="noopener">ver mudança</a>` : ''}</li>`).join('')}</ul></div>`).join('')}</div></section>`).join('') || '<p>Sem notas ainda.</p>';
 }
 document.addEventListener('change', e => { if (e.target.id === 'notaSel') notas(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-nota]'); if (b) { $('#notaSel').value = b.dataset.nota; notas(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-nota]'); if (b) { $('#notaSel').value = b.dataset.nota; notas(); if ($('#notaLista').getBoundingClientRect().top < 0) $('#notas').scrollIntoView(); } });
 
 /* ---------- dicas de Antigravity ---------- */
 function montarAntigravity() {
   const A = window.ANTIGRAVITY || [];
   $('#antigravity').innerHTML = `<nav class="trilha" aria-label="Partes das dicas"><ol>${A.map(a => `<li><a href="#ag-${a.id}"><small>${a.golpe}</small>${a.titulo}</a></li>`).join('')}</ol></nav>
-  ${A.map((a, i) => `<section id="ag-${a.id}" class="ag-secao"><h2><span>${a.titulo}</span></h2>${a.intro ? `<p class="sobre">${a.intro}</p>` : ''}
+  ${A.map((a, i) => `<section id="ag-${a.id}" class="ag-secao"><h2>${a.titulo}</h2>${a.intro ? `<p class="sobre">${a.intro}</p>` : ''}
     <div class="ag-cartas">${a.cartas.map((c, j) => `<article class="ag-carta"><h3>${c.t}</h3>${c.d ? `<p>${c.d}</p>` : ''}
       ${c.cod ? `<div class="arquivo"><p class="arq-nome">${esc(c.arq)}</p><pre tabindex="0">${esc(c.cod)}</pre>${botaoPedido('ag-' + a.id + '-' + j + '-cod', c.cod, 'Copiar arquivo')}</div>` : ''}
       ${c.p ? caixaPedido('ag-' + a.id + '-' + j, c.p) : ''}</article>`).join('')}</div>
@@ -272,10 +291,13 @@ function aba() {
   document.title = { projetos: 'Arena do Gabriel', antigravity: 'Dicas de Antigravity', aprender: 'Aprender do zero', notas: 'Notas de atualização' }[qual] + (qual === 'projetos' ? ' | Projetos do Thales' : ' | Arena do Gabriel');
   const c = window.CATEGORIAS.find(c => c.id === h), hu = h.startsWith('quero-') ? h.slice(6) : null;
   if (c) { cat = c.id; humor = null; $('#busca').value = ''; pintas(); filtrar(); }
-  if (hu && window.HUMORES.some(x => x.id === hu)) { humor = hu; cat = 'tudo'; $('#busca').value = ''; pintas(); filtrar(); }
+  if (hu && window.HUMORES.some(x => x.id === hu)) {
+    corte(hu, () => { humor = hu; cat = 'tudo'; $('#busca').value = ''; pintas(); filtrar(); $('#humor-t').scrollIntoView({ behavior: 'instant' }); });
+    return;
+  }
   if (h.startsWith('p-')) abrirFicha(h.slice(2));
   if (h.startsWith('notas-')) { $('#notaSel').value = h.slice(6); notas(); }
-  const alvo = c || hu ? document.getElementById('pintas') : /^(g-|p-|ag-|ki$)/.test(h) ? document.getElementById(h) : null;
+  const alvo = c ? document.getElementById('pintas') : /^(g-|p-|ag-|ki$)/.test(h) ? document.getElementById(h) : null;
   if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ behavior: 'smooth' }));
   else requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
 }
@@ -293,7 +315,7 @@ async function copiar(b) {
 }
 document.addEventListener('click', e => {
   const hb = e.target.closest('[data-humor]');
-  if (hb && hb.dataset.humor === humor) { e.preventDefault(); humor = null; history.replaceState(null, '', '#inicio'); filtrar(); return; }
+  if (hb && hb.dataset.humor === humor) { e.preventDefault(); history.replaceState(null, '', '#inicio'); corte(null, () => { humor = null; pintas(); filtrar(); }); return; }
   const c = e.target.closest('[data-cat]'), b = e.target.closest('[data-pedido]');
   if (c) { cat = c.dataset.cat; document.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', x === c)); filtrar(); }
   else if (b) copiar(b);
@@ -310,4 +332,4 @@ document.addEventListener('change', e => {
 });
 $('#busca').addEventListener('input', filtrar);
 addEventListener('hashchange', aba);
-novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); montarNotas(); aba();
+painel(); novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); montarNotas(); aba(); pronto = true;
