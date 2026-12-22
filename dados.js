@@ -6,6 +6,7 @@ window.CATEGORIAS = [
   { id: 'pc', nome: 'Programas para PC', curto: 'PC', texto: 'Para Windows. Ele pode mostrar um aviso na primeira vez.' },
   { id: 'kits', nome: 'Extensões do Chrome', curto: 'Extensões', texto: 'Duas delas também têm programa para PC.' },
   { id: 'celular', nome: 'Celular', texto: 'Para Android.' },
+  { id: 'web', nome: 'Apps no navegador', curto: 'Apps', texto: 'Abrem direto no navegador, sem instalar.' },
   { id: 'skills', nome: 'Agentes e skills de IA', curto: 'IA', texto: 'Agentes trabalham sozinhos pelo WhatsApp; skills ensinam uma IA a fazer um trabalho.' }
 ];
 
@@ -14,10 +15,18 @@ window.HUMORES = [
   { id: 'apostar', nome: 'Quero apostar', texto: 'Chances, odds e palpites no papel. Só para maiores de 18.', ids: ['apostas-focadas', 'apostas-inteligentes', 'apostas-gerais'] },
   { id: 'jogar', nome: 'Quero jogar', texto: 'Futebol, RPG, estratégia e cartas. Abrem no navegador.', ids: ['prancheta-fc', 'contato-hostil', 'lendas-do-oriente', 'castelos-do-oriente', 'tita-2045', 'frente-de-batalha'] },
   { id: 'estudar', nome: 'Quero estudar', texto: 'IA, skills, o PC em dia e ferramentas de trabalho. Veja também o Aprender do zero.', ids: ['crazy-agent', 'skill-conferir', 'pc-saude', 'barra-thales', 'limpeza', 'turbo-chrome', 'calccorrida'] },
-  { id: 'musica', nome: 'Quero criar música', texto: 'Ableton, BPM e tom, playlists, visualizer e IA para som.', ids: ['foco-arranjo', 'tudo-em-um', 'alien-studio', 'comparar-playlist', 'montar-playlists', 'skill-dsp', 'skill-espectro'] }
+  { id: 'musica', nome: 'Quero criar música', texto: 'Ableton, BPM e tom, playlists, visualizer e IA para som.', ids: ['estudio-gabriel', 'foco-arranjo', 'tudo-em-um', 'alien-studio', 'comparar-playlist', 'montar-playlists', 'skill-dsp', 'skill-espectro'] }
 ];
 
 window.PROJETOS = [
+  {
+    id: 'estudio-gabriel', cat: 'web', nome: 'Estúdio do Gabriel', estado: 'Em teste',
+    resumo: 'Estúdio de música no navegador: Session e Arrangement, sons de rock, pop, hip-hop, funk e rap, e arraste seus áudios e MIDIs.',
+    abrir: 'jogar/estudio-gabriel/', busca: 'daw musica beat ableton session arrangement sample midi',
+    precisa: 'Navegador no computador (Chrome ou Edge). Fones ou caixas de som.',
+    manual: ['Abra o estúdio e escolha um estilo na lista da esquerda.', 'Arraste um loop para um quadrinho do Session e clique nele para tocar.', 'Na aba Arrangement, arraste os clipes para a linha do tempo e puxe a borda para repetir.', 'Dois cliques num clipe MIDI abrem o editor de notas.', 'Arraste da pasta do PC um WAV, MP3 ou MIDI para dentro da janela.', 'Exportar WAV salva a música do Arrangement.'],
+    atencao: 'O projeto fica salvo neste navegador. Áudios importados precisam ser arrastados de novo depois de fechar.'
+  },
   {
     id: 'apostas-focadas', cat: 'apostas', nome: 'Apostas Focadas', estado: 'Em teste', capa: 1,
     resumo: 'Mostra 5 apostas prontas do dia, começando pelas de 80% de chance ou mais, e monta combos de até 10 jogos.',

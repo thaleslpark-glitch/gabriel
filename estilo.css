@@ -198,3 +198,25 @@ footer a{color:var(--ciano)}
   .passo>p,.passo .pedido{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* notas de atualização */
+#notas{padding:1.5rem var(--lado) 3rem;max-width:62rem}
+.notas-topo{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.8rem}
+.notas-topo label{font-family:var(--titulo)}
+.notas-topo select{font:inherit;padding:.45rem .6rem;border:3px solid var(--tinta);background:var(--papel);min-width:16rem}
+.notas-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.2rem}
+.notas-chips button{font:inherit;font-size:.85rem;border:2px solid var(--tinta);background:var(--papel);padding:.25rem .6rem;cursor:pointer}
+.notas-chips button[aria-pressed=true]{background:var(--amarelo)}
+.notas-lista{list-style:none;padding:0;margin:0;display:grid;gap:.6rem}
+.notas-lista li{background:var(--papel);border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);padding:.6rem .8rem;display:grid;grid-template-columns:7.5rem 1fr;gap:.15rem .8rem}
+.notas-lista time{white-space:nowrap}
+.notas-lista time{font-weight:800;grid-row:span 3}
+.notas-lista b{color:var(--roxo)}
+.notas-lista a{font-size:.85rem}
+
+/* esferas e lutadores do topo */
+.esfera{animation:flutua 5s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes flutua{to{transform:translateY(-10px)}}
+.lutador path[stroke="#fff"]{animation:rajada 1.6s ease-in-out infinite alternate}
+@keyframes rajada{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.esfera,.lutador path{animation:none}}

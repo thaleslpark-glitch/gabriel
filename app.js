@@ -227,6 +227,29 @@ function progresso() {
   $('#prog').max = t; $('#prog').value = f; $('#progtxt').textContent = `${f} de ${t} passos`;
 }
 
+/* ---------- notas de atualização ---------- */
+// Junta os commits (versoes.js) e as novidades (novidades.js) por programa.
+function todasNotas() {
+  const P = window.PROJETOS, V = window.VERSOES || {}, M = new Map();
+  const add = (id, nome, data, txt, sha, repo) => { if (!M.has(id)) M.set(id, { id, nome, itens: [] }); const g = M.get(id); if (!g.itens.some(x => x.txt === txt)) g.itens.push({ data, txt, sha, repo }); };
+  for (const p of P) for (const [sha, data, msg] of V[p.repo] || []) add(p.id, p.nome, data, msg, sha, p.repo);
+  for (const f of window.NOVIDADES || []) for (const [data, pid, txt] of f.itens) { const p = P.find(x => x.id === pid) || P.find(x => limpo(txt).startsWith(limpo(x.nome))); const cab = txt.split(':')[0].replace(/\s+[\d.]+$/, ''); const nome = p ? p.nome : (cab.length < 28 && !/\s(no|na|para|de)\s/.test(cab) ? cab : f.nome); const q = p || P.find(x => limpo(x.nome) === limpo(nome)); add(q ? q.id : 'f-' + limpo(nome).replace(/\s+/g, '-'), nome, data, txt); }
+  for (const g of M.values()) g.itens.sort((a, b) => b.data.localeCompare(a.data));
+  return [...M.values()].sort((a, b) => (b.itens[0]?.data || '').localeCompare(a.itens[0]?.data || ''));
+}
+function montarNotas() {
+  const G = todasNotas();
+  $('#notas').innerHTML = `<div class="notas-topo"><label for="notaSel">Programa</label><select id="notaSel"><option value="tudo">Todos, do mais novo</option>${G.map(g => `<option value="${g.id}">${esc(g.nome)} (${g.itens.length})</option>`).join('')}</select></div><div class="notas-chips">${G.slice(0, 12).map(g => `<button type="button" data-nota="${g.id}">${esc(g.nome)}</button>`).join('')}</div><ol id="notaLista" class="notas-lista"></ol>`;
+  notas();
+}
+function notas() {
+  const G = todasNotas(), v = $('#notaSel').value, L = v === 'tudo' ? G.flatMap(g => g.itens.map(i => ({ ...i, nome: g.nome }))).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 80) : (G.find(g => g.id === v)?.itens || []).map(i => ({ ...i, nome: '' }));
+  document.querySelectorAll('[data-nota]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nota === v));
+  $('#notaLista').innerHTML = L.map(i => `<li><time datetime="${i.data}">${dataBr(i.data)}</time>${i.nome ? `<b>${esc(i.nome)}</b>` : ''}<span>${esc(i.txt)}</span>${i.sha ? `<a href="${DONO}${i.repo}/commit/${i.sha}" target="_blank" rel="noopener">ver mudança</a>` : ''}</li>`).join('') || '<li>Sem notas ainda.</li>';
+}
+document.addEventListener('change', e => { if (e.target.id === 'notaSel') notas(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-nota]'); if (b) { $('#notaSel').value = b.dataset.nota; notas(); } });
+
 /* ---------- dicas de Antigravity ---------- */
 function montarAntigravity() {
   const A = window.ANTIGRAVITY || [];
@@ -240,17 +263,18 @@ function montarAntigravity() {
 }
 
 /* ---------- navegação e cliques ---------- */
-const ABAS = ['projetos', 'antigravity', 'aprender'];
+const ABAS = ['projetos', 'antigravity', 'aprender', 'notas'];
 function aba() {
   const h = location.hash.slice(1);
-  const qual = h === 'aprender' || h.startsWith('g-') ? 'aprender' : h === 'dicas' || h === 'antigravity' || h.startsWith('ag-') ? 'antigravity' : 'projetos';
+  const qual = h === 'notas' || h.startsWith('notas-') ? 'notas' : h === 'aprender' || h.startsWith('g-') ? 'aprender' : h === 'dicas' || h === 'antigravity' || h.startsWith('ag-') ? 'antigravity' : 'projetos';
   for (const x of ABAS) $('#' + x).hidden = $('#topo-' + x).hidden = x !== qual;
   document.querySelectorAll('[data-aba]').forEach(a => a.dataset.aba === qual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  document.title = { projetos: 'Arena do Gabriel', antigravity: 'Dicas de Antigravity', aprender: 'Aprender do zero' }[qual] + (qual === 'projetos' ? ' | Projetos do Thales' : ' | Arena do Gabriel');
+  document.title = { projetos: 'Arena do Gabriel', antigravity: 'Dicas de Antigravity', aprender: 'Aprender do zero', notas: 'Notas de atualização' }[qual] + (qual === 'projetos' ? ' | Projetos do Thales' : ' | Arena do Gabriel');
   const c = window.CATEGORIAS.find(c => c.id === h), hu = h.startsWith('quero-') ? h.slice(6) : null;
   if (c) { cat = c.id; humor = null; $('#busca').value = ''; pintas(); filtrar(); }
   if (hu && window.HUMORES.some(x => x.id === hu)) { humor = hu; cat = 'tudo'; $('#busca').value = ''; pintas(); filtrar(); }
   if (h.startsWith('p-')) abrirFicha(h.slice(2));
+  if (h.startsWith('notas-')) { $('#notaSel').value = h.slice(6); notas(); }
   const alvo = c || hu ? document.getElementById('pintas') : /^(g-|p-|ag-|ki$)/.test(h) ? document.getElementById(h) : null;
   if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ behavior: 'smooth' }));
   else requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -286,4 +310,4 @@ document.addEventListener('change', e => {
 });
 $('#busca').addEventListener('input', filtrar);
 addEventListener('hashchange', aba);
-novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); aba();
+novidades(); montar(); placar(); montarKi(); montarAprender(); montarAntigravity(); montarNotas(); aba();
