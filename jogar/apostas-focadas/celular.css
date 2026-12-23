@@ -1,0 +1,38 @@
+/* Apostas Focadas em tela estreita: abas embaixo, no alcance do polegar, e tabelas viram cartões. */
+button,summary,select{touch-action:manipulation}
+@media(max-width:760px){
+  .rolo{overflow:visible;background:none;border:0;border-radius:0}
+  .rolo table,.rolo tbody{display:block}
+  .rolo thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rolo tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 6.4rem;gap:.35rem .6rem;align-items:start;background:#fff;border:1px solid var(--linha);border-radius:10px;padding:.8rem .9rem;margin-bottom:.6rem}
+  .rolo td{border:0;padding:0;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  .rolo td::before{display:block;color:var(--fraco);font-size:.85rem}
+  .rolo td button{width:100%;min-height:44px;padding:.3rem}
+  /* Odds reais: jogo, palpite, chance, odd real, odd na casa, botão */
+  .rolo td:nth-child(-n+2){grid-column:1/-1}
+  .rolo td:last-child{align-self:center}
+  .rolo td:nth-child(2){font-weight:700}
+  .rolo td:nth-child(3)::before{content:"Chance real"}
+  .rolo td:nth-child(4)::before{content:"Odd real"}
+  .rolo td:nth-child(5)::before{content:"Na casa"}
+  /* Meu combo: palpite, chance, odd real, odd na sua casa, botão */
+  .rolo tr:has(.editar) td:nth-child(2){grid-column:auto;font-weight:400}
+  .rolo tr:has(.editar) td:first-child{font-weight:700}.rolo tr:has(.editar) td:first-child small{font-weight:400}
+  .rolo tr:has(.editar) td:nth-child(2)::before{content:"Chance real"}
+  .rolo tr:has(.editar) td:nth-child(3)::before{content:"Odd real"}
+  .rolo tr:has(.editar) td:nth-child(4)::before{content:"Na sua casa"}
+  .rolo tr:has(.editar) td:last-child::before{content:none}
+  .editar{width:100%;min-height:44px}
+}
+@media(max-width:620px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  header{padding-bottom:1rem}
+  #tela{scroll-margin-top:12px}
+  .abas{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:0 0 env(safe-area-inset-bottom);max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--azul);overflow:visible}
+  .abas button{white-space:normal;min-width:0;min-height:60px;padding:.3rem .25rem;border-radius:0;font-size:.95rem;line-height:1.2;border-top:4px solid transparent}
+  .abas button[aria-selected=true]{background:transparent;color:#fff;border-top-color:var(--papel2)}
+  .abas button:focus-visible{outline-offset:-4px;outline-color:var(--papel)}
+  .filtros{flex-wrap:nowrap}.filtros label{flex:1;width:auto;min-width:0}
+  .acoes button{flex:1 1 100%}
+  .fichas button{min-height:44px}
+}
