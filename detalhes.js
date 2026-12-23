@@ -58,7 +58,7 @@ window.DETALHES = {
       ['Construir, com um operário selecionado', [['Q', 'Casa'], ['W', 'Depósito'], ['E', 'Estufa'], ['R', 'Fazenda'], ['T', 'Quartel'], ['Y', 'Muralha'], ['A', 'Campo de tiro'], ['S', 'Garagem'], ['D', 'Laboratório'], ['F', 'Torre'], ['G', 'Centro'], ['Z', 'Fábrica']]],
       ['Com tropas selecionadas', [['A', 'Anda atacando'], ['S', 'Para'], ['P', 'Patrulha']]]
     ],
-    dicas: ['Bazuqueiro vence veículos, atirador vence infantaria, batedor vence atirador e canhão derruba prédios.', 'A partida não é salva, e o botão Menu encerra sem perguntar.', 'Precisa de mouse e teclado.'],
+    dicas: ['Bazuqueiro vence veículos, atirador vence infantaria, batedor vence atirador e canhão derruba prédios.', 'A partida não é salva. No computador, o botão Menu encerra sem perguntar.', 'No celular, jogue deitado: toque seleciona e dá a ordem, segure e arraste para pegar vários. Dá para instalar na tela inicial e jogar sem internet.'],
     funciona: ['O mapa é sorteado a cada partida. O que você não explorou fica escondido.', 'As unidades calculam o melhor caminho sozinhas. O computador faz operários, pesquisa, avança de era e ataca em ondas.', 'Os sons são criados na hora, sem arquivos.'],
     feito: ['JavaScript puro, em seis arquivos: dados, mapa, regras, inteligência, desenho e interface. Nenhuma biblioteca.', 'Inspirado em Outlive e Age of Empires.', COM_CLAUDE + ' Feito em 17/12/2026, com um teste automático em que o computador joga contra si mesmo.'],
     git: 'jogar/tita-2045'
