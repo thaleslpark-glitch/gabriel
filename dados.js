@@ -85,7 +85,7 @@ window.PROJETOS = [
     id: 'tita-2045', cat: 'jogos', nome: 'Titã 2045', estado: 'Protótipo', capa: 1,
     resumo: 'Estratégia: colete recursos, erga a base e vença o computador.',
     abrir: 'jogar/tita-2045/', zip: 'tita-2045.zip', busca: 'estrategia rts',
-    precisa: 'Navegador, teclado e mouse.',
+    precisa: 'Navegador, com mouse e teclado ou toque.',
     manual: ['Para jogar sem internet, baixe o zip e extraia.', 'Dê dois cliques em index.html.'],
     pedido: 'Depois de extrair, abra o arquivo index.html no meu navegador.'
   },

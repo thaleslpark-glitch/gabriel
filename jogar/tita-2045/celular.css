@@ -1,0 +1,82 @@
+/* Titã 2045 no celular. Tudo abaixo de html.cel só vale em tela de toque. */
+#celNova{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9;min-height:48px;padding:10px 18px;border:2px solid var(--au);border-radius:10px;background:#1f1915f5;font-weight:700}
+html.cel,html.cel body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;touch-action:manipulation}
+html.cel #cv,html.cel #mini{touch-action:none}
+html.cel #tela{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+
+/* menu */
+html.cel #menu{overflow:auto;align-items:flex-start}
+html.cel #fundo{position:fixed}
+html.cel #menu .caixa{margin:auto;width:min(760px,96vw);padding:12px 16px}
+html.cel #menu h1{font-size:24px}
+html.cel #menu p{margin:2px 0 8px;font-size:12px}
+html.cel .esc{gap:8px;margin:4px 0 8px}
+html.cel .esc button{min-height:44px;padding:5px 6px;font-size:14px}
+html.cel #jogar{min-height:48px;padding:8px}
+html.cel #celContinua{width:100%;min-height:52px;margin:0 0 8px;padding:6px;font-size:17px;font-weight:600;background:#26361f;border:2px solid var(--ok);border-radius:6px}
+html.cel #celContinua small{display:block;font-size:12px;font-weight:400;color:var(--tx)}
+html.cel summary{padding:12px 0}
+
+/* barra de cima */
+html.cel #topo{height:42px;gap:8px;padding:0 6px}
+html.cel #topo b{font-size:14px}
+html.cel .rec b{min-width:26px}
+html.cel #topo button{height:38px;min-width:42px;padding:0 9px}
+html.cel #hEra,html.cel #hObj{display:none}
+
+/* o mapa ocupa a tela e os painéis ficam por cima */
+html.cel #baixo{position:absolute;left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:0;height:auto;padding:6px;gap:6px;align-items:flex-end;background:none;border:0;pointer-events:none}
+html.cel #baixo>*{pointer-events:auto}
+html.cel #mini{width:104px;height:104px;flex:none}
+html.cel #celRapidos{display:grid;grid-template-columns:48px 48px;gap:6px;flex:none}
+html.cel #celRapidos button{height:49px;font-size:20px;background:#2a221ce6;border:1px solid var(--ln);border-radius:6px}
+html.cel #celRapidos .lig{border-color:var(--ok);background:#26361f}
+html.cel #info{max-height:104px;background:#1f1915e6;padding:6px 8px;font-size:12px;touch-action:pan-y;overscroll-behavior:contain}
+html.cel #info .retrato{zoom:.55}
+html.cel .titulo{font-size:14px}
+html.cel .fila .it{padding:9px 10px;font-size:12px}
+html.cel .design .op button{padding:9px 10px}
+html.cel #comandos{width:min(296px,38vw);max-height:calc(100dvh - 56px);grid-template-columns:repeat(3,1fr);background:#1f1915e6;touch-action:pan-y;overscroll-behavior:contain}
+html.cel .bt{min-height:54px}
+html.cel .bt .tec{display:none}
+html.cel #tela:not(.temsel) #info,html.cel #tela:not(.temsel) #comandos,html.cel #tela.emobra #info,html.cel #tela.emobra #comandos{visibility:hidden;pointer-events:none}
+html.cel #tuto{top:8px;bottom:auto;max-width:46%;font-size:12px}
+html.cel #dica{pointer-events:none;top:auto;bottom:118px;right:auto;left:50%;transform:translateX(-50%);max-width:60%;text-align:center;background:#000c;z-index:2}
+html.cel #tela.emobra #dica{bottom:68px}
+html.cel #eventos{top:62px;max-width:26%;font-size:12px}
+html.cel #eventos .alerta{pointer-events:auto;padding:4px 0}
+html.cel #celObra{display:none;position:absolute;left:0;right:0;bottom:8px;justify-content:center;gap:10px;z-index:3;pointer-events:none}
+html.cel #tela.emobra #celObra{display:flex}
+html.cel #celObra button{pointer-events:auto;min-height:52px;padding:0 18px;border-radius:8px;border:2px solid var(--ln);background:#2a221cf2;font-size:15px;font-weight:600}
+html.cel #celSim{border-color:var(--ok)!important;background:#26361ff2!important}
+html.cel #fim{z-index:6}
+html.cel #fim>div{max-height:100%;overflow:auto;padding:10px 20px}
+html.cel #fim #fimTxt{padding:0;border:0}
+html.cel #fimGraf{max-width:80vw;max-height:calc(100dvh - 210px);margin:6px auto 0!important}
+html.cel #fim h2{font-size:24px;margin:0 0 4px}
+html.cel #fim button{min-height:48px;margin-top:6px}
+/* a partida acabou: os painéis não cobrem o resultado */
+html.cel #meio:has(#fim[style*="flex"])~#baixo{display:none}
+
+@media (orientation:landscape){
+  /* com partida guardada, Continuar fica ao lado do título e Jogar segue na tela */
+  html.cel .caixa:has(#celContinua) h1{float:left;line-height:44px}
+  html.cel .caixa:has(#celContinua) p{display:none}
+  html.cel .caixa:has(#celContinua) .esc{margin:2px 0 4px}
+  html.cel #celContinua{display:block;width:calc(100% - 210px);min-height:44px;margin:0 0 4px 210px;padding:3px 6px;font-size:15px}
+  /* dicas centradas no pedaço de mapa que o painel de comandos deixa livre */
+  html.cel #tela.temsel:not(.emobra) #tuto,html.cel #tela.temsel:not(.emobra) #dica{left:calc(50% - min(148px,19vw))}
+}
+@media (orientation:portrait){
+  html.cel .esc{flex-wrap:wrap}
+  html.cel .esc button{flex:1 1 40%}
+  html.cel #topo{height:auto;min-height:42px;flex-wrap:wrap;padding:4px 6px}
+  html.cel #baixo{flex-wrap:wrap}
+  html.cel #info{flex:1 1 120px}
+  html.cel #comandos{width:100%;max-height:34dvh;grid-template-columns:repeat(4,1fr)}
+  html.cel #tela:not(.temsel) #comandos,html.cel #tela.emobra #comandos{display:none}
+  html.cel #tuto{max-width:92%;width:92%;top:6px}
+  html.cel #eventos{top:64px;max-width:60%}
+  html.cel #dica,html.cel #tela.emobra #dica{bottom:auto;top:110px;max-width:90%}
+  html.cel #celObra{bottom:124px}
+}
