@@ -73,7 +73,7 @@ window.DETALHES = {
   },
   'apostas-focadas': {
     passos: ['Toque em "Ver com jogos de exemplo" para conhecer sem chave.', 'Para jogos reais, abra "Buscar odds e escolher campeonatos" e cole a chave gratuita da The Odds API.', 'Escolha a casa, o período e os campeonatos, e toque em "Buscar odds".', 'Em "Apostas do dia", veja as 5 primeiras. "Próximas 5" continua a lista, e os filtros mudam a chance e a odd mínimas.'],
-    dicas: ['Cada campeonato gasta até 2 créditos. O app mostra o gasto antes de buscar.', 'Em dupla chance, a odd é calculada: confira na casa.', 'O app não faz apostas.'],
+    dicas: ['Cada campeonato gasta até 2 créditos. O app mostra o gasto antes de buscar.', 'Em dupla chance, a odd é calculada: confira na casa.', 'No celular, dá para instalar pelo menu do navegador. Sem internet, ele abre com as últimas odds salvas.', 'O app não faz apostas.'],
     funciona: ['A odd de cada casa já vem com o lucro dela embutido. O app tira esse lucro e usa o valor do meio entre as casas como a chance real.', 'Depois testa combinações de 1 a 10 jogos e mostra a mais provável para cada prêmio. Só usa jogos com odds de 3 casas ou mais.', 'A chave, as odds e o combo ficam no seu navegador. A chave só vai para a The Odds API.'],
     feito: ['HTML, CSS e JavaScript puro: um arquivo faz as contas e outro monta a tela.', COM_CLAUDE + ' Feito em 19/12/2026.'],
     git: 'jogar/apostas-focadas'
