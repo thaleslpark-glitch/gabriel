@@ -3,7 +3,7 @@
    todos os que mudaram são trocados juntos e a página avisa. Assim uma versão nunca se mistura com a outra. */
 const PREFIXO = 'tita-', CACHE = PREFIXO + 'v1';
 const PAGINA = new URL('./', self.registration.scope).href;
-const ARQUIVOS = ['./', 'celular.js', 'celular.css', 'manifest.webmanifest', 'js/dados.js', 'js/mapa.js', 'js/jogo.js', 'js/ia.js', 'js/render.js', 'js/ui.js',
+const ARQUIVOS = ['./', 'partida.js', 'celular.js', 'celular.css', 'manifest.webmanifest', 'js/dados.js', 'js/mapa.js', 'js/jogo.js', 'js/ia.js', 'js/render.js', 'js/ui.js',
   'sprites/atlas.js', 'sprites/atlas.png', 'icones/tita-192.png', 'icones/tita-512.png'].map(a => new URL(a, PAGINA).href);
 
 self.addEventListener('install', e => {

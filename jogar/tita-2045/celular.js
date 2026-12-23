@@ -54,7 +54,7 @@
       <li>Arraste move o mapa, dois dedos aproximam. Toque duplo pega todos do mesmo tipo na tela.</li>
       <li>Segure e arraste para selecionar vários. Segure e solte para dar a ordem ali mesmo, como entregar a carga no Centro, ou para marcar o ponto de encontro de um prédio.</li>
       <li>🏠 vai ao Centro de Comando, ⚔️ pega todas as tropas, ▭ seleciona arrastando e ✕ solta a seleção.</li>
-      <li>A partida não fica salva: ao trocar de app ela só pausa.</li>` +
+      <li>A partida fica guardada no aparelho: ao trocar de app ela pausa, e o botão Continuar traz de volta se o Android fechar o jogo.</li>` +
       [...lista.children].filter(li => !/clique|<kbd>|atalhos|Muralha: arraste/i.test(li.innerHTML)).map(li => li.outerHTML).join('');
 
     /* ---------- botões ---------- */
@@ -86,11 +86,13 @@
     const pausaOriginal = alternarPausa;
     alternarPausa = () => { pausaOriginal(); $('bPausa').textContent = UI.pausado ? '▶' : '⏸'; };
     $('bPausa').textContent = '⏸';
-    // "Menu" encerra a partida: pede um segundo toque
+    // "Menu" guarda a partida e sai; se o aparelho não deixar guardar, pede um segundo toque
     let tSair = 0;
-    $('bSair').addEventListener('click', (e) => {
+    $('bSair').addEventListener('click', async (e) => {
       if (!emJogo() || tSair) return;
-      e.stopImmediatePropagation(); $('bSair').textContent = 'Sair?'; aviso('Sair perde a partida. Toque de novo para confirmar');
+      e.stopImmediatePropagation();
+      if (await Partida.guarda()) return location.reload();
+      $('bSair').textContent = 'Sair?'; aviso('Não deu para guardar a partida. Toque de novo para sair mesmo assim');
       tSair = setTimeout(() => { tSair = 0; $('bSair').textContent = 'Menu'; }, 3000);
     }, true);
     // "Excluir" apaga na hora: no dedo, também pede um segundo toque
@@ -257,6 +259,7 @@
     iniciar = (op) => {
       if (!instalado && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' })
         .then(() => screen.orientation.lock('landscape')).catch(() => {});
+      if (instalado) navigator.storage?.persist?.().catch(() => {});       // pede ao navegador para não apagar a partida quando faltar espaço
       iniciarOriginal(op); guarda();
     };
     const guarda = () => { if (emJogo() && !(history.state && history.state.tita)) history.pushState({ tita: 1 }, ''); };
@@ -266,12 +269,37 @@
       if (J.fim) { location.reload(); return; }
       if (UI.construindo || UI.modo) { cancelarModo(); guarda(); }
       else if (UI.selecao.length && !UI.pausado) { UI.selecao = []; guarda(); }
-      else if (!UI.pausado) { alternarPausa(); aviso('Pausado. Voltar de novo sai e perde a partida'); guarda(); }
-      else location.reload();
+      else if (!UI.pausado) { alternarPausa(); aviso('Pausado. Voltar de novo guarda a partida e sai'); guarda(); }
+      else Partida.guarda().then(() => location.reload());
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && emJogo() && !UI.pausado) { alternarPausa(); aviso('Pausado. Toque em ▶ para continuar'); }
+      if (!document.hidden || !emJogo()) return;
+      if (!UI.pausado) { alternarPausa(); aviso('Pausado. Toque em ▶ para continuar'); }
+      Partida.guarda();
     });
+    // também durante o jogo, para bateria que acaba ou navegador que trava; ao acabar, não há o que continuar
+    let acabou = false, tGuardada = 0;
+    setInterval(() => {
+      if (J && J.fim && !acabou) { acabou = true; Partida.apaga(); }
+      if (emJogo() && !UI.pausado && J.t - tGuardada >= 15) { tGuardada = J.t; Partida.guarda(); }
+    }, 1000);
+
+    /* ---------- continuar a partida guardada ---------- */
+    const continua = (g) => { iniciar({ faccao: g.jogo.times[0].faccao }); Partida.devolve(g); tGuardada = J.t; };
+    function ofereceContinuar(g) {
+      const [eu, ele] = g.jogo.times.map(T => FACCOES[T.faccao].nome), s = Math.floor(g.jogo.t);
+      const dif = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' }[g.jogo.dificuldade];
+      const b = novo('button', 'celContinua', `▶ Continuar partida<small>${eu} contra ${ele} · ${dif} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</small>`, document.body);
+      $('escFac').previousElementSibling.before(b);
+      b.onclick = () => continua(g);
+      // a guardada só some quando a nova for gravada por cima: pede um segundo toque
+      let tNova = 0;
+      $('jogar').addEventListener('click', (e) => {
+        if (tNova) return;
+        e.stopImmediatePropagation(); $('jogar').textContent = 'Apagar a guardada e começar outra?';
+        tNova = setTimeout(() => { tNova = 0; $('jogar').textContent = 'Jogar'; }, 3000);
+      }, true);
+    }
     let trava = null, pedindo = false;
     setInterval(async () => {
       if (!navigator.wakeLock || pedindo) return;
@@ -286,7 +314,12 @@
     /* ---------- atalhos do ícone ---------- */
     const at = new URLSearchParams(location.search).get('atalho');
     if (at) history.replaceState(history.state, '', location.pathname);
-    if (at === 'facil' || at === 'normal') iniciar({ ...escolha, dificuldade: at });
+Partida.le().then((g) => {
+      if (J) return;                                   // já tocou em Jogar
+      if (g && at === 'continuar') return continua(g);
+      if (g) return ofereceContinuar(g);               // com partida guardada, o atalho de partida nova deixa escolher
+      if (at === 'facil' || at === 'normal') iniciar({ ...escolha, dificuldade: at });
+    });
   }
 
   /* ---------- sem internet e versão nova ---------- */

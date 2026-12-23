@@ -13,6 +13,8 @@ html.cel #menu p{margin:2px 0 8px;font-size:12px}
 html.cel .esc{gap:8px;margin:4px 0 8px}
 html.cel .esc button{min-height:44px;padding:5px 6px;font-size:14px}
 html.cel #jogar{min-height:48px;padding:8px}
+html.cel #celContinua{width:100%;min-height:52px;margin:0 0 8px;padding:6px;font-size:17px;font-weight:600;background:#26361f;border:2px solid var(--ok);border-radius:6px}
+html.cel #celContinua small{display:block;font-size:12px;font-weight:400;color:var(--tx)}
 html.cel summary{padding:12px 0}
 
 /* barra de cima */
@@ -57,6 +59,11 @@ html.cel #fim button{min-height:48px;margin-top:6px}
 html.cel #meio:has(#fim[style*="flex"])~#baixo{display:none}
 
 @media (orientation:landscape){
+  /* com partida guardada, Continuar fica ao lado do título e Jogar segue na tela */
+  html.cel .caixa:has(#celContinua) h1{float:left;line-height:44px}
+  html.cel .caixa:has(#celContinua) p{display:none}
+  html.cel .caixa:has(#celContinua) .esc{margin:2px 0 4px}
+  html.cel #celContinua{display:block;width:calc(100% - 210px);min-height:44px;margin:0 0 4px 210px;padding:3px 6px;font-size:15px}
   /* dicas centradas no pedaço de mapa que o painel de comandos deixa livre */
   html.cel #tela.temsel:not(.emobra) #tuto,html.cel #tela.temsel:not(.emobra) #dica{left:calc(50% - min(148px,19vw))}
 }
