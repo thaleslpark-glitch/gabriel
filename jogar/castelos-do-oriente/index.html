@@ -1353,9 +1353,9 @@ function modeTick(dt){S.modeT-=dt;if(S.modeT>0)return;
 function step(dt){
   S.time-=dt;S.clk=(S.clk||0)+dt;if(S.train)trainTick(dt);if(S.modeT)modeTick(dt);comboTick(dt);labTick(dt);const dbl=S.time<=60?2:1;
   for(let i=0;i<2;i++){const P=S.p[i],ten=S.mode==='ten';P.lock=Math.max(0,P.lock-dt);if(P.ones.length&&P.ones[0]-S.time>=PLAY_CD)P.ones.shift();P.mana=Math.min(P.cap,P.mana+dt*(ten?REGEN:1)*dbl*MANA_SPD*(P.mspd||1)*(S.mode==='dmana'?2:1));
-    if(ten){if(P.hand.length<6){P.bonus-=dt;if(P.bonus<=0){P.hand.push(P.queue.shift());P.bonus=BONUS;if(!i)renderHand();}}}
-    else{P.tick-=dt;if(P.tick<=0){P.tick+=S.mode==='allin'?2.5:TICK;if(P.cap<(S.mode==='max6'?6:10))P.cap++;const nx=P.queue.shift();
-      if(P.hand.length<6)P.hand.push(nx);else{P.queue.push(nx);if(!i)S.burn={id:nx,t:1.8};}if(!i)renderHand();}}}
+    if(ten){if(P.hand.length<6){P.bonus-=dt;if(P.bonus<=0){if(P.queue.length)P.hand.push(P.queue.shift());P.bonus=BONUS;if(!i)renderHand();}}}
+    else{P.tick-=dt;if(P.tick<=0){P.tick+=S.mode==='allin'?2.5:TICK;if(P.cap<(S.mode==='max6'?6:10))P.cap++;const nx=P.queue.shift(); /* fila vazia (baralho curto ou muito lixo): não compra */
+      if(nx===undefined){}else if(P.hand.length<6)P.hand.push(nx);else{P.queue.push(nx);if(!i)S.burn={id:nx,t:1.8};}if(!i)renderHand();}}}
   if(S.burn){S.burn.t-=dt;if(S.burn.t<=0)S.burn=null;}
   S.aiT-=dt;if(S.aiT<=0){aiThink();const behind=Math.max(0,(S.p[1].hp-S.p[0].hp)<0?(S.p[0].hp-S.p[1].hp)/CHP:0);S.aiT=S.ai.think*(.8+Math.random()*.6)*(1-Math.min(.25,behind*.8));}
   S.shake=Math.max(0,S.shake-dt);
@@ -4841,7 +4841,7 @@ function renderHand(){
   const P=S.p[0],n=P.hand.length,mid=(n-1)/2;
   handEl.innerHTML=P.hand.map((id,i)=>{const c=CARDS[id],o=i-mid;
     return `<button class="card mtg mf-${c.f||'spell'} ${c.type}" data-i="${i}" id="card${i}" title="${c.name}" draggable="true" style="--a:${(o*4.5).toFixed(1)}deg;--d:${(o*o*2.2-12).toFixed(1)}px;z-index:${i+1}">${mtgCard(id,c,`<span class="key">${i+1}</span><span class="lvl">Nv ${cardLv(id)}</span>`)}</button>`;}).join('');
-  const q=P.queue[0],k=CARDS[q];nextEl.innerHTML=`<span>Próxima</span><div class="mini">${art(q,k)}</div><div id="nextBar"><i id="nextFill"></i></div><span id="nextTxt"></span>`;
+  const q=P.queue[0],k=CARDS[q];nextEl.innerHTML=`<span>Próxima</span><div class="mini">${k?art(q,k):''}</div><div id="nextBar"><i id="nextFill"></i></div><span id="nextTxt"></span>`;
   lastMana=-1;
 }
 let lastMana=-1,lastSel=-2,lastLock='';
@@ -4999,7 +4999,7 @@ function frame(ts){
   fdt=Math.min(.05,(ts-last)/1000||0);last=ts;
   if(SCR==='game'&&S){
     warmTick(fdt>.03?2:5);
-    if(S.state==='play')step(fdt);
+    if(S.state==='play')try{step(fdt);}catch(err){if(!S.falhou){S.falhou=1;console.error('Falha num passo da batalha; a partida continua:',err);}}
     try{draw();}
     catch(err){
       console.error('Falha ao desenhar a arena; usando renderização de segurança:',err);
@@ -6398,6 +6398,7 @@ carecas demais · deformações · montarias cortadas · texto cortado · elemen
 [2026-11-17] [ChatGPT] v27: cabeças afinadas (crânio do Colosso −60%, máscara mantida), símbolo africano trocado pela máscara dourada, contornos de personagens reduzidos pela metade exceto olhos/bocas, pernas do leopardo conectadas e Agojie montada mais colorida, joias adicionadas a unidades de maior custo.
 [2026-11-17] [ChatGPT] v28: emblema árabe de burqa com olhos visíveis; corrigido erro de inicialização por referência à montaria antes de MOBILE_SPEC.
 [2026-11-17] [ChatGPT] v29: corrigida falha de renderização causada pelo proxy de contorno; atribuição de espessura agora usa o contexto canvas original.
+[2026-12-26] [Claude] corrigido o travamento com a fila de cartas vazia (inimigo do castelo 3 do Arcade com 6 cartas; jogador que joga 5 cartas no lixo) em step e renderHand; um erro num passo da batalha não para mais o jogo. No celular, segurar a carta mostra a ficha (celular.js).
 [2026-12-22] [Claude] versão de celular: app instalável, funciona sem internet, arrastar carta com o dedo, botão voltar e menus que cabem na tela. Tudo em celular.js e sw.js, ligados por 4 linhas no <head> (não tirar ao trocar de versão); regras e arte iguais.
 [2026-12-20] [Claude] v53.1: vitória na Batalha rápida também conta para o castelo atual do Arcade (3 vitórias = próximo castelo).
 [2026-12-20] [Claude] v53: rework visual completo. Tropas 3D fofas e cabeçudas (estilo Ragnarok) feitas no Blender, 56 tropas com 12 quadros e cor do time por máscara (fúria = olho inteiro vermelho); tela inicial pintada; cartas, deck e loja novos; 14 arenas com paisagem pintada, muros entre pistas com material próprio, céu animado; 14 castelos do Blender com rachaduras pela vida; emblemas das 4 facções do Blender; efeitos de golpe, faíscas e poeira; desempenho: lava em canvas à parte, expressões 3D sem cópias, fundo da partida montado no menu. Regras, dano, vida, mana, IA, cartas e salvamento iguais à v52. Testes: ensaio Node (partidas e telas, 0 erros) e navegador embutido (15 arenas, 820×560 e 1600×900). Pendente: medir quadros por segundo numa partida inteira no navegador.

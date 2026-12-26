@@ -1,5 +1,6 @@
 /* Castelos do Oriente no celular. Só toque, tela e instalação: regras, arte e IA ficam no index.html.
-   Usa do jogo: SCR, S, go, pause, play, discardFromHand, laneAt, xAt, rowAt, medida53. */
+   Usa do jogo: SCR, S, go, pause, play, discardFromHand, laneAt, xAt, rowAt, medida53,
+   defStars, traitOf, lvCard, FTRAIT, FACN. */
 (() => {
   'use strict';
   const par = new URLSearchParams(location.search);
@@ -24,7 +25,15 @@ html.cel #hand .card.cel-indo{opacity:.3}
 #cel-nova{top:max(8px,env(safe-area-inset-top))}
 #cel-deite{top:26%;display:none;width:min(300px,84vw);z-index:9}
 #cel-tela{min-width:48px;min-height:40px;border:2px solid #b8862e;border-radius:20px;background:#24121ae0;color:#fff4dc;font-size:19px;line-height:1}
+#cel-ficha{position:fixed;z-index:96;pointer-events:none;width:min(290px,calc(100vw - 16px));overflow:hidden}
+#cel-ficha .uct .cst{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2c6bd6;color:#fff;font:700 17px/1 var(--display);opacity:1}
 html.cel #deck #coll .citem .indeck::after{content:none!important}
+@media (max-height:500px){
+  #cel-ficha{width:min(430px,calc(100vw - 16px));padding:6px 10px;font-size:12px;line-height:1.25}
+  #cel-ficha .uct img{width:38px;height:38px}
+  #cel-ficha .ucs{grid-template-columns:1fr 1fr;gap:1px 14px;margin-top:4px}
+  #cel-ficha .ucx{margin-top:4px}#cel-ficha .ucf{margin-top:2px;font-size:11px}
+}
 @media (orientation:portrait){
   html.cel.cel-jogo #cel-deite{display:block}
   html.cel .hpv48 .hpP{display:none}
@@ -93,8 +102,35 @@ html.cel #deck #coll .citem .indeck::after{content:none!important}
   const sobre = (el, e) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8; };
   // a mão fica por cima do pé da arena: soltar em cima da barra devolve a carta
   const naArena = e => e.clientY < document.getElementById('bar').getBoundingClientRect().top && sobre(cv, e);
+
+  /* segurar a carta parada mostra a ficha; soltar fecha; arrastar fecha e segue o arrasto */
+  const SEGURA = 380;
+  let ficha = null;
+  function fechaFicha() { if (ficha) { ficha.remove(); ficha = null; } }
+  function abreFicha(id, el) {
+    fechaFicha();
+    const c = CARDS[id]; if (!c) return;
+    const nv = cardLv(id), tropa = c.type === 'troop', linha = (i, n, v) => `<div><i>${i}</i>${n}<b>${v}</b></div>`;
+    let h = `<div class="uct"><img alt="" src="${tropa ? pic(id) : spellPic(id)}"><div><b>${c.name}</b><span>${tropa ? `${FACN[c.f] || ''} · Nível ${nv}` : 'Feitiço'}</span></div><span class="cst">${c.cost}</span></div>`;
+    if (tropa) {
+      const u = { cid: id, c: lvCard(id, nv), side: 0 }; u.hp = u.max = u.c.hp;
+      const d = defStars(u), k = u.c, tr = FTRAIT[c.f], t = traitOf(u);
+      h += `<div class="ucs">${linha('❤', 'Vida', k.hp)}${linha('⚔', 'Ataque', `${k.dmg} a cada ${k.cd.toFixed(1).replace('.', ',')}s`)}${linha('🛡', 'Defesa', '■'.repeat(d) + '□'.repeat(5 - d))}${linha('➶', 'Alcance', k.proj ? 'De longe' : k.range > 60 ? 'Longo' : 'Corpo a corpo')}${linha('»', 'Velocidade', Math.round(k.spd))}</div>`
+        + (t ? `<p class="ucx">★ ${t}</p>` : '') + (c.note && c.note !== t ? `<p class="ucf">${c.note}</p>` : '') + (tr ? `<p class="ucf">${tr[0]}: ${tr[1]}</p>` : '');
+    } else h += `<p class="ucx">${c.desc || ''}</p>`;
+    ficha = document.createElement('div'); ficha.id = 'cel-ficha'; ficha.className = 'ucard'; ficha.innerHTML = h;
+    document.body.append(ficha);
+    // acima da barra, para o dedo não tapar
+    const r = el.getBoundingClientRect(), w = ficha.offsetWidth, base = Math.min(r.top, document.getElementById('bar').getBoundingClientRect().top);
+    ficha.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    ficha.style.top = Math.max(8, base - ficha.offsetHeight - 8) + 'px';
+    if (navigator.vibrate) navigator.vibrate(12);
+  }
+
   function solta() {
+    fechaFicha();
     if (!arr) return;
+    clearTimeout(arr.espera);
     if (arr.fant) arr.fant.remove();
     mao.querySelectorAll('.cel-indo').forEach(c => c.classList.remove('cel-indo'));
     lixo.classList.remove('drop-ready'); arr = null;
@@ -106,16 +142,21 @@ html.cel #deck #coll .citem .indeck::after{content:none!important}
     ultimoToque = performance.now();
     if (arr || !jogando()) return;
     const c = e.target.closest && e.target.closest('#hand .card');
-    if (c) arr = { pid: e.pointerId, i: +c.dataset.i, id: S.p[0].hand[+c.dataset.i], x: e.clientX, y: e.clientY, el: c };
+    const prox = !c && e.target.closest && e.target.closest('#next');
+    if (c || prox) {
+      const a = arr = { pid: e.pointerId, i: c ? +c.dataset.i : -1, id: c ? S.p[0].hand[+c.dataset.i] : S.p[0].queue[0], x: e.clientX, y: e.clientY, el: c || prox, prox: !!prox };
+      a.espera = setTimeout(() => { if (arr === a && !a.foi && jogando()) { a.viu = true; abreFicha(a.id, a.el); } }, SEGURA);
+    }
     else if (e.target === cv && S.sel >= 0) { arr = { pid: e.pointerId, x: e.clientX, y: e.clientY, mira: true }; miraEm(e); }
   }, true);
 
   addEventListener('pointermove', e => {
     if (!arr || e.pointerId !== arr.pid) return;
     if (!jogando()) return solta();
+    if (arr.prox) return;                        // a próxima carta só mostra a ficha
     if (!arr.foi) {
       if (Math.hypot(e.clientX - arr.x, e.clientY - arr.y) < MEXEU) return;
-      arr.foi = true;
+      arr.foi = true; clearTimeout(arr.espera); fechaFicha();
       if (!arr.mira) {
         S.sel = arr.i;
         const r = arr.el.getBoundingClientRect(), f = arr.el.cloneNode(true);
@@ -136,6 +177,7 @@ html.cel #deck #coll .citem .indeck::after{content:none!important}
   addEventListener('pointerup', e => {
     if (!arr || e.pointerId !== arr.pid) return;
     const a = arr; solta();
+    if (a.viu && !a.foi) return engoleClique(); // só olhou a ficha: a carta não fica escolhida
     if (!a.foi || !jogando()) return;          // toque simples: o clique do jogo cuida
     const i = a.mira ? S.sel : a.i;
     engoleClique(); placeLock();
