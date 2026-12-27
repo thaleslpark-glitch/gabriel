@@ -105,6 +105,11 @@ window.NOVIDADES=[
   "nome": "Contato Hostil",
   "itens": [
    [
+    "2026-12-27",
+    "contato-hostil",
+    "Rastejadores com metralhadora contra aeronaves; no MOBA, seta para a base inimiga com escolha de pista (tecla X); gráficos melhores"
+   ],
+   [
     "2026-12-22",
     "contato-hostil",
     "Contato Hostil: transporte com mais tempo, missões 20 a 22 com ondas mais bem distribuídas, bônus por trocar de veículo e matriz que não cai mais sozinha (auditoria do Opus 5.6)"

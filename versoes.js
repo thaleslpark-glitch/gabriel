@@ -296,6 +296,11 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"8f70bd5",
+"2026-12-27",
+"Rastejadores com metralhadora contra aeronaves; no MOBA, seta para a base inimiga com escolha de pista (tecla X); gráficos melhores"
+],
+[
 "ee3652b",
 "2026-12-22",
 "Aviso de \"Faltam 30 segundos\" bem visível na tela (auditoria do Opus 5.6)"
