@@ -169,7 +169,7 @@ html.cel #deck #coll .citem .indeck::after{content:none!important}
     if (!arr.mira) {
       arr.leva(e.clientX, e.clientY);
       const c = mao.querySelector(`.card[data-i="${arr.i}"]`); if (c) c.classList.add('cel-indo');
-      lixo.classList.toggle('drop-ready', sobre(lixo, e));
+      lixo.classList.toggle('drop-ready', !(S.lixoT > 0) && sobre(lixo, e));
     }
     if (naArena(e)) miraEm(e); else S.hover = -1;
   }, true);

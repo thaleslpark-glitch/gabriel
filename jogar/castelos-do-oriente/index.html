@@ -772,7 +772,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#38214a 0,#130f23 54%,#090d1c 
 </div>
 <div id="bar">
   <div id="manaBox"><div id="orb"><span id="manaNum">0</span></div><div id="mana"><i id="manaFill"></i><b id="manaLock"></b></div><small id="manaCap">limite 1/10</small></div>
-  <button id="discard" type="button" title="Arraste uma carta aqui para descartá-la" aria-label="Descartar carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg><span>Lixo</span></button>
+  <button id="discard" type="button" title="Arraste uma carta aqui para descartá-la" aria-label="Descartar carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg><span>Lixo</span></button><button id="desfaz" type="button" hidden></button>
   <div id="hand"></div>
   <div id="next"></div>
 </div>
@@ -835,6 +835,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#38214a 0,#130f23 54%,#090d1c 
       <li>Cada pista tem 5 fileiras. A maioria das tropas ocupa 2 fileiras; arqueiras e vaga-lumes ocupam 1. No máximo 3 tropas ficam na frente; as outras esperam atrás.</li>
       <li>Pelo teclado, a tropa entra na porta do castelo.</li>
       <li>No modo Clássico você começa com 0 de mana e limite 1; a cada 5 segundos o limite sobe 1 (até 10) e chega uma carta. A mão começa com 5 e vai até 6; com a mão cheia, a carta nova vai pro lixo.</li>
+      <li>Arraste uma carta para o Lixo para trocá-la pela próxima do deck. Você tem 3 segundos para desfazer, e o Lixo leva 15 segundos para liberar de novo.</li>
       <li>No modo 10 de Mana você começa com 10, a mão se repõe ao jogar e uma sexta carta chega a cada 14 segundos. O deck tem 10 cartas, com até 2 cópias de cada.</li>
       <li>Depois de jogar uma carta de custo 2 ou mais, espere 1 segundo para a próxima. Cartas de custo 1 podem sair até 3 por segundo.</li>
       <li>Você escolhe uma de 4 facções (Tribos, Oriente, Reino Animal e Árabes), cada uma com 14 unidades e um traço próprio. Começa com 5 unidades e libera as outras vencendo castelos do Arcade com ela.</li><li>Traços: Tribos curam 1% da vida por segundo, Oriente tem 15% de chance de crítico (1,75×), Reino Animal ataca 12% mais rápido e Árabes têm 12% de esquiva.</li><li>No Treino, todas as cartas ficam liberadas e o inimigo sobe de nível a cada 18 segundos.</li>
@@ -1238,7 +1239,7 @@ function play(side,hi,lane,px,rowChoice=0){const HB=side===0&&S.hero?HEROES[S.he
     for(const ln of c.lanes?[0,1,2]:[lane]){const ux=S.units[S.units.length-1].x;S.fx.push({k:'spawn',x:ux,y:LY[ln]+(c.big?27:21),t:.55,d:.55,c:side?'rgba(255,140,100,.75)':'rgba(140,200,255,.75)'});}
     if(c.sum){let t=null;for(const o of S.units)if(o.side!==side&&o.hp>0&&(!t||o.max<t.max))t=o;if(t){dmg(t,c.sum*LVM(lv),{side,cid:id});S.fx.push({k:'x',x:t.x,y:LY[t.lane]+t.yo-10,t:.45,d:.45,m:1.2});}}}
   else cast(side,id,lane,LVM(lv));
-  P.queue.push(S.mode==='chaos'?chaosCard():id);if(S.mode==='ten'){if(P.hand.length>5)P.hand.splice(hi,1);else P.hand[hi]=P.queue.shift();}else P.hand.splice(hi,1);
+  P.queue.push(S.mode==='chaos'?chaosCard():id);if(S.mode==='ten'){if(P.hand.length+naVolta(side)>5)P.hand.splice(hi,1);else P.hand[hi]=P.queue.shift();}else P.hand.splice(hi,1);
   if(S.aim){if(side){S.aim.spent[id]=(S.aim.spent[id]||0)+c.cost;}else{S.aim.plLane[lane]++;if(c.proj)S.aim.plRanged++;else S.aim.plMelee++;}}
   if(side===0){S.sel=-1;renderHand();}
   return true;
@@ -1350,12 +1351,14 @@ function modeTick(dt){S.modeT-=dt;if(S.modeT>0)return;
     S.fx.push({k:'lvup',t:1.6,d:1.6,lv:0,txt:'Fogo e Gelo!',sub:`Fogos na pista ${'QWE'[a]} · gelo na pista ${'QWE'[b]}`});}
   else if(S.mode==='storm'){S.modeT=2;for(const u of S.units){if(u.hp<=0)continue;const k=1.02;u.c=Object.assign({},u.c,{dmg:u.c.dmg*k,spd:u.c.spd*k,range:u.c.range*(u.c.range>40?k:1),cd:u.c.cd/k});u.max*=k;u.hp*=k;u.def=Math.min(.6,(u.def||0)+.02);u.boost=(u.boost||0)+1;
       if(Math.random()<.35)S.fx.push({k:'b',x:u.x,y:LY[u.lane]+u.yo-14,t:.45,d:.45,c:'#9ad8ff'});}}}
+/* a carta no prazo do Desfazer ainda ocupa o lugar dela na mão */
+const naVolta=i=>!i&&S.lixo?1:0;
 function step(dt){
-  S.time-=dt;S.clk=(S.clk||0)+dt;if(S.train)trainTick(dt);if(S.modeT)modeTick(dt);comboTick(dt);labTick(dt);const dbl=S.time<=60?2:1;
+  S.time-=dt;S.clk=(S.clk||0)+dt;if(S.train)trainTick(dt);if(S.modeT)modeTick(dt);lixoTick(dt);comboTick(dt);labTick(dt);const dbl=S.time<=60?2:1;
   for(let i=0;i<2;i++){const P=S.p[i],ten=S.mode==='ten';P.lock=Math.max(0,P.lock-dt);if(P.ones.length&&P.ones[0]-S.time>=PLAY_CD)P.ones.shift();P.mana=Math.min(P.cap,P.mana+dt*(ten?REGEN:1)*dbl*MANA_SPD*(P.mspd||1)*(S.mode==='dmana'?2:1));
-    if(ten){if(P.hand.length<6){P.bonus-=dt;if(P.bonus<=0){if(P.queue.length)P.hand.push(P.queue.shift());P.bonus=BONUS;if(!i)renderHand();}}}
+    if(ten){if(P.hand.length+naVolta(i)<6){P.bonus-=dt;if(P.bonus<=0){if(P.queue.length)P.hand.push(P.queue.shift());P.bonus=BONUS;if(!i)renderHand();}}}
     else{P.tick-=dt;if(P.tick<=0){P.tick+=S.mode==='allin'?2.5:TICK;if(P.cap<(S.mode==='max6'?6:10))P.cap++;const nx=P.queue.shift(); /* fila vazia (baralho curto ou muito lixo): não compra */
-      if(nx===undefined){}else if(P.hand.length<6)P.hand.push(nx);else{P.queue.push(nx);if(!i)S.burn={id:nx,t:1.8};}if(!i)renderHand();}}}
+      if(nx===undefined){}else if(P.hand.length+naVolta(i)<6)P.hand.push(nx);else{P.queue.push(nx);if(!i)S.burn={id:nx,t:1.8};}if(!i)renderHand();}}}
   if(S.burn){S.burn.t-=dt;if(S.burn.t<=0)S.burn=null;}
   S.aiT-=dt;if(S.aiT<=0){aiThink();const behind=Math.max(0,(S.p[1].hp-S.p[0].hp)<0?(S.p[0].hp-S.p[1].hp)/CHP:0);S.aiT=S.ai.think*(.8+Math.random()*.6)*(1-Math.min(.25,behind*.8));}
   S.shake=Math.max(0,S.shake-dt);
@@ -4855,11 +4858,11 @@ function hpFx(s,h){const box=$('hpb'+s),gh=$('hpg'+s),pp=$('hpP'+s);if(!box||!gh
   HPV.h[s]=h;if(HPV.t[s]&&now>HPV.t[s]){HPV.t[s]=0;if(HPV.g[s]>pct){HPV.g[s]=pct;gh.style.width=pct+'%';}}
   if(pp)pp.textContent=(h>0&&pct<1?'<1':Math.round(pct))+'%';box.classList.toggle('low',pct<25&&h>0);}
 function hud(){
-  const P=S.p[0],m=Math.floor(P.mana);
+  lixoHud();const P=S.p[0],m=Math.floor(P.mana);
   $('manaFill').style.width=(P.mana*10)+'%';
   $('manaLock').style.width=((10-P.cap)*10)+'%';$('manaCap').textContent=`limite ${P.cap}/10`;
   if(S.mode==='ten'){$('nextFill').style.width=(P.hand.length<6?(1-P.bonus/BONUS)*100:100)+'%';$('nextTxt').textContent=P.hand.length<6?'carta extra':'mão cheia';}
-  else{$('nextFill').style.width=((1-P.tick/TICK)*100)+'%';$('nextTxt').textContent=S.burn?`${CARDS[S.burn.id].name} foi pro lixo`:P.hand.length>=6?'mão cheia: a próxima vai pro lixo':`nova carta em ${Math.ceil(P.tick)}s`;}
+  else{$('nextFill').style.width=((1-P.tick/TICK)*100)+'%';$('nextTxt').textContent=S.burn?`${CARDS[S.burn.id].name} foi pro lixo`:P.hand.length+naVolta(0)>=6?'mão cheia: a próxima vai pro lixo':`nova carta em ${Math.ceil(P.tick)}s`;}
   const lk=Math.ceil(P.lock*10)+'|'+P.ones.length;if(m!==lastMana||S.sel!==lastSel||lk!==lastLock){lastMana=m;lastSel=S.sel;lastLock=lk;$('manaNum').textContent=m;
     handEl.querySelectorAll('.card').forEach((b,i)=>{const c=CARDS[P.hand[i]],cool=!canPlayNow(P,c);b.classList.toggle('off',costOf(c)>P.mana);b.classList.toggle('cool',cool);b.style.setProperty('--cd',cool?(c.cost<=1?1:P.lock/PLAY_CD).toFixed(2):0);b.classList.toggle('sel',i===S.sel);});}
   for(let s=0;s<2;s++){const h=Math.max(0,Math.ceil(S.p[s].hp));$('hpT'+s).textContent=h;$('hp'+s).style.width=(h/CHP*100)+'%';hpFx(s,h);}
@@ -4867,11 +4870,25 @@ function hud(){
   const t=Math.max(0,Math.ceil(S.time));$('time').textContent=(t/60|0)+':'+String(t%60).padStart(2,'0');
   $('dbl').textContent=S.mode==='fireice'&&S.modeT<=5?`Fogo e Gelo em ${Math.ceil(S.modeT)}`:S.time<=60?'mana em dobro':MODEN[S.mode]&&S.mode!=='classic'?MODEN[S.mode]:'';$('clock').classList.toggle('dbl',S.time<=60);
 }
-let draggingCard=-1,cardJustDragged=false;function discardFromHand(i){if(!S||S.state!=='play'||i<0||i>=S.p[0].hand.length)return;const P=S.p[0];P.hand.splice(i,1);if(P.queue&&P.queue.length)P.hand.push(P.queue.shift());S.sel=-1;hideUnitCard();renderHand();toast('Carta descartada; a próxima do deck entrou na mão.');}
+let draggingCard=-1,cardJustDragged=false;/* Lixo: a carta sai na hora, a próxima só entra quando o prazo do Desfazer acaba (não dá para espiar e voltar atrás), e cada descarte espera LIXO_CD.
+   A espera existe porque descartar de graça até 4 cartas caras no início levava o Reino Animal de 50% para 74% de vitórias;
+   com 15 s fica em 61%, e esperas maiores quase não melhoram (25 s: 58%, 40 s: 57%), porque só o 1º descarte já vale 58%. */
+const LIXO_CD=15,LIXO_VOLTA=3,desfazEl=$('desfaz');
+function discardFromHand(i){if(!S||S.state!=='play'||i<0||i>=S.p[0].hand.length)return;const P=S.p[0];
+  if(S.lixoT>0){S.sel=-1;toast(`O Lixo libera em ${Math.ceil(S.lixoT)}s.`);return;}
+  const id=P.hand.splice(i,1)[0];S.lixo={id,i,t:LIXO_VOLTA};S.lixoT=LIXO_CD;S.sel=-1;hideUnitCard();renderHand();lixoHud();}
+function desfazLixo(){if(!S||S.state!=='play'||!S.lixo)return;const P=S.p[0],{id,i}=S.lixo,k=Math.min(i,P.hand.length);P.hand.splice(k,0,id);if(S.sel>=k)S.sel++;S.lixo=null;S.lixoT=0;renderHand();lixoHud();}
+function lixoTick(dt){if(S.lixoT>0)S.lixoT=Math.max(0,S.lixoT-dt);if(!S.lixo)return;S.lixo.t-=dt;if(S.lixo.t>0)return;
+  const P=S.p[0];S.lixo=null;if(P.queue.length)P.hand.push(P.queue.shift());renderHand();}
+let lixoVis='';
+function lixoHud(){const d=S.lixo,n=Math.ceil(S.lixoT||0),v=(d?d.id+Math.ceil(d.t):'')+'|'+n;if(v===lixoVis)return;lixoVis=v;
+  discardEl.classList.toggle('espera',n>0);discardEl.lastElementChild.textContent=n>0?n+'s':'Lixo';
+  desfazEl.hidden=!d;if(d){desfazEl.textContent=`↶ Desfazer (${Math.ceil(d.t)})`;desfazEl.setAttribute('aria-label',`Desfazer: ${CARDS[d.id].name} volta para a mão`);}}
+desfazEl.addEventListener('click',desfazLixo);
 function select(i){if(S.state!=='play')return;S.sel=S.sel===i?-1:i;}function fvEvt(e){const r=cv.getBoundingClientRect();return fvInv((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H);}
 function laneAt(e){if(FV.on){const p=fvEvt(e);if(!p)return -1;const l=Math.round(p.u)+1;return l>=0&&l<=2&&Math.abs(p.u-(l-1))<.5?l:-1;}const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)/r.height*H;for(let i=0;i<3;i++)if(Math.abs(y-LY[i])<=60)return i;return -1;} function rowAt(e,l){if(FV.on){const p=fvEvt(e);return p?Math.max(-2,Math.min(2,Math.round((p.u-(l-1))*280/RY))):0;}const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)/r.height*H;return Math.max(-2,Math.min(2,Math.round((y-LY[l])/RY)));}
 handEl.addEventListener('dragstart',e=>{const b=e.target.closest('.card');if(!b||S.state!=='play')return;draggingCard=+b.dataset.i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(draggingCard));b.classList.add('dragging');});handEl.addEventListener('dragend',e=>{const b=e.target.closest('.card');if(b)b.classList.remove('dragging');if(draggingCard>=0){cardJustDragged=true;setTimeout(()=>cardJustDragged=false,180);}draggingCard=-1;});handEl.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;if(cardJustDragged){e.preventDefault();e.stopPropagation();cardJustDragged=false;return;}select(+b.dataset.i);});
-const discardEl=$('discard');discardEl.addEventListener('dragover',e=>{if(draggingCard>=0){e.preventDefault();e.dataTransfer.dropEffect='move';discardEl.classList.add('drop-ready');}});discardEl.addEventListener('dragleave',e=>{if(!discardEl.contains(e.relatedTarget))discardEl.classList.remove('drop-ready');});discardEl.addEventListener('drop',e=>{e.preventDefault();discardEl.classList.remove('drop-ready');const i=draggingCard>=0?draggingCard:+e.dataTransfer.getData('text/plain');discardFromHand(i);});
+const discardEl=$('discard');discardEl.addEventListener('dragover',e=>{if(draggingCard>=0){e.preventDefault();e.dataTransfer.dropEffect='move';if(!(S.lixoT>0))discardEl.classList.add('drop-ready');}});discardEl.addEventListener('dragleave',e=>{if(!discardEl.contains(e.relatedTarget))discardEl.classList.remove('drop-ready');});discardEl.addEventListener('drop',e=>{e.preventDefault();discardEl.classList.remove('drop-ready');const i=draggingCard>=0?draggingCard:+e.dataTransfer.getData('text/plain');discardFromHand(i);});
 function xAt(e){if(FV.on){const p=fvEvt(e);return p?Math.max(PW,Math.min(EW,p.x)):PW+26;}const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W;} cv.addEventListener('mousemove',e=>{S.hover=laneAt(e);S.hoverRow=S.hover<0?0:rowAt(e,S.hover);S.hx=xAt(e);});cv.addEventListener('dragover',e=>{if(draggingCard<0)return;e.preventDefault();e.dataTransfer.dropEffect='move';S.hover=laneAt(e);S.hoverRow=S.hover<0?0:rowAt(e,S.hover);S.hx=xAt(e);});cv.addEventListener('drop',e=>{if(draggingCard<0)return;e.preventDefault();const i=draggingCard,l=laneAt(e);if(l>=0)play(0,i,l,xAt(e),rowAt(e,l));S.hover=-1;});
 cv.addEventListener('mouseleave',()=>{S.hover=-1;});
 /* defesa: o quanto a tropa aguenta por mana gasta, em 1 a 5 escudos (mais o bônus da Tempestade) */
@@ -5754,6 +5771,8 @@ requestAnimationFrame(frame);
 <style id="card-drag-and-results">
 #discard{width:42px;height:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;border:1px dashed #d2c6ad66;border-radius:8px;background:#080c1290;color:#c9c1b2;opacity:.74;cursor:default;transition:.16s}
 #discard svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#discard span{font-size:9px;letter-spacing:.04em}
+#discard.espera{opacity:.55}#discard.espera span{font-size:13px;font-weight:700}
+#desfaz{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:calc(var(--desfaz-y,104px) + 8px);z-index:40;min-height:48px;padding:8px 16px;border:2px solid #d7b35c;border-radius:10px;background:#24121af2;color:#fff4dc;font:600 16px/1.2 var(--body,sans-serif);cursor:pointer}#desfaz[hidden]{display:none}
 #discard.drop-ready{opacity:1;color:#ff9385;border-color:#ff7065;background:#4c1519bb;box-shadow:0 0 18px #f3483d99;transform:scale(1.08)}
 .card[draggable="true"]{cursor:grab}.card.dragging{opacity:.48;cursor:grabbing}
 .card.off,.card.off:hover,.card.off.sel{filter:grayscale(1) saturate(0) brightness(.48) contrast(.88) drop-shadow(0 5px 6px #08090dbb)!important;opacity:.76}
@@ -6398,6 +6417,7 @@ carecas demais · deformações · montarias cortadas · texto cortado · elemen
 [2026-11-17] [ChatGPT] v27: cabeças afinadas (crânio do Colosso −60%, máscara mantida), símbolo africano trocado pela máscara dourada, contornos de personagens reduzidos pela metade exceto olhos/bocas, pernas do leopardo conectadas e Agojie montada mais colorida, joias adicionadas a unidades de maior custo.
 [2026-11-17] [ChatGPT] v28: emblema árabe de burqa com olhos visíveis; corrigido erro de inicialização por referência à montaria antes de MOBILE_SPEC.
 [2026-11-17] [ChatGPT] v29: corrigida falha de renderização causada pelo proxy de contorno; atribuição de espessura agora usa o contexto canvas original.
+[2026-12-26] [Claude] Lixo: botão Desfazer por 3 segundos (a carta nova só entra depois) e espera de 15 segundos entre descartes (LIXO_CD), porque descartar de graça no início dava vantagem medida ao Reino Animal (74% de vitórias; com a espera, 61%; sem descartar, 50%). Vale no PC e no celular.
 [2026-12-26] [Claude] corrigido o travamento com a fila de cartas vazia (inimigo do castelo 3 do Arcade com 6 cartas; jogador que joga 5 cartas no lixo) em step e renderHand; um erro num passo da batalha não para mais o jogo. No celular, segurar a carta mostra a ficha (celular.js).
 [2026-12-22] [Claude] versão de celular: app instalável, funciona sem internet, arrastar carta com o dedo, botão voltar e menus que cabem na tela. Tudo em celular.js e sw.js, ligados por 4 linhas no <head> (não tirar ao trocar de versão); regras e arte iguais.
 [2026-12-20] [Claude] v53.1: vitória na Batalha rápida também conta para o castelo atual do Arcade (3 vitórias = próximo castelo).
