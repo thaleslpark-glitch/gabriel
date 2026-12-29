@@ -296,6 +296,11 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"184df00",
+"2026-12-29",
+"Mapa maior com área segura: dá para seguir as naves até onde elas nascem. Passou da linha, 6 segundos para voltar antes de perder vida; Aliados da IA vão atrás dos inimigos, e o helicóptero deles voa mais alto; Lagos com ondinhas suaves que refletem o céu, os tiros, as naves e as explosões"
+],
+[
 "8f70bd5",
 "2026-12-27",
 "Rastejadores com metralhadora contra aeronaves; no MOBA, seta para a base inimiga com escolha de pista (tecla X); gráficos melhores"

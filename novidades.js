@@ -105,6 +105,21 @@ window.NOVIDADES=[
   "nome": "Contato Hostil",
   "itens": [
    [
+    "2026-12-29",
+    "contato-hostil",
+    "Mapa maior com área segura: dá para seguir as naves até onde elas nascem. Passou da linha, 6 segundos para voltar antes de perder vida"
+   ],
+   [
+    "2026-12-29",
+    "contato-hostil",
+    "Aliados da IA vão atrás dos inimigos, e o helicóptero deles voa mais alto"
+   ],
+   [
+    "2026-12-29",
+    "contato-hostil",
+    "Lagos com ondinhas suaves que refletem o céu, os tiros, as naves e as explosões"
+   ],
+   [
     "2026-12-27",
     "contato-hostil",
     "Rastejadores com metralhadora contra aeronaves; no MOBA, seta para a base inimiga com escolha de pista (tecla X); gráficos melhores"
