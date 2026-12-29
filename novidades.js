@@ -166,6 +166,11 @@ window.NOVIDADES=[
   "nome": "Prancheta FC",
   "itens": [
    [
+    "2026-12-29",
+    "prancheta-fc",
+    "Prancheta FC v29: quem está perto da bola sempre domina, passe interceptado até de carrinho, carrinho e C roubam e ficam com a bola, rastro do replay da grossura da bola que vira fogo no chute, grama nova no PC Ultra e bancos de reservas, escada do vestiário e cinegrafistas à beira do campo. Feito com o Opus 5.6"
+   ],
+   [
     "2026-12-22",
     "prancheta-fc",
     "Prancheta FC: novo gráfico PC Ultra, com grama, luz, sombras e uniformes mais bonitos, e maqueiros que carregam a maca melhor em todos os gráficos (feito com o Opus 5.6)"

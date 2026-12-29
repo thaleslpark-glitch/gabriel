@@ -2,6 +2,26 @@
 window.VERSOES={
 "prancheta-fc": [
 [
+"f48fd3e",
+"2026-12-29",
+"v29 (bloco 2): grama nova do PC Ultra, bancos de reservas, escada do vestiário e cinegrafistas no lado de baixo do campo"
+],
+[
+"79fab68",
+"2026-12-29",
+"v29: rastro do replay não some quando a bola salta depois do chute"
+],
+[
+"bba13b1",
+"2026-12-29",
+"Lado de baixo do campo com bancos, escada do vestiário e cinegrafistas; grama nova no PC Ultra"
+],
+[
+"213ac00",
+"2026-12-29",
+"v29 (bloco 1): quem está perto da bola sempre domina, passe interceptado (também de carrinho), carrinho e C deixam a bola com quem roubou,…"
+],
+[
 "06050e7",
 "2026-12-22",
 "Novo gráfico PC Ultra: grama, luz, sombras e uniformes mais bonitos, feito com o Opus 5.6"
