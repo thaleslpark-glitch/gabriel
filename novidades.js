@@ -401,6 +401,11 @@ window.NOVIDADES=[
   "nome": "Castelos do Oriente",
   "itens": [
    [
+    "2026-12-30",
+    "castelos-do-oriente",
+    "Castelos v54.2: 15 arenas em 3D, tropas em pose de batalha, cartas Fogo e Gelo desde o começo, 15 habilidades novas e a fase que não avançava corrigida"
+   ],
+   [
     "2026-12-20",
     "castelos-do-oriente",
     "Castelos v53.1: vitórias na Batalha rápida agora contam para o Arcade (3 vitórias conquistam o castelo)"

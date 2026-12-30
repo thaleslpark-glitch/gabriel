@@ -78,8 +78,8 @@ window.PROJETOS = [
     resumo: 'Cartas e três pistas: ponha tropas com mana e derrube o castelo inimigo.',
     abrir: 'jogar/castelos-do-oriente/', busca: 'cartas pistas estrategia castelo',
     precisa: 'Navegador. Mouse ou toque.',
-    manual: ['Clique em Abrir e espere: são uns 9 MB na primeira vez.'],
-    atencao: 'Versão v53.1, mudando com frequência.'
+    manual: ['Clique em Abrir e espere: são uns 22 MB na primeira vez.'],
+    atencao: 'Versão v54.2, mudando com frequência.'
   },
   {
     id: 'tita-2045', cat: 'jogos', nome: 'Titã 2045', estado: 'Protótipo', capa: 1,
