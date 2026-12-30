@@ -830,9 +830,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#38214a 0,#130f23 54%,#090d1c 
       <li>Ninguém entra atrás de um inimigo: se você clicar além dele, a tropa aparece logo à frente do primeiro inimigo da pista.</li>
       <li>Cada pista tem 5 fileiras. A maioria das tropas ocupa 2 fileiras; arqueiras e vaga-lumes ocupam 1. No máximo 3 tropas ficam na frente; as outras esperam atrás.</li>
       <li>Pelo teclado, a tropa entra na porta do castelo.</li>
-      <li>No modo Clássico você começa com 0 de mana e limite 1; a cada 5 segundos o limite sobe 1 (até 10) e chega uma carta. A mão começa com 5 e vai até 6; com a mão cheia, a carta nova vai pro lixo.</li>
+      <li>No modo Clássico você começa com 3 de mana e limite 3; a cada 3 segundos o limite sobe 1 (até 10) e chega uma carta. A mão começa com 5 e vai até 6; com a mão cheia, a carta nova vai pro lixo.</li>
       <li>No modo 10 de Mana você começa com 10, a mão se repõe ao jogar e uma sexta carta chega a cada 14 segundos. O deck tem 10 cartas, com até 2 cópias de cada.</li>
-      <li>Depois de jogar uma carta de custo 2 ou mais, espere 1 segundo para a próxima. Cartas de custo 1 podem sair até 3 por segundo.</li>
+      <li>Depois de jogar uma carta de custo 2 ou mais, espere 0,6 segundo para a próxima. Cartas de custo 1 podem sair até 3 nesse tempo.</li>
       <li>Você escolhe uma de 4 facções (Tribos, Oriente, Reino Animal e Árabes), cada uma com 14 unidades e um traço próprio. Começa com 5 unidades e libera as outras vencendo castelos do Arcade com ela.</li><li>Traços: Tribos curam 1% da vida por segundo, Oriente tem 15% de chance de crítico (1,75×), Reino Animal ataca 12% mais rápido e Árabes têm 12% de esquiva.</li><li>No Treino, todas as cartas ficam liberadas e o inimigo sobe de nível a cada 18 segundos.</li>
       <li>Vitórias dão cópias de cartas. Com cópias e ouro, você melhora a carta no Deck: cada nível dá +10% de vida e dano.</li>
       <li>A mana recarrega em dobro no último minuto. A partida dura 4 minutos.</li>
@@ -905,7 +905,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#38214a 0,#130f23 54%,#090d1c 
   <div class="pbody">
     <p class="lead">Escolha como a partida funciona. Depois você escolhe a dificuldade.</p>
     <div class="mgrid">
-      <button class="mode" data-mode="classic"><span class="mk">戦</span><b>Clássico</b><span class="md">Começa com 0 de mana e limite 1. A cada 5 segundos o limite sobe 1, até 10, e chega uma carta nova. A mão começa com 5 e vai até 6: com a mão cheia, a carta nova vai pro lixo.</span><em>Mana recarrega 1 por segundo</em></button>
+      <button class="mode" data-mode="classic"><span class="mk">戦</span><b>Clássico</b><span class="md">Começa com 3 de mana e limite 3. A cada 3 segundos o limite sobe 1, até 10, e chega uma carta nova. A mão começa com 5 e vai até 6: com a mão cheia, a carta nova vai pro lixo.</span><em>Mana recarrega 1,5 por segundo</em></button>
       <button class="mode" data-mode="ten"><span class="mk">十</span><b>10 de Mana</b><span class="md">Começa com 10 de mana e limite 10. Jogar uma carta repõe a mão na hora, e a cada 14 segundos chega uma sexta carta.</span><em>O modo de antes</em></button>
       <button class="mode" data-mode="allin"><span class="mk">全</span><b>Vale Tudo</b><span class="md">Todas as cartas custam 0 de mana. O limite de cartas por segundo continua, e chega carta nova a cada 2,5 segundos.</span><em>Especial</em></button>
       <button class="mode" data-mode="dmana"><span class="mk">倍</span><b>Mana em Dobro</b><span class="md">A mana enche duas vezes mais rápido desde o início. Partidas explosivas.</span><em>Especial</em></button>
@@ -935,7 +935,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#38214a 0,#130f23 54%,#090d1c 
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const MID=565,BASE=120,BONUS=14,TICK=5,Q=1.5,W=1130,H=520,LY=[120,260,400],PW=150,EW=980,CHP=6000,REGEN=2/2.2;
+const MID=565,BASE=120,BONUS=14,TICK=3,Q=1.5,W=1130,H=520,LY=[120,260,400],PW=150,EW=980,CHP=6000,REGEN=2/2.2;
 const CARDS={
   /* ---- Reino Animal: a tribo inicial ---- */
   vagalume:{name:'Vaga-lumes',k:'蛍',cost:1,type:'troop',hp:50,dmg:16,cd:1.0,range:170,spd:64,count:4,small:1,tiny:1,hits:1,proj:'luz',psp:380,arc:-6,py:22,pxo:-6,note:'Quatro besouros · Atiram luz de longe',lore:'Um enxame de besouros de luz. Atiram gotas brilhantes de longe e caem com um golpe.'},
@@ -1075,7 +1075,7 @@ for(const id of ALLT)CARDS[id].spd=Math.round(CARDS[id].spd*.92);
 for(const id of FUTURE)if(CARDS[id])CARDS[id].hide=1;
 const ORDER=ALLT.concat(SPELLS0);
 const DIFF=[{think:3.4,save:8,fwd:.1,lazy:.45,defend:1.3},{think:2.4,save:7,fwd:.25,lazy:.3,defend:.95},{think:1.7,save:6,fwd:.4,lazy:.15,defend:.7}];
-const PLAY_CD=1,ONES_MAX=3,MANA_SPD=.75;
+const PLAY_CD=.6,ONES_MAX=3,MANA_SPD=1.5;
 const INK='#1d1a17',PAPER='#efe6d0',TEAM=['#2f4a7a','#c23b2a'],TEAML=['#5878b0','#e0685a'];
 const KFONT='"Lilita One","Arial Rounded MT Bold","Trebuchet MS","Segoe UI",sans-serif';
 const $=id=>document.getElementById(id);
@@ -1174,7 +1174,7 @@ function statVal(st){return st==='owned'?SAVE.owned.length:(SAVE[st]||0);}
 function checkAch(){const out=[];for(const a of ACH)if(!SAVE.ach[a.id]&&statVal(a.stat)>=a.goal){SAVE.ach[a.id]=1;SAVE.gems+=a.gems;out.push(a);}return out;}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
-function newSide(deck,mode){const q=shuffle(deck.slice()),ten=mode==='ten';return{mana:ten?10:0,cap:ten?10:1,hp:CHP,queue:q,hand:q.splice(0,5),bonus:BONUS,tick:TICK,lock:0,ones:[]};}
+function newSide(deck,mode){const q=shuffle(deck.slice()),ten=mode==='ten';return{mana:ten?10:3,cap:ten?10:3,hp:CHP,queue:q,hand:q.splice(0,5),bonus:BONUS,tick:TICK,lock:0,ones:[]};}
 function canPlayNow(P,c){if(!c)return false;if(c.cost<=1)return P.ones.filter(t=>t-S.time<PLAY_CD).length<ONES_MAX;return P.lock<=0;}
 function pickEnemy(){const o=FKEYS.filter(f=>f!==SAVE.fac);return o[Math.random()*o.length|0];}
 function aiDeck(d,ef){const un=Math.max(0,Math.min(1,((SAVE.owned||[]).filter(id=>CARDS[id]&&CARDS[id].type==='troop').length-5)/9)),pool=FU[ef].filter(id=>CARDS[id].cost<=[3,4,6][d]+Math.round(un*3)&&(!PURPLE.includes(id)||un>.7)),maxAvg=[2.6,3.1,3.6][d]+un*.9;
@@ -6405,6 +6405,7 @@ carecas demais · deformações · montarias cortadas · texto cortado · elemen
 v54.2 (29/12/2026): GUARDA DE BATALHA no lugar da respiração (pedido do dono: parado é pose de batalha, em quadros, nunca esticar o desenho). 54 tropas com 16 quadros novos em 3D mais uma piscada: joelhos dobrados, base aberta, arma apontada, troca de peso; vagalume e morcego batem asas. Vale na tela inicial, no deck e na batalha. A função respira54, que esticava cabeça e tronco, foi removida. REGRA: nunca mais usar escala para animar personagem parado. Testado no ensaio sem navegador: 0 erros. PENDENTE: conferir no navegador e no celular.
 v54.3 (30/12/2026): FOGO E GELO ORIGINAIS nas cartas (pedido do dono: queria os efeitos que ficavam na arena 1, não os novos). As cartas chamam drawFireEffect e drawIceEffect, com 13 focos (eram 7) e 60 flocos (eram 24), parte por baixo e parte por cima das tropas; as chamas e os cristais de desenho animado saíram das cartas e da arte delas. Dano, custo e tempo iguais. REGRA: fogo e gelo do jogo usam esses efeitos originais. FASES: uma vitória conquista a fase e abre a próxima (eram 3 vitórias; pedido do dono: 'joguei a fase 1, o certo é continuar para a fase 2'). O ouro das 3 vitórias vem junto; salvamentos com 1 ou 2 vitórias na fase entram na seguinte com o prêmio. REGRA: nunca voltar a exigir mais de uma vitória por fase.
 v54.4 (30/12/2026): JOGABILIDADE (pedido do dono: 'clico na carta e ela não é jogada', arrastar com o mouse, computador que acompanhe). CAUSAS: a mão era refeita no meio do clique; o arrastar do navegador engolia cliques; jogar na espera de 1 s falhava calado; havia faixas mortas entre as pistas; a mão deslizava quando chegava carta e o clique pegava a vizinha (agora são 6 lugares fixos). AGORA (jogar-v54.js): eventos de ponteiro próprios, clicar ou arrastar, o campo joga ao apertar o botão, carta lançada na espera ou faltando até 1 de mana entra sozinha, a escolha não some, aviso quando falta mana. COMPUTADOR novo (pensa55): responde à jogada, defende a pista atacada, contra-ataca nas outras, combina tanque com atirador e curandeiro, usa feitiços pelo valor; mesma mana por segundo do jogador na batalha livre; no Arcade, tabela por fase de 52% a 100%, medida com prova-ia.js para nenhuma fase virar muro. REGRA: aliviar pela agressão e pela mana, nunca deixando o computador lento para responder; derrotas seguidas na mesma fase aliviam um pouco. Treino continua com a inteligência antiga. Testes: prova-entrada.js (62 cartas x 3 pistas x 7 situações) e prova-ia.js (partidas simuladas).
+v54.5 (30/12/2026): RITMO (pedido do dono: 'a mana está demorando demais pra encher', 'o computador está soltando mais, é pra acompanhar o jogador'). Mana 1,5 por segundo (era 0,75), começa com 3 e limite 3 (era 0 e 1), limite e carta nova a cada 3 s (era 5), 0,6 s entre cartas (era 1). COMPUTADOR: podeJogar55 segura as cartas e a mana gasta dele perto das do jogador (até 1 carta à frente; 2 nas últimas fases); se o jogador para, solta uma de cada vez. Tabela de mana do Arcade refeita com prova-ia.js.
 </script>
 <style id="v53-batalha">
 /* ===== v53 protótipo: céu atrás do topo, barras de vida e mão de cartas maiores ===== */
@@ -7025,7 +7026,7 @@ const fila55=()=>S.fila55||(S.fila55=[]);
 function intentar55(i,lane,x,row){const P=S.p[0],id=P.hand[i],c=CARDS[id];if(S.state!=='play'||!c||!(lane>=0&&lane<=2))return 0;
   const F=fila55(),cu=custo55(0,c),falta=cu+F.reduce((a,f)=>a+custo55(0,CARDS[f.id]),0)-P.mana;
   if(!F.length&&falta<=0&&play(0,i,lane,x,row||0))return 2;
-  if(falta<=1&&cu<=P.cap&&F.length<3&&!F.some(f=>f.i===i)){F.push({id,i,lane,x,row:row||0,t:4});if(S.sel===i)S.sel=-1;sinc55();return 1;}
+  if(falta<=2&&cu<=P.cap&&F.length<3&&!F.some(f=>f.i===i)){F.push({id,i,lane,x,row:row||0,t:4});if(S.sel===i)S.sel=-1;sinc55();return 1;}
   toast(cu>P.cap?`${c.name} custa ${cu} e o seu limite ainda é ${P.cap}.`:`Falta ${Math.max(1,Math.ceil(falta))} de mana para ${c.name}.`);const b=handEl.querySelector(`.card[data-i="${i}"]`);if(b){b.classList.remove('nega55');void b.offsetWidth;b.classList.add('nega55');}return 0;}
 function rodaFila55(dt){const F=S.fila55;if(!F||!F.length)return;const f=F[0],P=S.p[0];f.t-=dt;if(P.hand[f.i]!==f.id)f.i=P.hand.indexOf(f.id);if(f.t<=0||f.i<0){F.shift();sinc55();return;}
   const c=CARDS[f.id];if(P.mana>=custo55(0,c)&&canPlayNow(P,c)){F.shift();play(0,f.i,f.lane,f.x,f.row);}}
@@ -7068,10 +7069,13 @@ addEventListener('keydown',e=>{if(SCR!=='game'||!S||S.state!=='play'||e.target.t
 const IA55=n=>({n,pensa:1.9-1.25*n,reage:[1.1-.7*n,1.9-1.15*n],erro:.5-.5*n,junta:8-4*n,garra:.15+.8*n});
 {const rs=reset;reset=function(d,mode,opt){rs(d,mode,opt);if(S.train)return;S.ia55=IA55(S.arc!=null?Math.pow(Math.min(1,S.arc/14),1.7):[.1,.5,1][S.d]);const k=S.arc!=null&&S.arc===SAVE.arc&&SAVE.der55&&SAVE.der55.a===S.arc&&SAVE.der55.f===SAVE.fac?Math.min(3,SAVE.der55.k):0;
   /* o reflexo nunca piora: o que alivia nas primeiras fases, e a cada derrota seguida, é a agressão e um pouco da mana */
-  if(k)Object.assign(S.ia55,{garra:S.ia55.garra*Math.pow(.6,k),junta:S.ia55.junta+.7*k});S.ai=Object.assign({},S.ai,{think:S.ia55.pensa});S.p[1].mspd=S.arc!=null?Math.max(.42,([.64,.72,.84,.6,.7,.88,.52,1,1,.66,1,1,.94,.9,1][S.arc]||1)-.05*k):1;};}
+  if(k)Object.assign(S.ia55,{garra:S.ia55.garra*Math.pow(.6,k),junta:S.ia55.junta+.7*k});S.ai=Object.assign({},S.ai,{think:S.ia55.pensa});S.p[1].mspd=S.arc!=null?Math.max(.3,([.42,.68,.84,.4,.68,.72,.36,.92,.76,.45,.95,.76,.68,.72,.68][S.arc]||1)-.05*k):1;};}
 /* derrotas seguidas na fase atual deixam o computador um pouco mais lento e distraído (até 3); vencer zera */
 {const fi=finish;finish=function(w,quit){if(S.state!=='end'&&S.arc!=null&&S.arc===SAVE.arc){const d=SAVE.der55&&SAVE.der55.a===S.arc&&SAVE.der55.f===SAVE.fac?SAVE.der55:{a:S.arc,f:SAVE.fac,k:0};if(w===1&&!quit)d.k++;else if(w===0)d.k=0;SAVE.der55=d;}return fi(w,quit);};}
-{const velha=aiThink;aiThink=function(){return S.ia55?pensa55():velha();};}
+/* v54.5: o computador ACOMPANHA o jogador — nunca fica mais que 'folga' cartas à frente nem gasta muito mais mana; se você para de jogar, ele solta uma de cada vez, com calma */
+{const p=play;play=function(s,h,l,...a){const id=S.p[s].hand[h],o=p(s,h,l,...a);if(o){const R=S.rit55||(S.rit55={j:0,m:0,t:0,gj:0,gm:0}),g=CARDS[id].cost;if(s){R.m++;R.gm+=g;}else{R.j++;R.gj+=g;R.m=Math.max(R.m,R.j-2);R.gm=Math.max(R.gm,R.gj-5);}R.t=S.clk||0;}return o;};}
+function podeJogar55(){const R=S.rit55||(S.rit55={j:0,m:0,t:0,gj:0,gm:0}),n=S.ia55.n,folga=n>.6?2:1,gasto=1+2*n;if(R.m<R.j+folga&&R.gm<R.gj+gasto)return true;if((S.clk||0)-R.t>8-3*n){R.m=Math.min(R.m,R.j+folga-1);R.gm=Math.min(R.gm,R.gj+gasto-1);return true;}return false;}
+{const velha=aiThink;aiThink=function(){if(!S.ia55)return velha();if(podeJogar55())return pensa55();S.aiT=0;};}
 function leitura55(){const L=[0,1,2].map(l=>({l,hj:0,dj:0,hm:0,dm:0,nj:0,nm:0,tiroJ:0,tanqueJ:0,tanqueM:null,frente:PW,ponta:EW,falta:0,J:[],M:[]}));
   for(const u of S.units){if(u.hp<=0||u.reserve)continue;const q=L[u.lane],d=u.c.dmg/u.c.cd*(u.c.splash?1.25:1);if(u.side){q.hm+=u.hp;q.dm+=d;q.nm++;q.M.push(u);q.falta+=Math.min(u.max-u.hp,u.max*.45);q.ponta=Math.min(q.ponta,u.x);if(isTank(u.c)&&(!q.tanqueM||u.x<q.tanqueM.x))q.tanqueM=u;}
     else{q.hj+=u.hp;q.dj+=d;q.nj++;q.J.push(u);if(u.c.proj)q.tiroJ++;if(isTank(u.c))q.tanqueJ++;q.frente=Math.max(q.frente,u.x);}}

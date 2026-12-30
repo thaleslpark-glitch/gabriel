@@ -403,6 +403,11 @@ window.NOVIDADES=[
    [
     "2026-12-30",
     "castelos-do-oriente",
+    "Castelos v54.5: a mana enche no dobro da velocidade, as cartas chegam mais rápido e o computador joga no ritmo do jogador"
+   ],
+   [
+    "2026-12-30",
+    "castelos-do-oriente",
     "Castelos v54.4: clique ou arraste a carta até a pista e ela sempre entra; o computador agora responde às suas jogadas e contra-ataca"
    ],
    [
