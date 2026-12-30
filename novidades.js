@@ -403,6 +403,11 @@ window.NOVIDADES=[
    [
     "2026-12-30",
     "castelos-do-oriente",
+    "Castelos v54.4: clique ou arraste a carta até a pista e ela sempre entra; o computador agora responde às suas jogadas e contra-ataca"
+   ],
+   [
+    "2026-12-30",
+    "castelos-do-oriente",
     "Castelos v54.3: uma vitória já abre a próxima fase, e as cartas Fogo e Gelo usam os efeitos originais da arena 1"
    ],
    [
