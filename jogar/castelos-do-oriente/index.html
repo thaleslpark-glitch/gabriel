@@ -1101,7 +1101,7 @@ function buildArc(f){const others=FKEYS.filter(x=>x!==f),cnt={},out=[];let seed=
     out.push({n:nm[0],boss:nm[1],f:ef,d:i<7?0:i<12?1:2,lvB:i>=13?1:0,deck,card:ui>=0?FUNL[f][ui]:si>=0?SPELLS0[si]:null,gems:i===14?50:0});}
   return out;}
 let ARC=buildArc('afr');
-const ARC_WINS=3,arcGold=i=>40+i*10;
+const ARC_WINS=1,arcGold=i=>(40+i*10)*3;
 /* heróis: um por facção, entram no Arcade a partir do castelo 4 */
 const HEROES={
   nkali:{f:'afr',name:'N’Kali, Voz Ancestral',title:'Xamã das Tribos',passive:'Empurrões e congelamentos ficam 15% mais fortes.',bonus:'control',spell:'nkali_gelo',lore:'Guardiã dos espíritos da savana e das máscaras.'},
@@ -1146,7 +1146,10 @@ function activate(f){const p=SAVE.F[f]&&typeof SAVE.F[f]==='object'?SAVE.F[f]:de
   SAVE.decks=Array.isArray(p.decks)&&p.decks.length===NDECKS?p.decks.map(d=>Array.isArray(d)?d:[]):[defDeck(f),[],[]];SAVE.deckIdx=Math.max(0,Math.min(NDECKS-1,p.deckIdx|0));
   /* v54, uma vez por facção: Fogo e Gelo entram no deck em uso no lugar de cópias repetidas */
   SAVE.fg54=SAVE.fg54||{};if(!SAVE.fg54[f]){SAVE.fg54[f]=1;const d=SAVE.decks[SAVE.deckIdx];for(const id of INI54)if(d.length&&!d.includes(id)){if(d.length<DECK_SIZE)d.push(id);else for(let i=d.length-1;i>=0;i--)if(d.indexOf(d[i])!==i){d[i]=id;break;}}}
-  ARC=buildArc(f);SAVE.arc=Math.max(0,Math.min(ARC.length,p.arc|0));SAVE.arcW=Math.max(0,Math.min(ARC_WINS-1,p.arcW|0));SAVE.owned.forEach(cardInfo);
+  ARC=buildArc(f);SAVE.arc=Math.max(0,Math.min(ARC.length,p.arc|0));SAVE.arcW=0;
+  /* quem já tinha vitória na fase atual pela regra antiga passa para a próxima, com o prêmio */
+  if((p.arcW|0)>0&&SAVE.arc<ARC.length){const a=ARC[SAVE.arc];SAVE.arc++;p.arc=SAVE.arc;if(a.card&&!SAVE.owned.includes(a.card))SAVE.owned.push(a.card);p.owned=SAVE.owned;if(a.gems)SAVE.gems+=a.gems;}p.arcW=0;
+  SAVE.owned.forEach(cardInfo);
   SAVE.deck=sanitizeDeck(SAVE.decks[SAVE.deckIdx]);if(SAVE.deck.length<DECK_SIZE&&SAVE.deckIdx===0)for(const id of defDeck(f)){if(SAVE.deck.length>=DECK_SIZE)break;if(SAVE.deck.filter(x=>x===id).length<MAX_COPIES_PER_CARD)SAVE.deck.push(id);}
   SAVE.decks[SAVE.deckIdx]=SAVE.deck;}
 function chooseFac(f){if(TRAIN_EDIT)leaveTrainDeck();syncFac();SAVE.fac=f;activate(f);store();}
@@ -1449,7 +1452,7 @@ function finish(w,quit){
   if(w===0){SAVE.wins++;if(S.d===2)SAVE.hardWins++;if(S.p[0].hp>=CHP*.75)SAVE.perfect++;}else if(w===1)SAVE.losses++;else SAVE.draws++;
   let arcMsg='',arcNext=false,arcAdv=false;if(S.arc!=null&&w===0){const a=ARC[S.arc];
     if(S.arc===SAVE.arc){SAVE.arcW=(SAVE.arcW|0)+1;const g2=arcGold(S.arc);SAVE.gold+=g2;arcMsg+=`<div>+${g2} <i class="coin"></i> prêmio da vitória</div>`;
-      if(SAVE.arcW>=ARC_WINS){SAVE.arcW=0;SAVE.arc++;arcAdv=true;arcMsg=`<div class="newcard"><span>Castelo ${S.arc+1} conquistado! (${ARC_WINS}/${ARC_WINS} vitórias)</span></div>`+arcMsg;
+      if(SAVE.arcW>=ARC_WINS){SAVE.arcW=0;SAVE.arc++;arcAdv=true;arcMsg=`<div class="newcard"><span>Castelo ${S.arc+1} conquistado!</span></div>`+arcMsg;
         if(a.card&&!SAVE.owned.includes(a.card)){SAVE.owned.push(a.card);cardInfo(a.card);arcMsg+=`<div class="newcard"><img alt="" src="${bigPic(a.card)}"><span>Nova carta: <b>${CARDS[a.card].name}</b></span></div>`;}
         if(a.gems)SAVE.gems+=a.gems,arcMsg+=`<div>+${a.gems} <i class="gem"></i> prêmio do castelo</div>`;
         for(const[hid,h]of Object.entries(HEROES))if(h.f===SAVE.fac&&SAVE.arc===HERO_FROM)arcMsg+=`<div class="newcard"><span>Novo herói liberado: <b>${h.name}</b>, ${h.title}. ${h.passive}</span></div>`;}
@@ -3932,14 +3935,14 @@ function fxDraw(g,img,x,y,w,h,a,rot){if(a<=.004||w<=.2||h<=.2)return;g.globalAlp
 
 /* ===== FOGO v40: focos que nascem, ardem e viram brasa; cada foco = chão chamuscado + luz no chão + línguas de chama
    + ~30 partículas quentes (branco → amarelo → laranja → vermelho) + faíscas com rastro + fumaça + brasas ===== */
-function drawFireEffect(g,y,t,amt){const X=fxInit();amt=amt==null?1:amt;g.save();g.beginPath();g.rect(arX(PW,y-120),y-120,arX(EW,y-120)-arX(PW,y-120),164);g.clip();
+function drawFireEffect(g,y,t,amt,q,cam){const X=fxInit();amt=amt==null?1:amt;g.save();g.beginPath();g.rect(arX(PW,y-120),y-120,arX(EW,y-120)-arX(PW,y-120),164);g.clip();
   // calor geral da pista
-  g.globalCompositeOperation='lighter';g.save();laneQuad(g,y-44,y+44);g.clip();const hb=g.createLinearGradient(0,y+44,0,y-40);hb.addColorStop(0,`rgba(255,70,20,${.16*amt})`);hb.addColorStop(1,'rgba(255,40,10,0)');g.fillStyle=hb;g.fillRect(PW,y-44,EW-PW,88);g.restore();
-  const N=Math.round(7*Math.min(1.6,amt)),F=[];
+  g.globalCompositeOperation='lighter';if(!cam){g.save();laneQuad(g,y-44,y+44);g.clip();const hb=g.createLinearGradient(0,y+44,0,y-40);hb.addColorStop(0,`rgba(255,70,20,${.16*amt})`);hb.addColorStop(1,'rgba(255,40,10,0)');g.fillStyle=hb;g.fillRect(PW,y-44,EW-PW,88);g.restore();}
+  const N=q||Math.round(7*Math.min(1.6,amt)),F=[];
   for(let s2=0;s2<N;s2++){const per=6+fxH(s2*7.3)*4,tt=t+fxH(s2*3.1)*per,cyc=Math.floor(tt/per),ph=(tt%per)/per,sd=s2*101+cyc*37,
       x=PW+30+fxH(sd)*(EW-PW-60),yb=y+36-fxH(sd+1)*40,I=ph<.12?ph/.12:ph<.72?1:ph<.92?1-(ph-.72)/.2*.75:.25*(1-(ph-.92)/.08);
     F.push({x,yb,I:I*amt,ph,sd,lean:Math.sin(t*.7+s2)*.25+.15});}
-  F.sort((a,b)=>a.yb-b.yb);
+  F.sort((a,b)=>a.yb-b.yb);if(cam!=null)for(let i=F.length-1;i>=0;i--)if((F[i].yb>y+25)!==!!cam)F.splice(i,1);
   for(const f of F){const px=arX(f.x,f.yb),I=f.I,sz=.75+.5*fxH(f.sd+2),fl=.85+.15*Math.sin(t*13+f.sd)+.08*Math.sin(t*29+f.sd*2);
     // chão: marca chamuscada (normal) e poça de luz (aditiva)
     g.globalCompositeOperation='source-over';fxDraw(g,X.scorch,px,f.yb+2,60*sz,18*sz,.55*Math.min(1,f.ph*5));
@@ -3967,15 +3970,15 @@ function drawFireEffect(g,y,t,amt){const X=fxInit();amt=amt==null?1:amt;g.save()
 
 /* ===== GELO v40: geada crescendo no chão, névoa fria rasteira, flocos de neve cristalinos girando em 3D
    com brilho prismático, e pó de diamante piscando ===== */
-function drawIceEffect(g,y,t,amt){const X=fxInit();amt=amt==null?1:amt;g.save();laneQuad(g,y-44,y+44);g.clip();g.globalCompositeOperation='lighter';
-  const cb=g.createLinearGradient(0,y+44,0,y-30);cb.addColorStop(0,`rgba(90,170,255,${.2*amt})`);cb.addColorStop(1,'rgba(90,170,255,0)');g.fillStyle=cb;g.fillRect(PW,y-44,EW-PW,88);
+function drawIceEffect(g,y,t,amt,q,cam){const X=fxInit();amt=amt==null?1:amt;g.save();laneQuad(g,y-44,y+44);g.clip();g.globalCompositeOperation='lighter';
+  if(!cam){const cb=g.createLinearGradient(0,y+44,0,y-30);cb.addColorStop(0,`rgba(90,170,255,${.2*amt})`);cb.addColorStop(1,'rgba(90,170,255,0)');g.fillStyle=cb;g.fillRect(PW,y-44,EW-PW,88);
   // geada no chão: aparece, cresce e some devagar
   for(let k=0;k<12;k++){const per=7+fxH(k*5)*5,tt=t+fxH(k*9)*per,cyc=Math.floor(tt/per),ph=(tt%per)/per,sd=k*53+cyc*19,x=PW+30+fxH(sd)*(EW-PW-60),yy=y+34-fxH(sd+1)*64,px=arX(x,yy),gr=Math.min(1,ph*3),a=Math.sin(ph*Math.PI)*.6*amt,sz=.6+fxH(sd+2)*.6;
     fxDraw(g,X.cold,px,yy+2,120*sz,26*sz,a*.6);fxDraw(g,X.frost[k%3],px,yy-8*sz*gr,150*sz*gr,75*sz*gr,a*.7);}
   // névoa fria rasteira
-  for(let k=0;k<9;k++){const sp=8+k%3*5,x=PW+((k*163+t*sp*(k%2?1:-1))%(EW-PW)+(EW-PW))%(EW-PW),yy=y+20+Math.sin(t*.4+k)*10,px=arX(x,yy);fxDraw(g,X.cold,px,yy,200,48,.22*amt*(.6+.4*Math.sin(t*.7+k)));}
+  for(let k=0;k<9;k++){const sp=8+k%3*5,x=PW+((k*163+t*sp*(k%2?1:-1))%(EW-PW)+(EW-PW))%(EW-PW),yy=y+20+Math.sin(t*.4+k)*10,px=arX(x,yy);fxDraw(g,X.cold,px,yy,200,48,.22*amt*(.6+.4*Math.sin(t*.7+k)));}}
   // flocos de neve subindo do chão, girando e tombando (escala horizontal = giro 3D)
-  const n=Math.round(24*amt);for(let k=0;k<n;k++){const life=7+fxH(k*3)*6,pp=((t/life)+fxH(k*11))%1,x0=PW+fxH(k*17+Math.floor(t/life+fxH(k*11)))*(EW-PW),
+  const n=q||Math.round(24*amt);for(let k=0;k<n;k++){if(cam!=null&&(k%3===0)!==!!cam)continue;const life=7+fxH(k*3)*6,pp=((t/life)+fxH(k*11))%1,x0=PW+fxH(k*17+Math.floor(t/life+fxH(k*11)))*(EW-PW),
       x=x0+Math.sin(t*(.5+fxH(k)*.6)+k*2)*(14+fxH(k*5)*22),yy=y+40-pp*(92+fxH(k*7)*20),px=arX(Math.max(PW,Math.min(EW,x)),yy),
       sz=(12+fxH(k*13)*16)*(.75+.35*Math.sin(pp*Math.PI)),a=Math.sin(pp*Math.PI)**.8*.8*Math.min(1,amt),rot=t*(.4+fxH(k*19)*.6)*(k%2?1:-1)+k,tum=Math.cos(t*(.8+fxH(k*23))+k*1.7);
     fxDraw(g,X.cold,px,yy,sz*2.2,sz*2.2,a*.35);
@@ -3983,7 +3986,7 @@ function drawIceEffect(g,y,t,amt){const X=fxInit();amt=amt==null?1:amt;g.save();
     // reflexo prismático quando o floco vira de frente para a luz
     if(Math.abs(tum)>.97){const pc=['rgba(255,140,200,','rgba(140,255,220,','rgba(160,180,255,'][k%3];g.globalAlpha=a*.8;g.fillStyle=pc+'.8)';g.beginPath();g.arc(px+sz*.2,yy-sz*.2,1.6,0,7);g.fill();fxDraw(g,X.glint,px,yy,sz*1.4,sz*1.4,a);}}
   // pó de diamante: pontinhos que piscam em estrela
-  for(let k=0;k<40;k++){const ph=(t*(.35+fxH(k*29)*.5)+fxH(k*31))%1;if(ph>.22)continue;const q=Math.sin(ph/.22*Math.PI),x=PW+fxH(k*37+Math.floor(t*.2))*(EW-PW),yy=y-38+fxH(k*41)*80,px=arX(x,yy);fxDraw(g,X.glint,px,yy,9*q+2,9*q+2,q*.9*amt);}
+  if(cam!==0)for(let k=0;k<40;k++){const ph=(t*(.35+fxH(k*29)*.5)+fxH(k*31))%1;if(ph>.22)continue;const q=Math.sin(ph/.22*Math.PI),x=PW+fxH(k*37+Math.floor(t*.2))*(EW-PW),yy=y-38+fxH(k*41)*80,px=arX(x,yy);fxDraw(g,X.glint,px,yy,9*q+2,9*q+2,q*.9*amt);}
   g.globalAlpha=1;g.restore();}
 function drawLavaVeins(g,y,t){
   g.save();g.lineCap='round';g.lineJoin='round';
@@ -4724,7 +4727,7 @@ function quickArc(i){if(i>SAVE.arc||!ARC[i])return;const h=facHero();startArcBat
 function startArc(i){quickArc(i);}
 function renderArcade(){if(!SAVE.fac||!HEROES[facHero()])return facDialog(true);const done=SAVE.arc,next=ARC[Math.min(done,ARC.length-1)];
   const hz=HEROES[facHero()];$('arcFac').innerHTML=`<b>${FACN[SAVE.fac]}</b> · ${SAVE.owned.filter(id=>CARDS[id].type==='troop').length}/14 unidades · Herói: ${hz.name} ${SAVE.arc>=HERO_FROM?'(ativo)':'(entra no castelo 4)'} <button class="tbtn" data-go="faction">Trocar facção</button>`;
-  $('arcProg').textContent=done>=ARC.length?'Arcade completo! Você pode rejogar qualquer castelo por ouro.':`Castelo ${done+1} de ${ARC.length}: ${next.n} · ${SAVE.arcW|0}/${ARC_WINS} vitórias`;
+  $('arcProg').textContent=done>=ARC.length?'Arcade completo! Você pode rejogar qualquer castelo por ouro.':`Castelo ${done+1} de ${ARC.length}: ${next.n} · vença para abrir o próximo`;
   $('arcList').innerHTML=ARC.map((a,i)=>{const st=i<done?'done':i===done?'open':'lock',rw=a.card?`${CARDS[a.card].name}`:`${arcGold(i)} de ouro`;
     return `<button class="stage ${st} f-${a.f}" data-arc="${i}" ${st==='lock'?'disabled':''}><span class="snum">${i+1}</span>${st==='lock'?'<span class="sfig">?</span>':`<img class="sfig" alt="" src="${pic(a.deck.filter(id=>CARDS[id].type==='troop').sort((x,y)=>CARDS[y].cost-CARDS[x].cost)[0])}">`}<b>${a.n}</b><span class="sfac">${FACN[a.f]} · ${['Fácil','Normal','Difícil'][a.d]}</span><span class="srw">${st==='done'?'Conquistado ✓':'Prêmio: '+rw+(a.gems?' + '+a.gems+' 💎':'')}</span>${st==='open'?`<span class="swins">${[0,1,2].map(k=>`<i class="${k<(SAVE.arcW|0)?'on':''}"></i>`).join('')}</span>`:''}</button>`;}).join('');}
 /* arte guardada (não usada como emblema): lobo uivando na lua — aprimorar a cada rework */
@@ -6400,6 +6403,7 @@ carecas demais · deformações · montarias cortadas · texto cortado · elemen
 [2026-11-17] [ChatGPT] v29: corrigida falha de renderização causada pelo proxy de contorno; atribuição de espessura agora usa o contexto canvas original.
 [2026-12-29] [Claude, pedido do dono: fase que não avança nem aparece, Fogo e Gelo como cartas iniciais, animações suaves, raiva mais expressiva, mais skills] v54: FASES — causa achada: vencer as fases 6, 10 e 14 (prêmio = feitiço) quebrava ao desenhar o retrato do prêmio, antes de salvar e de mostrar a vitória; corrigido (pic/bigPic de feitiço usam spellPic). Faixa "Fase N de 15 · vitórias" sempre na tela, anúncio no começo, tela final com a fase em destaque, botão principal leva sempre à fase atual (rejogar fase vencida não prende mais), avanço automático em 8 s na 3ª vitória, janela da Batalha rápida abre com "Jogar a Fase N", aviso se o navegador não salvar. CARTAS — Fogo (nova, custo 3, 320 de dano em 4 s na pista) e Gelo (era oculta) iniciais em todas as facções; decks antigos recebem as duas uma única vez no lugar de cópias repetidas; pista inteira tomada por chamas ou cristais ao lançar. ARENA 1 — sem fogo, gelo, névoa e onda; ficam a lava no vão, o sol e o dragão. SKILLS (SK54) — Monge cura 100% da pista a cada 10 s (no lugar dos 5% a cada 2 s); novas: Zulu, Caçadora Leopardo, Colosso, Samurai, Ninja, Sumô, Dragão, Leão, Elefante, Urso, Rato Mago, Gênio, Hashashin, Sheik, Mameluco. ANIMAÇÃO — passo e golpe com 12 quadros cada (eram 6 e 3), movimento e respiração contínuos na taxa da tela, sem tremor a cada golpe recebido e sem piscar entre andar e parar. EXPRESSÕES — golpe com pálpebra em curva, dentes e grito; ferido (<40%) fica com o olho inteiro vermelho num tom só. Testes: ensaio.js (45 vitórias = 15 fases, cartas, 16 skills, telas) sem erros. ARENAS (pedido do dono em 29/12: não usar mais a primeira arena antiga como base): 15 cenários modelados em 3D no Blender, um por arena, com piso, vão entre pistas e enfeites próprios; tela 100 px mais larga de cada lado (LAT54) e castelos ali, fora das pistas, que não mudaram de lugar; efeitos antigos nas pistas retirados; castelo 3D novo da Mursi; capa de abertura no lugar da arena antiga que piscava na carga; o jogo só começa a desenhar com tudo carregado (PRONTO54). TELA INICIAL: cena 3D ao pôr do sol. PAINEL DA BATALHA: barras de vida, relógio, mana, botões, cartas e janelas redesenhados. Respiração com o dobro da amplitude. Botão da câmera de frente escondido, porque ela ainda usa a arena antiga. Testado no navegador em 1360x687 e 1920x950: sem erros, cerca de 60 quadros por segundo. PENDENTE: câmera de frente em 3D, telas estreitas de celular.
 v54.2 (29/12/2026): GUARDA DE BATALHA no lugar da respiração (pedido do dono: parado é pose de batalha, em quadros, nunca esticar o desenho). 54 tropas com 16 quadros novos em 3D mais uma piscada: joelhos dobrados, base aberta, arma apontada, troca de peso; vagalume e morcego batem asas. Vale na tela inicial, no deck e na batalha. A função respira54, que esticava cabeça e tronco, foi removida. REGRA: nunca mais usar escala para animar personagem parado. Testado no ensaio sem navegador: 0 erros. PENDENTE: conferir no navegador e no celular.
+v54.3 (30/12/2026): FOGO E GELO ORIGINAIS nas cartas (pedido do dono: queria os efeitos que ficavam na arena 1, não os novos). As cartas chamam drawFireEffect e drawIceEffect, com 13 focos (eram 7) e 60 flocos (eram 24), parte por baixo e parte por cima das tropas; as chamas e os cristais de desenho animado saíram das cartas e da arte delas. Dano, custo e tempo iguais. REGRA: fogo e gelo do jogo usam esses efeitos originais. FASES: uma vitória conquista a fase e abre a próxima (eram 3 vitórias; pedido do dono: 'joguei a fase 1, o certo é continuar para a fase 2'). O ouro das 3 vitórias vem junto; salvamentos com 1 ou 2 vitórias na fase entram na seguinte com o prêmio. REGRA: nunca voltar a exigir mais de uma vitória por fase.
 </script>
 <style id="v53-batalha">
 /* ===== v53 protótipo: céu atrás do topo, barras de vida e mão de cartas maiores ===== */
@@ -6801,6 +6805,8 @@ setInterval(()=>{if(SCR!=='game'&&!PRE53.busy)(window.requestIdleCallback||setTi
 #modal .box .btns{position:sticky;bottom:0;z-index:9;margin:10px -28px 0!important;padding:10px 28px 18px!important;background:linear-gradient(#3b215200,#3b2152 26%)}
 #modal .fcard{background:#2a1636b8!important;border-radius:18px!important;box-shadow:0 0 0 3px #ffffff2e!important}
 @media(max-height:800px){#modal .rewardCard .card.flat.mtg,#modal .rewardCard .card{width:88px!important;height:123px!important}#modal p{margin:3px 0 8px!important}}
+/* v54.3: uma vitória por fase, sem contadores */
+#menu #mVit,.stage .swins{display:none!important}
 </style>
 <script>/* ===== v54: fases visíveis, cartas Fogo e Gelo, habilidades por personagem ===== */
 /* ---------- salvamento: avisa se o navegador recusar gravar ---------- */
@@ -6809,24 +6815,24 @@ let AVISO54=0;
   catch(e){if(!AVISO54){AVISO54=1;setTimeout(()=>toast('Atenção: o navegador não deixou salvar o progresso. Libere espaço do site ou saia da aba anônima.'),600);}}};}
 /* ---------- fase: sempre na tela ---------- */
 const totF54=()=>ARC.length,faseTxt54=i=>`Fase ${i+1} de ${totF54()}`;
-const bolas54=n=>`<span class="bo54">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</span>`;
+const bolas54=()=>'';/* v54.3: sem bolinhas, porque basta uma vitória */
 function faixa54(){let e=document.getElementById('fase54');if(!e){e=document.createElement('div');e.id='fase54';const pai=cv.parentElement;if(getComputedStyle(pai).position==='static')pai.style.position='relative';pai.appendChild(e);}return e;}
 let FX54K='';
 function fase54(){const e=faixa54();if(!S||S.train){e.hidden=true;return;}e.hidden=false;const fim=SAVE.arc>=totF54(),i=S.arc!=null?S.arc:fim?null:SAVE.arc,k=[S.arc,SAVE.arc,SAVE.arcW,SAVE.fac,S.state==='end'].join('|');if(k===FX54K)return;FX54K=k;
   if(i==null){e.innerHTML='<b>Batalha livre</b><span>todas as fases conquistadas</span>';return;}
-  const rep=S.arc!=null&&S.arc<SAVE.arc,w=rep?3:SAVE.arcW|0;
-  e.innerHTML=`<b>${faseTxt54(i)}</b><span>${ARC[i].n}${S.arc==null?' · batalha livre':''}</span>${bolas54(w)}<span>${rep?'já conquistada':w+' de '+ARC_WINS+' vitórias'}</span>`;}
+  const rep=S.arc!=null&&S.arc<SAVE.arc;
+  e.innerHTML=`<b>${faseTxt54(i)}</b><span>${ARC[i].n}${S.arc==null?' · batalha livre':''}</span><span>${rep?'já conquistada':i+1<totF54()?'vença para ir à Fase '+(i+2):'última fase'}</span>`;}
 {const h=hud;hud=function(){h();fase54();};}
 /* anúncio no começo da partida */
-{const sg=startGame;startGame=function(d,mode,opt){const r=sg(d,mode,opt);FX54K='';if(SCR==='game'&&S&&S.state==='play'&&!S.train){const i=S.arc!=null?S.arc:SAVE.arc;if(ARC[i]){const rep=S.arc!=null&&i<SAVE.arc,w=SAVE.arcW|0;
-  S.fx.push({k:'lvup',t:3,d:3,lv:0,txt:`FASE ${i+1}`,sub:rep?`${ARC[i].n} · já conquistada, sua fase atual é a ${Math.min(totF54(),SAVE.arc+1)}`:`${ARC[i].n} · vitória ${w+1} de ${ARC_WINS}`});}}return r;};}
+{const sg=startGame;startGame=function(d,mode,opt){const r=sg(d,mode,opt);FX54K='';if(SCR==='game'&&S&&S.state==='play'&&!S.train){const i=S.arc!=null?S.arc:SAVE.arc;if(ARC[i]){const rep=S.arc!=null&&i<SAVE.arc;
+  S.fx.push({k:'lvup',t:3,d:3,lv:0,txt:`FASE ${i+1}`,sub:rep?`${ARC[i].n} · já conquistada, sua fase atual é a ${Math.min(totF54(),SAVE.arc+1)}`:`${ARC[i].n}${i+1<totF54()?' · vença para ir à Fase '+(i+2):' · última fase'}`});}}return r;};}
 const jogaFase54=()=>{if(SAVE.arc>=totF54())return go('arcade');quickArc(SAVE.arc);};
 /* fim da partida: a fase vem no título, e o botão principal leva sempre à fase atual */
 let AUTO54=0;
-function fim54(t,msg,rw,w,ai,adv){clearInterval(AUTO54);const todas=SAVE.arc>=totF54(),n=Math.min(totF54(),SAVE.arc+1),A=ARC[n-1],rep=!adv&&ai<SAVE.arc,v=SAVE.arcW|0;
+function fim54(t,msg,rw,w,ai,adv){clearInterval(AUTO54);const todas=SAVE.arc>=totF54(),n=Math.min(totF54(),SAVE.arc+1),A=ARC[n-1],rep=!adv&&ai<SAVE.arc;
   let cab;if(adv)cab=todas?`<div class="lib54"><b>Todas as ${totF54()} fases conquistadas!</b></div>`:`<div class="lib54"><small>Fase ${ai+1} conquistada</small><b>FASE ${n} LIBERADA</b><span>${A.n}</span></div>`;
-  else if(rep)cab=`<div class="lib54 cal"><small>Fase ${ai+1} já estava conquistada: esta vitória rende prêmios, mas não conta para avançar</small><b>${todas?'Arcade completo':'Sua fase atual: '+n}</b>${todas?'':`<span>${A.n}</span>${bolas54(v)}`}</div>`;
-  else cab=`<div class="lib54 cal"><small>${A.n}</small><b>${faseTxt54(ai)}</b>${bolas54(v)}<span>${w===0?`Vitória ${v} de ${ARC_WINS}. ${ARC_WINS-v===1?'Falta 1':'Faltam '+(ARC_WINS-v)} para a Fase ${ai+2}.`:`${v} de ${ARC_WINS} vitórias. Derrota não tira o que você já tem.`}</span></div>`;
+  else if(rep)cab=`<div class="lib54 cal"><small>Fase ${ai+1} já estava conquistada: esta vitória rende prêmios, mas não conta para avançar</small><b>${todas?'Arcade completo':'Sua fase atual: '+n}</b>${todas?'':`<span>${A.n}</span>`}</div>`;
+  else cab=`<div class="lib54 cal"><small>${A.n}</small><b>${faseTxt54(ai)}</b><span>Vença para ${ai+1<totF54()?'ir à Fase '+(ai+2):'completar todas as fases'}.</span></div>`;
   const vai=adv||rep||w===0,b0=todas?{t:'Mapa das fases',main:1,f:()=>go('arcade')}:vai?{t:adv?`Ir para a Fase ${n}`:`Continuar na Fase ${n}`,main:1,f:jogaFase54}:{t:`Tentar de novo a Fase ${ai+1}`,main:1,f:()=>quickArc(ai)};
   const para=b=>({...b,f:()=>{clearInterval(AUTO54);b.f();}}),L=[b0].concat(todas?[]:[{t:'Mapa das fases',f:()=>go('arcade')}],[{t:'Menu',f:()=>go('menu')}]).map(para);
   modal(`<h1>${t}</h1><p>${msg}</p>${cab}<div class="rew">${rw}</div>`,L);
@@ -6897,19 +6903,12 @@ function cristal54(){if(FL54.g)return FL54.g;const L=[];for(let k=0;k<4;k++){con
 const rd54=(s,k)=>{const v=Math.sin(s*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
 /* sobe rápido, segura, some */
 const env54=(t,d,a,b)=>Math.max(0,Math.min(1,t/a,(d-t)/b));
-function fogoPista54(g,z,frente){const t=z.t,y=LY[z.lane],C=chama54(),dir=z.side?-1:1,L=EW-PW;g.save();
-  if(!frente){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(40,8,4,${.42*env54(t,z.d,.3,.9)})`;laneQuad(g,y-46,y+46);g.fill();g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,96,20,${(.34+.07*Math.sin(t*17))*env54(t,z.d,.25,.8)})`;laneQuad(g,y-46,y+46);g.fill();g.globalCompositeOperation='source-over';}
-  const N=frente?26:30;for(let k=0;k<N;k++){const f=(k+rd54(z.s,k)*.8)/N,q=dir>0?f:1-f,ini=f*.55,E=env54(t-ini,z.d-ini,.16,.7);if(E<=0)continue;const yb=frente?y+16+rd54(z.s,k+40)*30:y-34+rd54(z.s,k+40)*46,x=arX(PW+q*L,yb),pul=.8+.2*Math.sin(t*(11+k%5)+k*1.7)+.1*Math.sin(t*23+k),h=(frente?58:92)*(.7+rd54(z.s,k+80)*.6)*pul*E,w=h*.46*(1.1-.1*pul);
-    g.save();g.translate(x,yb);g.transform(1,0,Math.sin(t*6+k*2.1)*.14,1,0,0);g.globalAlpha=frente?.88:1;g.drawImage(C[(k+(t*9|0))%4],-w/2,-h*.96,w,h);g.restore();}
-  g.globalCompositeOperation='lighter';for(let k=0;k<(frente?44:0);k++){const v=.7+rd54(z.s,k+7)*.9,p=(t*v+rd54(z.s,k))%1,x=PW+rd54(z.s,k+120+Math.floor(t*v+rd54(z.s,k)))*L,a=(1-p)*env54(t,z.d,.3,.6),r=1.4+2.2*(1-p);g.fillStyle=`rgba(255,${190-90*p|0},60,${a})`;g.beginPath();g.arc(arX(x,y)+Math.sin(t*5+k)*9,y+30-p*120,r,0,7);g.fill();}
-  g.restore();}
-function geloPista54(g,z,frente){const t=z.t,y=LY[z.lane],C=cristal54(),dir=z.side?-1:1,L=EW-PW;g.save();
-  if(!frente){const a=env54(t,z.d,.3,.6);laneQuad(g,y-46,y+46);const gr=g.createLinearGradient(0,y-46,0,y+46);gr.addColorStop(0,`rgba(214,244,255,${.85*a})`);gr.addColorStop(1,`rgba(96,176,238,${.8*a})`);g.fillStyle=gr;g.fill();g.save();laneQuad(g,y-46,y+46);g.clip();g.strokeStyle=`rgba(255,255,255,${.8*a})`;g.lineWidth=1.6;for(let k=0;k<26;k++){let x=PW+rd54(z.s,k)*L,yy=y-44+rd54(z.s,k+9)*88;g.beginPath();g.moveTo(x,yy);for(let j=0;j<4;j++){x+=(rd54(z.s,k*5+j)-.5)*60;yy+=(rd54(z.s,k*7+j)-.5)*30;g.lineTo(x,yy);}g.stroke();}g.restore();}
-  const N=frente?20:30;for(let k=0;k<N;k++){const f=(k+rd54(z.s,k)*.8)/N,q=dir>0?f:1-f,ini=f*.4,tt=t-ini;if(tt<=0)continue;const s=Math.min(1,tt/.16),so=s<1?s*1.2:1+.2*Math.max(0,1-(tt-.16)/.12),E=so*Math.min(1,(z.d-t)/.35),yb=frente?y+30+rd54(z.s,k+40)*18:y-38+rd54(z.s,k+40)*30,x=arX(PW+q*L,yb),h=(frente?40:78)*(.65+rd54(z.s,k+80)*.6),w=h*.62;if(E<=0)continue;
-    g.globalAlpha=frente?.92:1;g.drawImage(C[k%4],x-w/2,yb-h*E*.97,w,h*E);}
-  g.globalAlpha=1;if(frente){for(let k=0;k<60;k++){const p=(t*(.35+rd54(z.s,k)*.4)+rd54(z.s,k+3))%1,x=PW+rd54(z.s,k+20)*L,a=Math.min(1,p*4,(1-p)*3)*env54(t,z.d,.2,.5);g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();g.arc(arX(x,y)+Math.sin(t*2+k)*14,y-96+p*130,1.3+rd54(z.s,k+60)*2.2,0,7);g.fill();}
-    if(t<.5){const f=t/.5,x=arX(dir>0?PW+f*L:EW-f*L,y),gr=g.createLinearGradient(x-dir*170,0,x,0);gr.addColorStop(0,'rgba(220,246,255,0)');gr.addColorStop(1,'rgba(240,252,255,.9)');g.fillStyle=gr;g.fillRect(Math.min(x-dir*170,x),y-52,170,100);}}
-  g.restore();}
+/* v54.3: as cartas usam os efeitos ORIGINAIS da arena 1 (drawFireEffect e drawIceEffect), com mais focos e mais flocos.
+   parte 0 = por baixo das tropas, parte 1 = por cima (só o que está na beira da frente da pista) */
+const FOCOS54=13,FLOCOS54=60;
+function escurece54(g,y,cor,a){g.save();laneQuad(g,y-44,y+44);g.fillStyle=`rgba(${cor},${a})`;g.fill();g.restore();}
+function fogoPista54(g,z,frente){const y=LY[z.lane],e=env54(z.t,z.d,.35,.9);if(e<=0)return;if(!frente)escurece54(g,y,'34,10,8',.42*e);drawFireEffect(g,y,z.s*7+z.t,e*1.15,FOCOS54,frente?1:0);}
+function geloPista54(g,z,frente){const y=LY[z.lane],e=env54(z.t,z.d,.3,.7);if(e<=0)return;if(!frente)escurece54(g,y,'10,28,62',.46*e);drawIceEffect(g,y,z.s*7+z.t,e*1.15,FLOCOS54,frente?1:0);}
 function skill54(g,z,frente){const p=z.t/z.d,a=1-p,x=z.x,y=z.y,dir=z.side?-1:1;g.save();
   if(z.k==='bencao'){if(!frente){const e=env54(z.t,z.d,.25,.7);laneQuad(g,LY[z.lane]-44,LY[z.lane]+44);g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,214,90,${.36*e})`;g.fill();}else{g.globalCompositeOperation='lighter';for(const o of S.units)if(o.side===z.side&&o.lane===z.lane&&o.hp>0){const ox=o.x+(o.xo||0),oy=LY[o.lane]+o.yo+o.r,e=env54(z.t,z.d,.2,.8),gr=g.createLinearGradient(0,oy-150,0,oy);gr.addColorStop(0,'rgba(255,240,170,0)');gr.addColorStop(1,`rgba(255,226,120,${.6*e})`);g.fillStyle=gr;g.fillRect(ox-o.r*1.1,oy-150,o.r*2.2,150);for(let k=0;k<8;k++){const q=(z.t*.9+k/8)%1;g.fillStyle=`rgba(180,255,190,${(1-q)*e})`;const hx=ox+Math.sin(k*2.4+o.id)*o.r,hy=oy-q*90;g.fillRect(hx-5,hy-1.6,10,3.2);g.fillRect(hx-1.6,hy-5,3.2,10);}}}}
   else if(z.k==='anel'&&!frente){for(let k=0;k<(z.n||1);k++){const q=p*1.3-k*.16;if(q<=0||q>=1)continue;g.globalAlpha=1-q;g.strokeStyle=z.c;g.lineWidth=7*(1-q)+2;g.beginPath();g.ellipse(x,y+14,z.r*q,z.r*q*.3,0,0,7);g.stroke();}}
@@ -6925,12 +6924,17 @@ function skill54(g,z,frente){const p=z.t/z.d,a=1-p,x=z.x,y=z.y,dir=z.side?-1:1;g
   g.restore();}
 function efeitos54(g,frente){if(!S||!S.z54)return;for(const z of S.z54)(z.k==='fogo'?fogoPista54:z.k==='gelo'?geloPista54:skill54)(g,z,frente);
   if(frente)return;const T=S.clk||0;for(const u of S.units){if(u.hp<=0)continue;const x=u.x+(u.xo||0),y=LY[u.lane]+u.yo+u.r;if(u.sh54>T||u.au54>T){g.strokeStyle='#ffe08a';g.lineWidth=3.4;g.beginPath();g.ellipse(x,y,u.r*1.25,8,0,0,7);g.stroke();}if(u.bf54>T){g.strokeStyle='#ff9a2a';g.lineWidth=3;g.beginPath();g.ellipse(x,y,u.r*1.4,9,0,0,7);g.stroke();}}}
-/* arte das duas cartas */
-{const sp=spellPic;const C54={};spellPic=function(id){if(id!=='fogo'&&id!=='gelo')return sp(id);if(C54[id])return C54[id];const s=document.createElement('canvas');s.width=s.height=144;const c=s.getContext('2d'),I=id==='fogo'?chama54():cristal54();
-  const L=id==='fogo'?[[30,44,0],[112,46,1],[72,72,2]]:[[34,42,1],[112,44,3],[72,62,0]];for(const[x,w,k]of L){const h=w*(id==='fogo'?1.95:1.72);c.drawImage(I[k],x-w/2,140-h,w,h);}return C54[id]=s.toDataURL();};}
-
+/* arte das duas cartas, com as mesmas texturas dos efeitos originais */
+{const sp=spellPic;const C54={};spellPic=function(id){if(id!=='fogo'&&id!=='gelo')return sp(id);if(C54[id])return C54[id];const X=fxInit(),s=document.createElement('canvas');s.width=s.height=144;const c=s.getContext('2d');
+  if(id==='fogo'){fxDraw(c,X.glow,72,112,190,120,.9);for(const[x,w,h,r]of[[40,46,92,-.2],[106,46,96,.2],[56,52,122,-.08],[90,52,118,.1],[72,62,140,0]]){c.save();c.translate(x,138);c.rotate(r);fxDraw(c,X.tongueO,0,-h*.5,w*1.25,h,1);fxDraw(c,X.tongue,0,-h*.38,w*.74,h*.76,1);c.restore();}
+    c.globalCompositeOperation='lighter';for(let k=0;k<16;k++)fxDraw(c,X.spark,14+fxH(k*3)*116,8+fxH(k*7)*96,7+fxH(k)*6,7+fxH(k)*6,.95);}
+  else{fxDraw(c,X.cold,72,74,170,170,1);fxDraw(c,X.frost[0],72,116,170,84,1);for(const[x,y,w,k,r]of[[72,64,118,0,.2],[24,108,50,1,.5],[120,106,54,3,0],[122,26,38,4,.3],[22,28,34,5,.1]]){fxDraw(c,X.cold,x,y,w*1.2,w*1.2,.8);fxDraw(c,X.flakes[k],x,y,w,w,1,r);fxDraw(c,X.flakes[k],x,y,w,w,1,r);}
+    for(let k=0;k<9;k++)fxDraw(c,X.glint,12+fxH(k*5)*120,10+fxH(k*9)*120,16,16,.95);}
+  c.globalAlpha=1;return C54[id]=s.toDataURL();};}
 /* retrato de feitiço: sem isto a vitória nas fases 6, 10 e 14 (prêmio = feitiço) quebrava antes de salvar */
 {const p=pic,b=bigPic;pic=id=>CARDS[id]&&CARDS[id].type!=='troop'?spellPic(id):p(id);bigPic=id=>CARDS[id]&&CARDS[id].type!=='troop'?spellPic(id):b(id);}
+/* prepara as texturas antes da primeira carta, para não travar no lançamento */
+setTimeout(()=>{try{fxInit();}catch(e){}},900);
 
 /* ===== v54: tropas com 12 quadros de passo e 12 de golpe, movimento contínuo a cada quadro da tela e olho de raiva ===== */
 let U54=null,CRU54=null;

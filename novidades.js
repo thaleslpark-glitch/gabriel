@@ -403,6 +403,11 @@ window.NOVIDADES=[
    [
     "2026-12-30",
     "castelos-do-oriente",
+    "Castelos v54.3: uma vitória já abre a próxima fase, e as cartas Fogo e Gelo usam os efeitos originais da arena 1"
+   ],
+   [
+    "2026-12-30",
+    "castelos-do-oriente",
     "Castelos v54.2: 15 arenas em 3D, tropas em pose de batalha, cartas Fogo e Gelo desde o começo, 15 habilidades novas e a fase que não avançava corrigida"
    ],
    [
