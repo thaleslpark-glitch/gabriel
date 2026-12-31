@@ -46,7 +46,7 @@ window.DETALHES = {
     passos: ['Escolha a facção e a arena.', 'Pague as cartas com mana e ponha as tropas numa das três pistas (Q, W, E).', 'As tropas avançam e lutam sozinhas; feitiços ajudam na hora certa.'],
     dicas: ['Combine cartas na mesma pista: tanque com curandeiro, tanque na frente dos atiradores, dois lanceiros juntos.', 'O progresso fica salvo no navegador.'],
     funciona: ['O deck tem 10 cartas. As cartas sobem de nível com o uso, até o 10.', 'Cada arena tem céu e chão próprios.'],
-    feito: ['HTML e JavaScript em um arquivo só, desenhado em Canvas 2D.', 'Tropas, castelos, emblemas e paisagens desenhados no Blender e em código para esta versão.', COM_CLAUDE + ' Versão v54.5, de 30/12/2026.'],
+    feito: ['HTML e JavaScript em um arquivo só, desenhado em Canvas 2D.', 'Tropas, castelos, emblemas e paisagens desenhados no Blender e em código para esta versão.', COM_CLAUDE + ' Versão v54.6, de 31/12/2026.'],
     git: 'jogar/castelos-do-oriente'
   },
   'tita-2045': {

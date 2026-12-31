@@ -401,6 +401,11 @@ window.NOVIDADES=[
   "nome": "Castelos do Oriente",
   "itens": [
    [
+    "2026-12-31",
+    "castelos-do-oriente",
+    "Castelos v54.6: combate mais justo. As tropas frente a frente batem juntas, o empurrão vale para as duas e o ninja foi equilibrado"
+   ],
+   [
     "2026-12-30",
     "castelos-do-oriente",
     "Castelos v54.5: a mana enche no dobro da velocidade, as cartas chegam mais rápido e o computador joga no ritmo do jogador"

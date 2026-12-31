@@ -1098,7 +1098,7 @@ function buildArc(f){const others=FKEYS.filter(x=>x!==f),cnt={},out=[];let seed=
   for(let i=0;i<15;i++){const ef=others[i%3],k=cnt[ef]=(cnt[ef]||0),nm=ARCN[ef][k];cnt[ef]++;const cap=ARC_CAP[i],pool=FU[ef].filter(id=>CARDS[id].cost<=cap),deck=[];
     const add=id=>{if(deck.filter(x=>x===id).length<MAX_COPIES_PER_CARD)deck.push(id);};const top=Math.max(...pool.map(x=>CARDS[x].cost));add(pool.find(x=>CARDS[x].cost===top));
     for(let g=0;deck.length<(i>=SPELL_AT[0]?9:10)&&g<300;g++)add(pool[rnd()*pool.length|0]);if(i>=SPELL_AT[0])add(SPELLS0[i%3]);const ui=UNLOCK_AT.indexOf(i),si=SPELL_AT.indexOf(i);
-    out.push({n:nm[0],boss:nm[1],f:ef,d:i<7?0:i<12?1:2,lvB:i>=13?1:0,deck,card:ui>=0?FUNL[f][ui]:si>=0?SPELLS0[si]:null,gems:i===14?50:0});}
+    out.push({n:nm[0],boss:nm[1],f:ef,d:i<7?0:i<12?1:2,lvB:0,deck,card:ui>=0?FUNL[f][ui]:si>=0?SPELLS0[si]:null,gems:i===14?50:0});}
   return out;}
 let ARC=buildArc('afr');
 const ARC_WINS=1,arcGold=i=>(40+i*10)*3;
@@ -1300,7 +1300,7 @@ function sparks(x,y,dir,tp){if(!SAVE.opts.trails)return;const dust=tp==='club'||
   S.fx.push({k:'p',x,y,vx:Math.cos(a)*sp*dir,vy:Math.sin(a)*sp-70,t:.3+Math.random()*.3,d:.6,z:dust?4.5:2.6,gl:!dust,c:dust?(i%2?'#b89a6a':'#e8d8b0'):(i%3?'#ffe9a8':'#fff')});}}function meleeHit(u,t){   sparks(t.x,LY[t.lane]+t.yo-14,u.side?-1:1,u.c.tr);const big=u.c.big||u.c.splash,hy=LY[t.lane]+t.yo-14;
   S.fx.push({k:'imp',x:t.x-(u.side?-1:1)*6,y:hy,t:.26,d:.26,m:big?1.5:1,r0:Math.random(),c:u.side?'rgba(255,140,90,.8)':'rgba(140,200,255,.8)'});
   if(big){S.fx.push({k:'shock',x:t.x,y:LY[t.lane]+t.yo+t.r,t:.45,d:.45,m:u.c.big?1.2:.9});S.shake=Math.max(S.shake,u.c.big?.22:.12);}
-  const dm=u.c.dmg*dmult(u)*(u.comboFinisher?2:1);if(u.c.push&&t.hp>0){const push=(20+(u.c.big?8:0))*u.c.push,dir=u.side?-1:1;t.x=Math.max(PW+26,Math.min(EW-26,t.x+dir*push));t.kb=.16;if(t.hp>0){t.kbv=dir*push*6;t.kbt=Math.max(t.kbt||0,.12);}S.fx.push({k:"f",x:t.x,y:LY[t.lane]+t.yo,t:.22,d:.22,c:"#f4d06a"});}if(u.c.splash){for(const o of S.units)if(o.side!==u.side&&o.lane===u.lane&&o.hp>0&&Math.abs(o.x-t.x)<=75)dmg(o,dm,u);S.fx.push({k:'f',x:t.x,y:LY[u.lane]+t.yo,t:.25,d:.25,c:'#d4601a'});}
+  const dm=u.c.dmg*dmult(u)*(u.comboFinisher?2:1)*(u.k56||1);if(u.c.push&&t.hp>0){const push=(20+(u.c.big?8:0))*u.c.push,dir=u.side?-1:1;t.x=Math.max(PW+26,Math.min(EW-26,t.x+dir*push));t.kb=.16;if(t.hp>0){t.kbv=dir*push*6;t.kbt=Math.max(t.kbt||0,.12);}S.fx.push({k:"f",x:t.x,y:LY[t.lane]+t.yo,t:.22,d:.22,c:"#f4d06a"});}if(u.c.splash){for(const o of S.units)if(o.side!==u.side&&o.lane===u.lane&&o.hp>0&&Math.abs(o.x-t.x)<=75)dmg(o,dm,u);S.fx.push({k:'f',x:t.x,y:LY[u.lane]+t.yo,t:.25,d:.25,c:'#d4601a'});}
   else if(t.hp>0){dmg(t,dm,u);S.fx.push({k:'b',x:t.x,y:LY[t.lane]+t.yo-12,t:.15,d:.15,c:'#fff'});}
 }
 
@@ -1330,8 +1330,8 @@ function strike(u,t){
     const tx=t==='wall'?(u.side?PW:EW):t.x,ty=t==='wall'?LY[u.lane]-6:LY[t.lane]+t.yo-6;
     S.pr.push({k:c.proj,src:{side:u.side,cid:u.cid,c:u.c,u},side:u.side,lane:u.lane,tl:t==='wall'?u.lane:t.lane,sx,sy,x:sx,y:sy,px:sx-dir,py:sy,tx,ty,t,dmg:c.dmg*dmult(u),splash:c.splash,sr:c.sr||75,T:0,D:Math.max(.12,Math.abs(tx-sx)/c.psp),arc:c.arc||0});}
   else if(t==='wall'){const dw=c.dmg*dmult(u);S.p[1-u.side].hp-=dw;castleHit(u,u.lane,dw);S.shake=.18;S.fx.push({k:'imp',x:u.side?PW+6:EW-6,y:y0-16,t:.3,d:.3,m:1.4,r0:Math.random(),c:'rgba(255,170,90,.85)'});sparks(u.side?PW+6:EW-6,y0-16,u.side?1:-1,'club');}
-  else{const step=u.ctgt===t?(u.combo||0)+1:1,finisher=step>=3;u.comboFinisher=finisher;if(finisher){u.comboJump=.46;u.t=Math.max(.12,u.c.cd*.92);}else u.t=Math.max(.12,u.c.cd*(step===1?.78:.56));meleeHit(u,t);u.combo=step;u.ctgt=t;
-    if(finisher){S.fx.push({k:'cmb',x:t.x,y:LY[t.lane]+t.yo-62,l:t.lane,t:1.15,d:1.15,txt:'FINAL · 2×',side:u.side});if(t.hp>0&&!t.c.siege){const pw=(u.c.big?340:250)*(t.c.big?.45:1)*(S.mode==='rage'?1.3:1);t.kbv=dir*pw;t.kbt=.38;t.hop=.38;setEx(t,'dizzy',.9);S.shake=Math.max(S.shake,.3);S.fx.push({k:'imp',x:t.x,y:LY[t.lane]+t.yo-14,t:.46,d:.46,m:2.2,r0:Math.random(),c:'rgba(255,240,200,.98)'});for(let k=0;k<5;k++)S.fx.push({k:'s',x:t.x-dir*k*10,y:LY[t.lane]+t.yo+t.r,t:.55,d:.55});}}
+  else{const step=u.ctgt===t?(u.combo||0)+1:1,finisher=step>=3;u.comboFinisher=finisher;if(finisher){u.comboJump=.46;u.t=Math.max(.12,(u.c56||u.c.cd)*.92);}else u.t=Math.max(.12,(u.c56||u.c.cd)*(step===1?.78:.56));meleeHit(u,t);u.combo=step;u.ctgt=t;
+    if(finisher){S.fx.push({k:'cmb',x:t.x,y:LY[t.lane]+t.yo-62,l:t.lane,t:1.15,d:1.15,txt:'FINAL · 2×',side:u.side});const f56=t.hp>0&&!t.c.siege?empurrao56(u,t):0;if(f56){const pw=(u.c.big?340:250)*(t.c.big?.45:1)*(S.mode==='rage'?1.3:1)*f56;t.kbv=dir*pw;t.kbt=.38;t.hop=.38;setEx(t,'dizzy',.9);S.shake=Math.max(S.shake,.3);S.fx.push({k:'imp',x:t.x,y:LY[t.lane]+t.yo-14,t:.46,d:.46,m:2.2,r0:Math.random(),c:'rgba(255,240,200,.98)'});for(let k=0;k<5;k++)S.fx.push({k:'s',x:t.x-dir*k*10,y:LY[t.lane]+t.yo+t.r,t:.55,d:.55});}}
     u.comboFinisher=false;if(step>=3)u.combo=0;}
 }
 function impact(p){
@@ -1364,12 +1364,12 @@ function step(dt){
   formation(dt);for(const u of S.units){     if(u.hp<=0||u.reserve)continue;     const dir=u.side?-1:1;u.comboJump=Math.max(0,(u.comboJump||0)-dt);u.flash=Math.max(0,u.flash-dt);u.mv=0;u.kb=Math.max(0,(u.kb||0)-dt);
     if(u.ex&&u.ex.t>0)u.ex.t-=dt;
     if(u.hitT>0)u.hitT-=dt;
-    if(u.kbt>0){u.kbt-=dt;u.x+=u.kbv*dt;u.kbv*=Math.pow(.02,dt);chainPush(u);if(BPU[u.cid])u.hitT=Math.max(u.hitT||0,.45);if(Math.abs(u.kbv)>60&&Math.random()<dt*40){S.fx.push({k:'s',x:u.x-Math.sign(u.kbv)*10,y:LY[u.lane]+u.yo+u.r,t:.45,d:.45});S.fx.push({k:'b',x:u.x-Math.sign(u.kbv)*(16+Math.random()*14),y:LY[u.lane]+u.yo-6-Math.random()*22,t:.18,d:.18,c:'rgba(255,245,220,.7)'});}u.x=Math.max(PW+20,Math.min(EW-20,u.x));u.hop=Math.max(0,(u.hop||0)-dt);continue;}
+    if(u.kbt>0){u.kbt-=dt;u.t-=dt;u.x+=u.kbv*dt;u.kbv*=Math.pow(.02,dt);chainPush(u);if(BPU[u.cid])u.hitT=Math.max(u.hitT||0,.45);if(Math.abs(u.kbv)>60&&Math.random()<dt*40){S.fx.push({k:'s',x:u.x-Math.sign(u.kbv)*10,y:LY[u.lane]+u.yo+u.r,t:.45,d:.45});S.fx.push({k:'b',x:u.x-Math.sign(u.kbv)*(16+Math.random()*14),y:LY[u.lane]+u.yo-6-Math.random()*22,t:.18,d:.18,c:'rgba(255,245,220,.7)'});}u.x=Math.max(PW+20,Math.min(EW-20,u.x));u.hop=Math.max(0,(u.hop||0)-dt);continue;}
     if(!(u.ex&&u.ex.t>0&&u.ex.p>0)&&u.an<=0&&PEX[u.cid]){const age=(S.clk||0)-(u.born||0);u.ex=age<2||(age>=3&&age<4)?{k:PEX[u.cid],t:.08,p:0}:null;}
     if(u.c.f==='afr'&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+u.max*.01*dt);
     if(S.mode==='nature'&&u.hp<u.max&&(S.clk||0)-(u.lastHit||-9)>2){u.hp=Math.min(u.max,u.hp+u.max*.04*dt);if(Math.random()<dt*2)S.fx.push({k:'b',x:u.x+(Math.random()-.5)*20,y:LY[u.lane]+u.yo-10,t:.4,d:.4,c:'#5fbf5a'});}if(u.brn>0){u.brn-=dt;u.hp-=u.brnD*dt;if(u.hp<=0)continue;}
     if(u.frz>0){u.frz-=dt;continue;}u.t-=dt;u.an=Math.max(0,u.an-dt);
-    if(u.pend&&u.an<=u.ad*.5){strike(u,u.pend);u.pend=null;}
+    
     if(u.c.heal){u.ht-=dt;if(u.ht<=0){u.ht+=u.c.healCd;
       for(const o of S.units)if(o.side===u.side&&o.lane===u.lane&&o.hp>0&&o.hp<o.max){o.hp=Math.min(o.max,o.hp+o.max*u.c.heal*(1+(u.cbHeal||0)));if(Math.random()<.4)setEx(o,'blush',1);S.fx.push({k:'b',x:o.x,y:LY[o.lane]+o.yo,t:.4,d:.4,c:'#3f8f6c'});}
       S.fx.push({k:'h',x:u.x,y:LY[u.lane]+u.yo,t:.6,d:.6});}}
@@ -1382,12 +1382,12 @@ function step(dt){
       for(const o of S.units){if(o.side===u.side||o.hp<=0||o.reserve)continue;const dl=Math.abs(o.lane-u.lane);if(dl<1||dl>laneReach(u.c))continue;
         const d=Math.abs(o.x-u.x)+dl*LANE_PEN;if(d<=reach*.85+o.r&&d<ad){ad=d;at=o;}}
       if(at){tgt=at;bd=0;}}
-    if(tgt&&bd<=reach+tgt.r){if(u.t<=0){u.t=u.c.cd;u.an=u.ad;u.pend=tgt;swing(u);voice(u);}}
+    if(tgt&&bd<=reach+tgt.r)ataca56(u,tgt);
     else if(Math.abs(wall-u.x)<=reach){if(u.t<=0){u.t=u.c.cd;u.an=u.ad;u.pend='wall';swing(u);voice(u);}}
     else if(u.an<=0){let nx=u.x+dir*u.c.spd*(1+(u.cbSpd||0))*dt*(S.mode==='rage'?1.4:1);if(u.hold!=null&&dir*(nx-u.hold)>0)nx=dir>0?Math.max(u.x,Math.min(nx,u.hold)):Math.min(u.x,Math.max(nx,u.hold));
       if(dir*(nx-u.x)>.01){u.dist+=Math.abs(nx-u.x);u.mv=1;if(u.c.big&&!(CH[u.cid]&&CH[u.cid].fly)&&u.cid!=='dragao'){u.fs=(u.fs||0)+Math.abs(nx-u.x);if(u.fs>26){u.fs=0;S.fx.push({k:'s',x:u.x-dir*6,y:LY[u.lane]+u.yo+u.r,t:.5,d:.5});}}}u.x=nx;}
   }
-  for(const p of S.pr){p.T+=dt;const f=Math.min(1,p.T/p.D);
+  golpes56();for(const p of S.pr){p.T+=dt;const f=Math.min(1,p.T/p.D);
     if(p.t!=='wall'&&p.t.hp>0){p.tx=p.t.x;p.ty=LY[p.t.lane]+p.t.yo-6;}
     p.px=p.x;p.py=p.y;p.x=p.sx+(p.tx-p.sx)*f;p.y=p.sy+(p.ty-p.sy)*f-Math.sin(Math.PI*f)*p.arc;
     if(p.k==='foguete')S.fx.push({k:'s',x:p.px,y:p.py,t:.35,d:.35});
@@ -6406,6 +6406,7 @@ v54.2 (29/12/2026): GUARDA DE BATALHA no lugar da respiração (pedido do dono: 
 v54.3 (30/12/2026): FOGO E GELO ORIGINAIS nas cartas (pedido do dono: queria os efeitos que ficavam na arena 1, não os novos). As cartas chamam drawFireEffect e drawIceEffect, com 13 focos (eram 7) e 60 flocos (eram 24), parte por baixo e parte por cima das tropas; as chamas e os cristais de desenho animado saíram das cartas e da arte delas. Dano, custo e tempo iguais. REGRA: fogo e gelo do jogo usam esses efeitos originais. FASES: uma vitória conquista a fase e abre a próxima (eram 3 vitórias; pedido do dono: 'joguei a fase 1, o certo é continuar para a fase 2'). O ouro das 3 vitórias vem junto; salvamentos com 1 ou 2 vitórias na fase entram na seguinte com o prêmio. REGRA: nunca voltar a exigir mais de uma vitória por fase.
 v54.4 (30/12/2026): JOGABILIDADE (pedido do dono: 'clico na carta e ela não é jogada', arrastar com o mouse, computador que acompanhe). CAUSAS: a mão era refeita no meio do clique; o arrastar do navegador engolia cliques; jogar na espera de 1 s falhava calado; havia faixas mortas entre as pistas; a mão deslizava quando chegava carta e o clique pegava a vizinha (agora são 6 lugares fixos). AGORA (jogar-v54.js): eventos de ponteiro próprios, clicar ou arrastar, o campo joga ao apertar o botão, carta lançada na espera ou faltando até 1 de mana entra sozinha, a escolha não some, aviso quando falta mana. COMPUTADOR novo (pensa55): responde à jogada, defende a pista atacada, contra-ataca nas outras, combina tanque com atirador e curandeiro, usa feitiços pelo valor; mesma mana por segundo do jogador na batalha livre; no Arcade, tabela por fase de 52% a 100%, medida com prova-ia.js para nenhuma fase virar muro. REGRA: aliviar pela agressão e pela mana, nunca deixando o computador lento para responder; derrotas seguidas na mesma fase aliviam um pouco. Treino continua com a inteligência antiga. Testes: prova-entrada.js (62 cartas x 3 pistas x 7 situações) e prova-ia.js (partidas simuladas).
 v54.5 (30/12/2026): RITMO (pedido do dono: 'a mana está demorando demais pra encher', 'o computador está soltando mais, é pra acompanhar o jogador'). Mana 1,5 por segundo (era 0,75), começa com 3 e limite 3 (era 0 e 1), limite e carta nova a cada 3 s (era 5), 0,6 s entre cartas (era 1). COMPUTADOR: podeJogar55 segura as cartas e a mana gasta dele perto das do jogador (até 1 carta à frente; 2 nas últimas fases); se o jogador para, solta uma de cada vez. Tabela de mana do Arcade refeita com prova-ia.js.
+v54.6 (31/12/2026): COMBATE JUSTO (pedido do dono: 'depois do nível 12 está desbalanceado, o ninja está matando muito', 'elas devem se bater juntas, e se as duas tiverem empurrão, as 2 devem ir pra trás', '1 só unidade fraca mata 3 fortes'). CAUSAS: as tropas agiam em fila e quem morria antes perdia o golpe; o 3º golpe (dano 2x) jogava o outro longe e parado, então quem batia mais rápido vencia em cadeia; elefante, oni, mameluco e zulu empurravam a cada golpe sem levar troco; ninja com quase o dobro de golpes, teleporte com dano 2x e crítico. AGORA (combate-v54.js): frente a frente formam duelo e batem no mesmo instante e ritmo, com o mesmo dano por segundo; golpes simultâneos valem todos, mesmo se os dois morrerem; quem empurrou espera o troco; no 3º golpe os dois empurram, conforme o peso, e há 2,4 s de firmeza depois. Cartas fora da curva ajustadas em AJ56. REGRA: qualquer carta nova passa por prova-duelo.js (1x1, trio, seq). Nas fases 14 e 15 as tropas do computador não ganham mais 1 nível de graça.
 </script>
 <style id="v53-batalha">
 /* ===== v53 protótipo: céu atrás do topo, barras de vida e mão de cartas maiores ===== */
@@ -6866,10 +6867,10 @@ const empurra54=(u,o,v)=>{if(o.c.siege||o.hp<=0)return;o.kbv=(u.side?-1:1)*v*(o.
 const ef54=(k,u,o)=>zona54().push(Object.assign({k,side:u.side,lane:u.lane,x:u.x+(u.xo||0),y:LY[u.lane]+u.yo,t:0,d:.8,s:Math.random()*99,u},o||{}));
 const SK54={
   zulu:{n:'Muralha de Escudos',cd:9,d:'aliados da pista recebem metade do dano por 3 s',ok:u=>alvos54(u,130).length,f(u){for(const o of amigos54(u))o.sh54=S.clk+3;ef54('anel',u,{c:'#ffd88a',d:.9,r:150});}},
-  leopard:{n:'Bote',cd:6,d:'salta no inimigo da frente com o dobro do dano',ok:u=>alvos54(u,170,1).length&&!alvos54(u,20).length,f(u){const o=alvos54(u,170,1).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];ef54('rastro',u,{x2:o.x,c:'#ffb14a',d:.45});u.x=o.x-(u.side?-1:1)*(o.r+u.r*.6);u.comboJump=.46;bate54(u,o,2);}},
+  leopard:{n:'Bote',cd:8,d:'salta no inimigo da frente com um golpe forte',ok:u=>alvos54(u,170,1).length&&!alvos54(u,20).length,f(u){const o=alvos54(u,170,1).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];ef54('rastro',u,{x2:o.x,c:'#ffb14a',d:.45});u.x=o.x-(u.side?-1:1)*(o.r+u.r*.6);u.comboJump=.46;bate54(u,o,1.3);}},
   mask:{n:'Terremoto',cd:9,d:'fere e atrasa todos os inimigos por perto',ok:u=>alvos54(u,120).length,f(u){for(const o of alvos54(u,150)){bate54(u,o,.9);o.t+=1.2;o.hop=.3;setEx(o,'dizzy',1.2);}S.shake=.55;ef54('chao',u,{r:160,c:'#d49a5a',d:1});}},
   samurai:{n:'Corte da Lua',cd:7,d:'lâmina de luz que atravessa a pista',ok:u=>alvos54(u,200,1).length,f(u){for(const o of alvos54(u,230,1))bate54(u,o,1.3);ef54('lua',u,{c:'#bfe6ff',d:.6,r:230});}},
-  ninja:{n:'Passo das Sombras',cd:6,d:'some e reaparece atrás do inimigo com o dobro do dano',ok:u=>alvos54(u,190,1).length,f(u){const o=alvos54(u,190,1).sort((a,b)=>b.max-a.max)[0];ef54('fumaca',u,{d:.7});u.x=Math.max(PW+26,Math.min(EW-26,o.x-(u.side?-1:1)*(o.r+u.r*.5)));bate54(u,o,2);ef54('fumaca',u,{d:.7});}},
+  ninja:{n:'Passo das Sombras',cd:9,d:'some e reaparece atrás do inimigo com um golpe',ok:u=>alvos54(u,190,1).length,f(u){const o=alvos54(u,190,1).sort((a,b)=>b.max-a.max)[0];ef54('fumaca',u,{d:.7});u.x=Math.max(PW+26,Math.min(EW-26,o.x-(u.side?-1:1)*(o.r+u.r*.5)));bate54(u,o,1);ef54('fumaca',u,{d:.7});}},
   sumo:{n:'Pisão',cd:8,d:'empurra todos os inimigos por perto',ok:u=>alvos54(u,90).length>0,f(u){for(const o of alvos54(u,130)){bate54(u,o,.5);empurra54(u,o,300);}S.shake=.45;ef54('chao',u,{r:140,c:'#ffe0a8',d:.9});}},
   dragao:{n:'Sopro do Dragão',cd:9,d:'sopra fogo em tudo que está à frente',ok:u=>alvos54(u,190,1).length,f(u){for(const o of alvos54(u,220,1)){bate54(u,o,1.1);if(o.hp>0&&!o.c.hits){o.brn=2;o.brnD=u.c.dmg*.25;}}ef54('sopro',u,{r:230,d:1.1});}},
   leao:{n:'Rugido',cd:10,d:'aliados da pista causam 30% mais dano por 4 s',ok:u=>alvos54(u,200).length,f(u){for(const o of amigos54(u))o.bf54=S.clk+4;for(const o of alvos54(u,140))setEx(o,'fear',1.2);setEx(u,'shout',1,true);ef54('anel',u,{c:'#ffae3a',d:1,r:210,n:3});S.shake=.3;}},
@@ -6944,6 +6945,38 @@ function efeitos54(g,frente){if(!S||!S.z54)return;for(const z of S.z54)(z.k==='f
 {const p=pic,b=bigPic;pic=id=>CARDS[id]&&CARDS[id].type!=='troop'?spellPic(id):p(id);bigPic=id=>CARDS[id]&&CARDS[id].type!=='troop'?spellPic(id):b(id);}
 /* prepara as texturas antes da primeira carta, para não travar no lançamento */
 setTimeout(()=>{try{fxInit();}catch(e){}},900);
+
+/* ===== v54.6: combate justo (pedido do dono) =====
+   1) duas tropas corpo a corpo frente a frente formam um DUELO: batem no mesmo instante, no mesmo ritmo. Quem é mais rápido
+      não perde nada: o dano de cada golpe é acertado para manter o mesmo dano por segundo de antes.
+   2) os golpes de um mesmo instante valem todos, mesmo que um dos dois morra ali: ninguém ganha por agir antes na fila.
+   3) troco: quem empurrou o outro para longe espera ele voltar e responder antes de bater de novo.
+   4) no 3º golpe os dois empurram e os dois recuam; o peso conta, e quem acabou de ser empurrado não é empurrado de novo logo. */
+const perto56=u=>{let t=null,b=1e9;for(const o of S.units){if(o.lane!==u.lane||o.side===u.side||o.hp<=0||o.reserve)continue;const d=Math.abs(o.x-u.x);if(d<b){b=d;t=o;}}return t;};
+const luta56=u=>!u.c.proj&&!u.c.siege;
+const alcanca56=(u,o)=>Math.abs(o.x-u.x)<=u.c.range+u.r+o.r;
+const periodo56=(cd,ad)=>cd*.753+ad*.5;/* média dos três golpes da sequência */
+function comeca56(u,t){u.t=u.c56||u.c.cd;u.an=u.a56||u.ad;u.pend=t;swing(u);voice(u);}
+function ataca56(u,t){
+  const duo=luta56(u)&&luta56(t)&&!(t.frz>0)&&!(t.kbt>0)&&alcanca56(t,u)&&perto56(t)===u;
+  if(!duo){if(u.par56){u.par56=0;u.c56=u.a56=0;u.k56=1;}
+    /* troco: frente a frente, quem já bateu espera o outro voltar e responder (até 1,8 s) */
+    const D=u.deve56,T=S.clk||0;if(D&&D.id===t.id&&T<D.t+1.8&&!(t.bateu56>=D.t)&&luta56(u)&&luta56(t)&&!(t.frz>0)&&perto56(t)===u)return;
+    if(u.t<=0&&u.an<=0)comeca56(u,t);return;}
+  if(u.par56!==t.id||t.par56!==u.id){if(u.an>0||t.an>0)return;
+    const cd=(u.c.cd+t.c.cd)/2,ad=Math.min(u.ad,t.ad),P=periodo56(cd,ad);for(const[a,b]of[[u,t],[t,u]]){a.par56=b.id;a.c56=cd;a.a56=ad;a.k56=P/periodo56(a.c.cd,a.ad);a.combo=0;a.ctgt=b;}}
+  if(u.an<=0&&t.an<=0&&(u.t+t.t)/2<=0){comeca56(u,t);comeca56(t,u);}}
+/* todos os golpes que chegam agora são aplicados juntos */
+function golpes56(){const G=S.units.filter(u=>u.hp>0&&!u.reserve&&u.pend&&!(u.frz>0)&&u.an<=(u.a56||u.ad)*.5),vivo=new Set(S.units.filter(u=>u.hp>0));
+  for(const u of G){const t=u.pend;u.pend=null;if(t!=='wall'&&(!vivo.has(t)||luta56(u)&&Math.abs(t.x-u.x)>u.c.range+u.r+t.r+45)){u.t=Math.min(u.t,.1);continue;}strike(u,t);u.bateu56=S.clk||0;if(t!=='wall')u.deve56={id:t.id,t:S.clk||0};}}
+/* força do empurrão final: depende do peso (vida máxima) dos dois; 2,4 s de firmeza depois de ser empurrado */
+function empurrao56(u,t){const T=S.clk||0;if(t.firme56>T)return 0;t.firme56=T+2.4;return Math.max(.3,Math.min(1.1,Math.sqrt(u.max/t.max)));}
+/* cartas fora da curva, medidas em duelos entre todas (prova-duelo.js): [vida, dano] multiplicados */
+const AJ56={morcego:[.82,.72],nubia:[.95,.78],urso:[.9,.85],mameluco:[.88,.92],samurai:[.93,.88],hashashin:[.9,.85],zulu:[.92,.9],sumo:[.95,.95],ninja:[.92,.85],coelho:[.95,.9],leopard:[.96,.93],janizaro:[.95,.95],
+  elefante:[1,1.45],grio:[1.25,1.25],hakim:[1.15,1.15],maasai:[1.1,1.12],guandao:[1.12,1.15],ratos:[1.35,1.2],leao:[1.12,1.1],sangoma:[1.1,1.1],dervixe:[1.12,1.12],ancestral:[1.05,1.1],ronin:[1.06,1.03],lanceiro:[1.06,1.05],raposa:[1.06,1.05],fogueteiro:[1.25,1.1],xama:[1.15,1.05],naftaleiro:[1.15,1.05],alquimista:[1.1,1.05]};
+for(const id in AJ56){const c=CARDS[id];if(!c)continue;c.hp=Math.round(c.hp*AJ56[id][0]/10)*10;c.dmg=Math.round(c.dmg*AJ56[id][1]);if(c.note)c.note=c.note.replace(/Vida \d+/,'Vida '+c.hp).replace(/(Dano|Área|·) \d+/g,(m,p)=>p+' '+c.dmg);}
+/* empurrão a cada golpe: curto, para o outro conseguir responder; o empurrão grande fica no 3º golpe */
+for(const id of['oni','elefante','mameluco'])CARDS[id].push=1;CARDS.zulu.push=.6;
 
 /* ===== v54: tropas com 12 quadros de passo e 12 de golpe, movimento contínuo a cada quadro da tela e olho de raiva ===== */
 let U54=null,CRU54=null;
@@ -7069,7 +7102,7 @@ addEventListener('keydown',e=>{if(SCR!=='game'||!S||S.state!=='play'||e.target.t
 const IA55=n=>({n,pensa:1.9-1.25*n,reage:[1.1-.7*n,1.9-1.15*n],erro:.5-.5*n,junta:8-4*n,garra:.15+.8*n});
 {const rs=reset;reset=function(d,mode,opt){rs(d,mode,opt);if(S.train)return;S.ia55=IA55(S.arc!=null?Math.pow(Math.min(1,S.arc/14),1.7):[.1,.5,1][S.d]);const k=S.arc!=null&&S.arc===SAVE.arc&&SAVE.der55&&SAVE.der55.a===S.arc&&SAVE.der55.f===SAVE.fac?Math.min(3,SAVE.der55.k):0;
   /* o reflexo nunca piora: o que alivia nas primeiras fases, e a cada derrota seguida, é a agressão e um pouco da mana */
-  if(k)Object.assign(S.ia55,{garra:S.ia55.garra*Math.pow(.6,k),junta:S.ia55.junta+.7*k});S.ai=Object.assign({},S.ai,{think:S.ia55.pensa});S.p[1].mspd=S.arc!=null?Math.max(.3,([.42,.68,.84,.4,.68,.72,.36,.92,.76,.45,.95,.76,.68,.72,.68][S.arc]||1)-.05*k):1;};}
+  if(k)Object.assign(S.ia55,{garra:S.ia55.garra*Math.pow(.6,k),junta:S.ia55.junta+.7*k});S.ai=Object.assign({},S.ai,{think:S.ia55.pensa});S.p[1].mspd=S.arc!=null?Math.max(.3,([.44,.74,.92,.48,.78,.72,.42,1,.78,.47,.94,.67,.59,.69,.65][S.arc]||1)-.05*k):1;};}
 /* derrotas seguidas na fase atual deixam o computador um pouco mais lento e distraído (até 3); vencer zera */
 {const fi=finish;finish=function(w,quit){if(S.state!=='end'&&S.arc!=null&&S.arc===SAVE.arc){const d=SAVE.der55&&SAVE.der55.a===S.arc&&SAVE.der55.f===SAVE.fac?SAVE.der55:{a:S.arc,f:SAVE.fac,k:0};if(w===1&&!quit)d.k++;else if(w===0)d.k=0;SAVE.der55=d;}return fi(w,quit);};}
 /* v54.5: o computador ACOMPANHA o jogador — nunca fica mais que 'folga' cartas à frente nem gasta muito mais mana; se você para de jogar, ele solta uma de cada vez, com calma */
