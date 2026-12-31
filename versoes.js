@@ -316,6 +316,11 @@ window.VERSOES={
 ],
 "contato-hostil-jogo": [
 [
+"3b44f8c",
+"2026-12-31",
+"Missões de escolta refeitas: 3 caminhões, inimigos chegam de longe, o comboio não para mais e o tempo dá para a estrada inteira; Seta amarela sempre nos caminhões, radar mais limpo, e o disco de apoio busca na hora o contêiner do caminhão destruído; Os inimigos agora também atacam os veículos de apoio, não só você e a base"
+],
+[
 "184df00",
 "2026-12-29",
 "Mapa maior com área segura: dá para seguir as naves até onde elas nascem. Passou da linha, 6 segundos para voltar antes de perder vida; Aliados da IA vão atrás dos inimigos, e o helicóptero deles voa mais alto; Lagos com ondinhas suaves que refletem o céu, os tiros, as naves e as explosões"

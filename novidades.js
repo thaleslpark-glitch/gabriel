@@ -105,6 +105,21 @@ window.NOVIDADES=[
   "nome": "Contato Hostil",
   "itens": [
    [
+    "2026-12-31",
+    "contato-hostil",
+    "Missões de escolta refeitas: 3 caminhões, inimigos chegam de longe, o comboio não para mais e o tempo dá para a estrada inteira"
+   ],
+   [
+    "2026-12-31",
+    "contato-hostil",
+    "Seta amarela sempre nos caminhões, radar mais limpo, e o disco de apoio busca na hora o contêiner do caminhão destruído"
+   ],
+   [
+    "2026-12-31",
+    "contato-hostil",
+    "Os inimigos agora também atacam os veículos de apoio, não só você e a base"
+   ],
+   [
     "2026-12-29",
     "contato-hostil",
     "Mapa maior com área segura: dá para seguir as naves até onde elas nascem. Passou da linha, 6 segundos para voltar antes de perder vida"
